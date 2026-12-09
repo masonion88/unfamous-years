@@ -1,72 +1,26 @@
 // Runs the real migration in an in-process Postgres (PGlite) with Supabase's
 // roles and default grants stubbed in, then checks the access rules as each
 // role. No Supabase project or Docker needed: `npm test`.
-import { PGlite, type Transaction } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import type { PGlite, Transaction } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { asRole, createTestDb, seedStory, type Role } from "./helpers/db";
 
 const ADMIN_ID = "00000000-0000-0000-0000-00000000a0a0";
 const OTHER_USER_ID = "00000000-0000-0000-0000-00000000b0b0";
 
-// The parts of a Supabase database the migration relies on.
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create role service_role nologin bypassrls;
-  create schema auth;
-  create function auth.uid() returns uuid language sql stable as $$
-    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-  $$;
-  grant usage on schema auth, public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-`;
-
-type Role = "anon" | "authenticated" | "service_role";
-
 let db: PGlite;
 const ids: Record<string, string> = {};
 
-async function as<T>(
-  role: Role,
-  fn: (tx: Transaction) => Promise<T>,
-  userId?: string,
-): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.exec(`set local role ${role}`);
-    if (userId) {
-      await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId]);
-    }
-    return fn(tx);
-  });
-}
-
-async function seed(status: string, type = "community") {
-  const { rows } = await db.query<{ id: string }>(
-    `insert into public.stories (type, status, what_tried, person, sources)
-     values ($1, $2, 'seeded ' || $2, $3, $4) returning id`,
-    [
-      type,
-      status,
-      type === "famous" ? "Someone" : null,
-      type === "famous" ? ["https://example.com"] : null,
-    ],
-  );
-  return rows[0].id;
-}
+const as = <T,>(role: Role, fn: (tx: Transaction) => Promise<T>, userId?: string) =>
+  asRole(db, role, fn, userId);
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STUB);
-  await db.exec(
-    readFileSync(join(__dirname, "..", "supabase", "migrations", "0001_init.sql"), "utf8"),
-  );
+  db = await createTestDb();
   await db.query(`insert into private.admins (user_id) values ($1)`, [ADMIN_ID]);
-  ids.pending = await seed("pending");
-  ids.rejected = await seed("rejected");
-  ids.approved = await seed("approved");
-  ids.famous = await seed("approved", "famous");
+  ids.pending = await seedStory(db, "pending");
+  ids.rejected = await seedStory(db, "rejected");
+  ids.approved = await seedStory(db, "approved");
+  ids.famous = await seedStory(db, "approved", "famous");
 });
 
 afterAll(async () => {

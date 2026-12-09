@@ -2,11 +2,17 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 
+/**
+ * The visitor's IP. Vercel overwrites x-forwarded-for with the real client IP
+ * to prevent spoofing, so its first entry is trusted over x-real-ip, which
+ * Vercel doesn't document as protected. Both caps (tried-too, submissions)
+ * depend on this.
+ */
 export async function getClientIp(): Promise<string> {
   const h = await headers();
   return (
-    h.get("x-real-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip")?.trim() ||
     "unknown"
   );
 }

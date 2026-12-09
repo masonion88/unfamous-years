@@ -82,6 +82,15 @@ describe.skipIf(!url || !publishable || !secret)("RLS on the hosted Supabase pro
     expect(data).toEqual([]);
   });
 
+  it("anon cannot write or read tried_too directly", async () => {
+    const insert = await anon.from("tried_too").insert({ story_id: ids.approved, ip_hash: "made-up" });
+    expect(insert.error).not.toBeNull();
+    const read = await anon.from("tried_too").select("*");
+    expect(read.error).not.toBeNull();
+    const { data } = await admin.from("stories").select("tried_too_count").eq("id", ids.approved).single();
+    expect(data!.tried_too_count).toBe(0);
+  });
+
   it("anon cannot call the server-only RPCs", async () => {
     const tap = await anon.rpc("record_tried_too", { p_story_id: ids.approved, p_ip_hash: "x" });
     expect(tap.error).not.toBeNull();

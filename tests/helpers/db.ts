@@ -1,0 +1,62 @@
+// An in-process Postgres (PGlite) running the real migration, with the parts
+// of a Supabase database it relies on stubbed in: the anon / authenticated /
+// service_role roles, auth.uid(), and Supabase's permissive default grants
+// (so the migration's revokes are actually tested).
+import { PGlite, type Transaction } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export type Role = "anon" | "authenticated" | "service_role";
+
+const SUPABASE_STUB = `
+  create role anon nologin;
+  create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  create schema auth;
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+  $$;
+  grant usage on schema auth, public to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+`;
+
+export async function createTestDb(): Promise<PGlite> {
+  const db = new PGlite();
+  await db.exec(SUPABASE_STUB);
+  await db.exec(
+    readFileSync(join(__dirname, "..", "..", "supabase", "migrations", "0001_init.sql"), "utf8"),
+  );
+  return db;
+}
+
+/** Runs `fn` in a transaction as `role` (and as `userId`, for authenticated). */
+export async function asRole<T>(
+  db: PGlite,
+  role: Role,
+  fn: (tx: Transaction) => Promise<T>,
+  userId?: string,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.exec(`set local role ${role}`);
+    if (userId) {
+      await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId]);
+    }
+    return fn(tx);
+  });
+}
+
+/** Inserts a story as the superuser (bypassing RLS) and returns its id. */
+export async function seedStory(db: PGlite, status: string, type = "community"): Promise<string> {
+  const { rows } = await db.query<{ id: string }>(
+    `insert into public.stories (type, status, what_tried, person, sources)
+     values ($1, $2, 'seeded ' || $2, $3, $4) returning id`,
+    [
+      type,
+      status,
+      type === "famous" ? "Someone" : null,
+      type === "famous" ? ["https://example.com"] : null,
+    ],
+  );
+  return rows[0].id;
+}
