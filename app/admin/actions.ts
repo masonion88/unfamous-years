@@ -137,6 +137,7 @@ export async function createFamousStory(_prev: ActionState, formData: FormData):
     person,
     period: optional(formData, "period"),
     what_tried: body,
+    what_happened: optional(formData, "what_happened"),
     sources,
     tag: oneOf(optional(formData, "tag"), TAGS),
     status: publish ? "approved" : "pending",

@@ -72,14 +72,14 @@ function StoryEditor({ story }: { story: Story }) {
         )}
 
         <textarea name="what_tried" defaultValue={story.what_tried} aria-label="What they tried" />
-        {story.type !== "famous" && (
-          <textarea
-            name="what_happened"
-            defaultValue={story.what_happened ?? ""}
-            placeholder="What happened (optional)"
-            aria-label="What happened"
-          />
-        )}
+        <textarea
+          name="what_happened"
+          defaultValue={story.what_happened ?? ""}
+          placeholder={
+            story.type === "famous" ? "Closing line (optional, one short line)" : "What happened (optional)"
+          }
+          aria-label="What happened"
+        />
         {story.type === "famous" && (
           <textarea
             name="sources"
@@ -240,6 +240,12 @@ export default async function AdminPage() {
               <input type="text" name="person" placeholder="Person" required aria-label="Person" />
               <input type="text" name="period" placeholder="Period, e.g. 1993–1999" aria-label="Period" />
               <textarea name="what_tried" placeholder="Story" required aria-label="Story" style={{ minHeight: 160 }} />
+              <input
+                type="text"
+                name="what_happened"
+                placeholder="Closing line (optional, one short line)"
+                aria-label="Closing line"
+              />
               <textarea name="sources" placeholder="Source URLs, one per line" required aria-label="Sources" />
               <TagSelect />
               <label className="check">
