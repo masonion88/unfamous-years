@@ -25,10 +25,11 @@ export function StoryCard({ story }: { story: FeedStory }) {
       </div>
 
       {story.type === "famous" && (
-        <p className="card-person">
-          {story.person}
-          {story.period && <span className="muted">, {story.period}</span>}
-        </p>
+        <div className="card-person-block">
+          <p className="card-person">{story.person}</p>
+          {/* Labelled so a span like "1918–1938" isn't read as a lifespan. */}
+          {story.period && <p className="card-period">Years in this story: {story.period}</p>}
+        </div>
       )}
 
       {story.prompt && (
@@ -39,12 +40,16 @@ export function StoryCard({ story }: { story: FeedStory }) {
 
       <p className="card-tried">{story.what_tried}</p>
 
-      {story.what_happened && (
-        <p className="card-happened">
-          <strong>What happened: </strong>
-          {story.what_happened}
-        </p>
-      )}
+      {story.what_happened &&
+        (story.type === "famous" ? (
+          // The payoff stays a quiet aside, never the punchline.
+          <p className="card-later">Later: {story.what_happened}</p>
+        ) : (
+          <p className="card-happened">
+            <strong>What happened: </strong>
+            {story.what_happened}
+          </p>
+        ))}
 
       {story.type === "famous" && story.sources && story.sources.length > 0 && (
         <p className="card-sources">

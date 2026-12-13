@@ -4,7 +4,10 @@ import Script from "next/script";
 import { useCallback, useEffect, useRef } from "react";
 
 type TurnstileApi = {
-  render: (el: HTMLElement, opts: { sitekey: string; theme?: string }) => string;
+  render: (
+    el: HTMLElement,
+    opts: { sitekey: string; theme?: string; appearance?: string; size?: string },
+  ) => string;
   reset: (id: string) => void;
   remove: (id: string) => void;
 };
@@ -26,7 +29,14 @@ export function Turnstile({ siteKey, resetKey }: { siteKey: string; resetKey: nu
 
   const render = useCallback(() => {
     if (!container.current || !window.turnstile || widgetId.current) return;
-    widgetId.current = window.turnstile.render(container.current, { sitekey: siteKey, theme: "auto" });
+    // The check runs as soon as it renders. "interaction-only" keeps the box
+    // hidden unless Cloudflare actually needs the visitor to click.
+    widgetId.current = window.turnstile.render(container.current, {
+      sitekey: siteKey,
+      theme: "auto",
+      appearance: "interaction-only",
+      size: "flexible",
+    });
   }, [siteKey]);
 
   useEffect(() => {

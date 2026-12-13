@@ -16,7 +16,39 @@ function Counter({ value }: { value: string }) {
   );
 }
 
-export function SubmitForm({ siteKey, hasPrompt }: { siteKey: string; hasPrompt: boolean }) {
+/** Radio chips that can be un-picked by tapping the chosen one again. */
+function ChipGroup({ name, options }: { name: string; options: readonly string[] }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <div className="chips">
+      {options.map((option) => (
+        <label key={option} className="chip">
+          <input
+            type="radio"
+            name={name}
+            value={option}
+            checked={picked === option}
+            onChange={() => setPicked(option)}
+            onClick={() => {
+              if (picked === option) setPicked(null);
+            }}
+          />
+          <span>{option}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function SubmitForm({
+  siteKey,
+  hasPrompt,
+  answeringPrompt,
+}: {
+  siteKey: string;
+  hasPrompt: boolean;
+  answeringPrompt: boolean;
+}) {
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(submitStory, {
     status: "idle",
   });
@@ -54,11 +86,14 @@ export function SubmitForm({ siteKey, hasPrompt }: { siteKey: string; hasPrompt:
       }}
     >
       <div className="field">
-        <label htmlFor="what_tried">What did you try?</label>
+        <label htmlFor="what_tried">
+          What did you try? <span className="hint hint-line">Tiny is fine. One sentence is plenty.</span>
+        </label>
         <textarea
           id="what_tried"
           name="what_tried"
           required
+          placeholder="e.g. Went to one pottery class and never went back."
           value={whatTried}
           onChange={(e) => setWhatTried(e.target.value)}
         />
@@ -83,33 +118,19 @@ export function SubmitForm({ siteKey, hasPrompt }: { siteKey: string; hasPrompt:
         <legend>
           Tag <span className="hint">(optional)</span>
         </legend>
-        <div className="chips">
-          {TAGS.map((tag) => (
-            <label key={tag} className="chip">
-              <input type="radio" name="tag" value={tag} />
-              <span>{tag}</span>
-            </label>
-          ))}
-        </div>
+        <ChipGroup name="tag" options={TAGS} />
       </fieldset>
 
       <fieldset className="field">
         <legend>
-          Age range <span className="hint">(optional)</span>
+          Age range <span className="hint">(optional; 60+ posts go in Long view)</span>
         </legend>
-        <div className="chips">
-          {AGE_RANGES.map((range) => (
-            <label key={range} className="chip">
-              <input type="radio" name="age_range" value={range} />
-              <span>{range}</span>
-            </label>
-          ))}
-        </div>
+        <ChipGroup name="age_range" options={AGE_RANGES} />
       </fieldset>
 
       {hasPrompt && (
         <label className="check">
-          <input type="checkbox" name="answering_prompt" />
+          <input type="checkbox" name="answering_prompt" defaultChecked={answeringPrompt} />
           <span>I&apos;m answering this week&apos;s prompt</span>
         </label>
       )}
@@ -121,18 +142,20 @@ export function SubmitForm({ siteKey, hasPrompt }: { siteKey: string; hasPrompt:
         </span>
       </label>
 
-      <Turnstile siteKey={siteKey} resetKey={attempts} />
-
       {state.status === "error" && (
         <p className="notice error" role="alert">
           {state.message}
         </p>
       )}
 
-      <div>
-        <button type="submit" className="button" disabled={pending || tooLong}>
-          {pending ? "Sending…" : "Share it"}
-        </button>
+      {/* Turnstile is usually invisible; it only takes space when it needs a click. */}
+      <div className="submit-row">
+        <Turnstile siteKey={siteKey} resetKey={attempts} />
+        <div>
+          <button type="submit" className="button" disabled={pending || tooLong}>
+            {pending ? "Sending…" : "Share it"}
+          </button>
+        </div>
       </div>
     </form>
   );

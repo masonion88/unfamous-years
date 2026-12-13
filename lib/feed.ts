@@ -41,12 +41,19 @@ async function approved(types: StoryType[], limit: number): Promise<FeedStory[]>
   return (data ?? []) as FeedStory[];
 }
 
-export async function getFeed(filter: StoryType | "all"): Promise<FeedStory[]> {
-  if (!isConfigured()) return [];
-  if (filter !== "all") return approved([filter], PAGE_SIZE);
+export type Feed = {
+  stories: FeedStory[];
+  /** The "All" feed left some famous stories out (at most 1 per 5 cards). */
+  moreFamous: boolean;
+};
+
+export async function getFeed(filter: StoryType | "all"): Promise<Feed> {
+  if (!isConfigured()) return { stories: [], moreFamous: false };
+  if (filter !== "all") return { stories: await approved([filter], PAGE_SIZE), moreFamous: false };
   const [others, famous] = await Promise.all([
     approved(["community", "long_view"], PAGE_SIZE),
     approved(["famous"], Math.ceil(PAGE_SIZE / 4)),
   ]);
-  return mixFeed(others, famous);
+  const stories = mixFeed(others, famous);
+  return { stories, moreFamous: famous.length > stories.length - others.length };
 }

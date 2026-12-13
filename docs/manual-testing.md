@@ -18,7 +18,8 @@ signed out.
 1. On `/submit`, type something into **What did you try?** that starts with
    `[TEST]`.
 2. Tick **This will be public and anonymous. Don't name other people.**
-3. Tick the Cloudflare **Verify you are human** box, then press **Share it**.
+3. Press **Share it**. The Cloudflare check runs invisibly; if a **Verify you
+   are human** box appears above the button, tick it first.
 4. Expected: "Thanks, a human reads every post before it goes up."
 5. In a normal window, open `/admin` and sign in.
 6. Expected: under **Pending (n)**, your `[TEST]` post appears with **Approve**,
@@ -37,14 +38,19 @@ That is by design, not a bug.
 
 ## 4. The Turnstile bot check
 
-1. In a private window, fill in `/submit` and tick the consent box, but **don't**
-   tick the Cloudflare box.
-2. Press **Share it**.
+The check is invisible unless Cloudflare needs a click, so to see it refuse a
+post you have to stop it from running:
+
+1. On a computer, open `/submit` in Chrome, open DevTools → **Network**,
+   right-click any row and choose **Block request domain** for
+   `challenges.cloudflare.com` (or use an ad blocker that blocks it). Reload.
+2. Fill in the form, tick the consent box and press **Share it**.
 3. Expected: "We couldn't confirm you're human. Please try the check again." No
    post is created and the Pending count doesn't change.
-4. The widget should say Cloudflare. If it ever says "Testing only", the site
-   has the test keys, which let every bot through. Fix the
-   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` values in Vercel.
+4. Unblock the domain afterwards.
+5. If a Cloudflare box ever shows "For testing only", the live site has the test
+   keys, which let every bot through. Fix `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and
+   `TURNSTILE_SECRET_KEY` in Vercel.
 
 ## 5. The rate limit (3 posts per day per network)
 
@@ -63,8 +69,10 @@ This uses up your own network's slots for 24 hours, so do it last.
 1. In `/admin`, under **Weekly prompt → New prompt**, enter the prompt text. Leave
    the date as next Monday or set this week's Monday, tick **Make it the active
    prompt now**, and press **Add prompt**.
-2. Open `/`. Expected: a **This week** box at the top with the prompt, above the
+2. Open `/`. Expected: a **This week's prompt** box under the intro, above the
    tabs.
-3. Open `/submit`. Expected: a checkbox "I'm answering this week's prompt".
+3. Tap **Answer it →**. Expected: `/submit` opens with "I'm answering this
+   week's prompt" already ticked. Opening `/submit` from the top menu leaves it
+   unticked.
 4. To switch prompts later, use **Set active** next to another prompt under
    **All prompts**. Only one can be active at a time.

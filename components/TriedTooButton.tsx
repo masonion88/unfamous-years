@@ -56,10 +56,14 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
 
   return (
     <button type="button" className="tried-too" aria-pressed={tapped} onClick={tap} disabled={busy}>
+      {tapped && <span aria-hidden="true">✓</span>}
       <span>I tried something too</span>
-      <span className="count" aria-label={`${count} people`}>
-        {count}
-      </span>
+      {/* A zero reads as "nobody cared", so the count only shows once it's real. */}
+      {count > 0 && (
+        <span className="count" aria-label={count === 1 ? "1 person" : `${count} people`}>
+          {count}
+        </span>
+      )}
     </button>
   );
 }

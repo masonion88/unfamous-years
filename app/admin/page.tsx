@@ -178,6 +178,9 @@ export default async function AdminPage() {
         <div className="admin-grid">
           <div className="admin-card">
             <h3>New prompt</h3>
+            <p className="muted small" style={{ margin: 0 }}>
+              Ask about something people tried, so answers fit the form&apos;s “What did you try?” box.
+            </p>
             <ActionForm action={createPrompt}>
               <input type="text" name="text" placeholder="Something you started and quit." required aria-label="Prompt text" />
               <label className="field">
