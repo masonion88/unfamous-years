@@ -130,6 +130,7 @@ Variants:
 - **Pressed:** `red` fill, `paper-light` text, `aria-pressed="true"`.
 - **Stamp mark:** when pressed, the strip also shows a "SAME HERE" mark in the top-right corner:
   - 4px double `red-bright` border, Archivo Black, rotated -12°, `mix-blend-mode: multiply`.
+  - It sits in the strip's top-right padding and never covers story text.
   - Marked `aria-hidden`.
 - **Motion:** a 2px press on click, only under `prefers-reduced-motion: no-preference`.
 

@@ -40,23 +40,23 @@ typography:
     fontSize: 36px
     fontWeight: 400
     lineHeight: 1.2
-  headline:
-    fontFamily: Archivo Black
-    fontSize: 28px
-    fontWeight: 400
-    lineHeight: 1.15
   stamp-lg:
     fontFamily: Archivo Black
-    fontSize: 44px
+    fontSize: 36px
     fontWeight: 400
     lineHeight: 1
     letterSpacing: 0.04em
   stamp:
     fontFamily: Archivo Black
-    fontSize: 24px
+    fontSize: 16px
     fontWeight: 400
     lineHeight: 1
     letterSpacing: 0.04em
+  story-long:
+    fontFamily: Courier Prime
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 1.35
   title:
     fontFamily: Courier Prime
     fontSize: 22px
@@ -77,6 +77,12 @@ typography:
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
+  button-lg:
+    fontFamily: Courier Prime
+    fontSize: 18px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: 0.06em
   label:
     fontFamily: Courier Prime
     fontSize: 14px
@@ -115,6 +121,11 @@ typography:
       fontSize: 24px
       fontWeight: 400
       lineHeight: 1.2
+    story-long:
+      fontFamily: Courier Prime
+      fontSize: 22px
+      fontWeight: 400
+      lineHeight: 1.4
 rounded:
   none: 0px
 spacing:
@@ -127,22 +138,39 @@ spacing:
   3xl: 44px
   4xl: 56px
   page-padding: 20px
+  page-top: 24px
+  page-bottom: 96px
   content-max: 1160px
   strip-padding: 24px
+  column-min: 300px
   grid-row-gap: 44px
   grid-column-gap: 32px
   section-gap: 56px
+  pile-head-gap: 28px
   tap: 44px
+  tap-lg: 56px
   reading-measure: 62
   masthead-letter-padding: 0.12em
+  masthead-letter-gap: 0.03em
+  masthead-line-gap: 0.08em
+  masthead-word-gap: 0.3em
+  measure:
+    band: 820px
+    wide: 680px
+    intro: 560px
+    footer: 520px
+    side: 420px
+  band-padding: 60px
+  band-padding-min: 28px
+  form-padding: 28px
+  form-min: 460px
+  submit-gap: 40px
+  received-min: 320px
+  mark-slot: 128px
+  tape-width: 88px
   breakpoint:
     phone: 480px
     wide: 760px
-    full: 1080px
-  columns:
-    phone: 1
-    wide: 2
-    full: 3
   shadow:
     strip: 7px
     form: 10px
@@ -168,10 +196,14 @@ spacing:
   fluid:
     masthead: 10.5
     prompt: 6
+    display: 6
     story-wide: 3
+    story-long: 2.6
+    band-padding: 5
   texture:
     grain: 0.14
     halftone: 0.1
+    tape: 0.9
 motion:
   press:
     duration: 90ms
@@ -212,11 +244,18 @@ components:
     textColor: "{colors.paper-light}"
     rounded: "{rounded.none}"
     padding: "{spacing.masthead-letter-padding}"
+  intro-slip:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    width: "{spacing.measure.intro}"
   prompt-band:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-light}"
     typography: "{typography.prompt}"
-    padding: "{spacing.2xl}"
+    padding: "{spacing.band-padding}"
   prompt-label:
     backgroundColor: "{colors.red-bright}"
     textColor: "{colors.paper-light}"
@@ -229,14 +268,16 @@ components:
   prompt-button:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
+    typography: "{typography.button-lg}"
     rounded: "{rounded.none}"
     height: "{spacing.tap}"
     padding: "{spacing.lg}"
   section-head:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
-    typography: "{typography.headline}"
+    typography: "{typography.display}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
   strip:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
@@ -262,7 +303,7 @@ components:
   strip-long-view:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
-    typography: "{typography.story}"
+    typography: "{typography.story-long}"
     rounded: "{rounded.none}"
     padding: "{spacing.strip-padding}"
   long-view-label:
@@ -296,7 +337,7 @@ components:
     height: "{spacing.tap}"
   tape:
     backgroundColor: "{colors.tape}"
-    width: 96px
+    width: "{spacing.tape-width}"
     height: "{spacing.xl}"
   stamp-button:
     backgroundColor: "{colors.paper-light}"
@@ -307,6 +348,13 @@ components:
     padding: "{spacing.md}"
   stamp-button-pressed:
     backgroundColor: "{colors.red}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.md}"
+  stamp-button-inverse:
+    backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-light}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
@@ -351,7 +399,7 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.none}"
-    padding: "{spacing.xl}"
+    padding: "{spacing.form-padding}"
   field-label:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
@@ -380,10 +428,22 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.paper-light}"
+    typography: "{typography.button-lg}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap-lg}"
+    padding: "{spacing.xl}"
+  button-secondary:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
     height: "{spacing.tap}"
-    padding: "{spacing.lg}"
+    padding: "{spacing.md}"
+  consent:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    height: "{spacing.tap}"
   notice-error:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.red}"
@@ -400,6 +460,11 @@ components:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
+  site-footer:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    width: "{spacing.measure.footer}"
 ---
 
 # Unfamous Years: calm xerox
@@ -417,23 +482,47 @@ people in their 70s, deciding whether to post something small and a bit
 vulnerable. The page should feel bold and handmade, never threatening and never
 shouty. When in doubt, choose the calmer option.
 
-This file is built from `@DESIGN-BRIEF.md`. The loud reference concept,
-`design-refs/xerox-concept.dc.html`, supplies **layout** only; where the two
-disagree, the brief wins, and where this file and the brief disagree, this
-file records a deliberate decision:
+This file is built from `@DESIGN-BRIEF.md`. The reference concept is the
+loud version:
+
+- `@design-refs/xerox-concept.dc.html` is a canvas file that won't render on
+  its own. Read it for **layout** only.
+- `@design-refs/xerox-desktop.png` (full page) and
+  `@design-refs/xerox-detail.png` (close crop) show the look.
+- Ignore three rendering glitches in the screenshots:
+  - the literal `{{ }}` text in buttons and the paper picker;
+  - SAME HERE on every strip (it shows only on a pressed strip);
+  - the form and RECEIVED showing together (only one shows at a time).
+
+This file follows the concept's layout and the brief's surface. Where the
+concept and the brief disagree, the brief wins. Where this file and the brief
+disagree, this file records a deliberate decision:
 
 - **Spacing is on a 4px grid.** The brief asks for multiples of 4, so strip
   padding is 24px (not 22px) and the grid's column gap is 32px (not 34px).
 - **One strip in three rotates.** The brief's example selectors would rotate
   two in three, so rotation uses `:nth-child(6n+2)` and `:nth-child(6n+5)`.
-- **The stamp button always keeps its own light fill**, because red on ink is
-  only 2.83:1. It reads the same on light strips, clippings and inverse strips.
 - **On ink surfaces the focus ring and the stamp mark turn `paper-light`.** A
   red ring on ink is 2.83:1, under the 3:1 a focus indicator needs, and a
   multiplied red mark disappears on black.
+- **On inverse strips the stamp button is outlined in `paper-light`**, as in
+  the concept, because red on ink is only 2.83:1.
 - **Light text on red uses `paper-light`, not pure white.** It still clears AA
   on `red-bright` (4.80:1) and keeps the palette to paper tones.
-- **Columns:** one below 760px, two from 760px, three from 1080px.
+
+Left out of the concept on purpose, because the brief overrides it:
+- **Extra typefaces:** Rubik Mono One, Special Elite and IM Fell English.
+- **Busier surface:** mixed-case letters, bare letters with no box, and a
+  halftone letter box in the masthead.
+- **Too much red:** red marker notes and a second red masthead letter.
+- **Extra rotation:** on every strip, the intro, section heads, the form box
+  and the tape.
+- **Different values:** a gray page, 30% grain, a red link hover, and Archivo
+  Black on buttons.
+- **The "Pick your paper" picker:** a feature, not layout. It would need its
+  own data field and a decision about how each paper looks.
+- **A single page:** the concept puts the form and the About text on the feed.
+  The brief keeps separate submit and About pages, so the feed links to them.
 
 ## Colors
 
@@ -458,7 +547,8 @@ Warm photocopy paper, black toner, and one red for stamping things.
 **Where red goes.** The stamp button and stamp marks; the red offset shadows
 on the prompt button, the primary button and inverse strips; the prompt label;
 the focus ring on paper; and **one** accent per screen (the masthead's red
-letter on the feed, the box behind "in." on the submit page). Nowhere else.
+letter on the feed, the box behind "in." on the submit page). Nowhere else:
+marker notes are ink, and links stay ink on hover.
 
 **Contrast** (WCAG 2.2, checked for every pair this file uses):
 
@@ -496,16 +586,17 @@ The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
 |---|---|---|---|
 | `masthead` | Archivo Black | 120 / 1.0 | Cut-out masthead |
 | `prompt` | Archivo Black | 72 / 1.05 | This week's prompt |
-| `display` | Archivo Black | 56 / 1.05 | Page headings, About pull line |
+| `display` | Archivo Black | 56 / 1.05 | Page and section heads, About pull line |
 | `story-wide` | Archivo Black | 36 / 1.2 | Wide-strip story |
-| `headline` | Archivo Black | 28 / 1.15 | Section heads |
-| `stamp-lg` / `stamp` | Archivo Black | 44 / 24 | RECEIVED and SAME HERE marks |
+| `stamp-lg` / `stamp` | Archivo Black | 36 / 16 | RECEIVED and SAME HERE marks |
+| `story-long` | Courier Prime | 28 / 1.35 | Long-view story, italic |
 | `title` | Courier Prime 700 | 22 / 1.3 | Name in a clipping |
 | `reading` | Courier Prime | 19 / 1.5 | About text |
-| `story` | Courier Prime | 18 / 1.5 | Story text in strips |
+| `story` | Courier Prime | 18 / 1.5 | Story text in strips, the intro slip |
+| `button-lg` | Courier Prime 700 | 18 / 1.2, 0.06em | Prompt button, primary submit |
 | `body` | Courier Prime | 16 / 1.5 | Forms, inputs, notes |
 | `label` | Courier Prime 700 | 14 / 1.3, 0.1em | Metadata, nav, labels, buttons |
-| `small` | Courier Prime | 14 / 1.45 | Counters, footnotes |
+| `small` | Courier Prime | 14 / 1.45 | Counters, consent line, footer |
 | `marker` | Permanent Marker | 22 / 1.25 | One annotation per section |
 
 **Fluid sizes.** Display sizes use `clamp(floor, Nvw, max)`. The maximum is
@@ -516,7 +607,10 @@ middle term is `spacing.fluid` in `vw`:
   375px phone width.
 - Prompt: `clamp(36px, 6vw, 72px)`.
 - Wide-strip story: `clamp(24px, 3vw, 36px)`.
+- Long-view story: `clamp(22px, 2.6vw, 28px)`.
 - `display` uses `clamp(36px, 6vw, 56px)`.
+- The prompt band's padding uses the same pattern:
+  `clamp(28px, 5vw, 60px)`.
 
 **Case and style.** Write labels, metadata, nav and buttons in sentence case in
 the source and set `text-transform: uppercase` in CSS, so screen readers read
@@ -525,34 +619,86 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 
 ## Layout
 
-- **Content width** is at most 1160px, with 20px side padding.
-- **Spacing** is on a 4px grid (`spacing` xs–4xl). Sections are 56px apart.
-- **Story grid:** 44px between rows, 32px between columns. One column below
-  760px, two from 760px, three from 1080px.
-- **Broken grid:** wide strips span two columns from 760px. Wide strips are
-  long-view stories and community stories over 140 characters. Stories stay
-  in order: a wide strip that doesn't fit at the end of a row starts the next
-  one, and the gap it leaves is part of the broken grid. Don't reorder
-  stories to fill gaps.
-- **The prompt band** runs the full width of the content area. Its wrapper
-  sets `overflow-x: clip`, so the rotated corners never cause sideways
-  scrolling.
-- **The submit page** is two columns from 760px: words and the 988 box on
-  the left, the form box on the right. One column on phones, words first.
-- **About text** is at most 62 characters a line (`spacing.reading-measure`,
-  in `ch`).
+**Page frame.**
+- Content is at most 1160px wide, with 20px side padding, 24px at the top and
+  96px at the bottom.
+- The page is one column of sections, 56px apart: header, prompt band, the
+  pile, footer.
+- Spacing is on a 4px grid (`spacing` xs–4xl).
+
+**Header** (top to bottom, 16px apart):
+1. The issue bar.
+2. The masthead.
+3. The intro row: the intro slip, at most 560px wide, then one marker note
+   beside it. It wraps under the slip on phones, with gaps of 12px down and
+   36px across.
+
+**Story grid (the pile).**
+- **Columns fill automatically:** `repeat(auto-fill, minmax(min(100%, 300px),
+  1fr))`, so a column is never narrower than 300px.
+- At the 1160px maximum that gives **three columns**. Two appear from about
+  672px of viewport, and one below that.
+- **Gaps:** 44px between rows, 32px between columns.
+- **`align-items: start`:** each strip keeps its own height, so bottoms don't
+  line up. That unevenness is part of the pile.
+- **The pile's heading row** sits 28px above the grid: the boxed section head
+  "The pile", plus one marker note beside it. It wraps, with gaps of 8px down
+  and 20px across.
+
+**Broken grid.**
+- Wide strips span two columns from 760px. Below 760px they take one column,
+  even where the grid has two.
+- Wide strips are long-view stories and community stories over 140
+  characters.
+- Stories stay in order. A wide strip that doesn't fit at the end of a row
+  starts the next one, and the gap it leaves is part of the broken grid.
+  Don't reorder stories to fill gaps.
+
+**Prompt band.**
+- It runs the full width of the content area. Its wrapper sets
+  `overflow-x: clip`, so the rotated corners never cause sideways scrolling.
+- Inside, one column at most 820px wide, 20px apart: label, prompt, note,
+  button. The label and the button keep their own width.
+- Padding is `clamp(28px, 5vw, 60px)`.
+
+**Submit page.**
+- Two columns that wrap: words (at least 300px) and the form box (at least
+  460px), 40px apart, aligned to the top.
+- They sit side by side once both fit (about 840px of viewport). Below that
+  it's one column, words first.
+- The left column stacks 16px apart. Its copy and the 988 box are at most
+  420px wide.
+- Inside the form box, fields stack 20px apart.
+- The form and the RECEIVED panel replace each other in the same box. The
+  panel is at least 320px tall, so the box doesn't collapse.
+
+**Footer.**
+- A 3px ink rule across the top, with 24px above the text.
+- Two items, spread to the edges and wrapping: on the left, why the site
+  exists (at most 520px), linking to About; on the right, the sources and
+  corrections line.
+
+**Line lengths.**
+- About text: at most 62 characters a line (`spacing.reading-measure`, in
+  `ch`).
+- Wide-strip and long-view stories: at most 680px wide.
 
 **Rotation rule.** Rotation is how the zine feels handmade, so it is rationed:
 
 - About 1 in 3 strips rotates: `:nth-child(6n+2)` at -0.8° and
   `:nth-child(6n+5)` at +1°. Never more than ±1.2°.
-- The prompt band rotates -0.6°. Masthead letters tilt up to ±3°. Stamp marks
-  are set at -12°. Nothing else rotates.
+- The prompt band rotates -0.6°. Masthead letters tilt up to ±3°. The SAME
+  HERE mark is set at -12° and the RECEIVED stamp at -8°.
+- Nothing else rotates: not the intro slip, section heads, marker notes, the
+  form box, the red box behind "in." or tape.
 - Below 480px, strip and band rotation caps at ±0.6°.
 
-**Phone (375px).** One column. Masthead words stay whole. Wide strips become
-normal width, and their story drops to `story-wide`'s 24px floor. Shadows
-shrink to 5px. No horizontal scrolling anywhere.
+**Phone (375px).**
+- One column, and masthead words stay whole.
+- Wide strips become normal width, and their story drops to `story-wide`'s
+  24px floor.
+- Shadows shrink to 5px.
+- No horizontal scrolling anywhere.
 
 ## Elevation & Depth
 
@@ -573,6 +719,9 @@ filter and never a CSS gradient:
 - **Grain** on the page background at 14% opacity (the brief allows 12–15%).
   It sits under the strips, so text contrast is never reduced.
 - **Halftone dots** on the prompt band and on clippings at 10% opacity.
+- **Halftone never sits under text.** Text blocks on a halftone surface get a
+  solid background in that surface's color (ink on the band, newsprint on
+  clippings), so the dots stop at the words, as in the concept.
 
 Texture, tape and stamp marks are decorative: `aria-hidden`, with
 `pointer-events: none`.
@@ -585,17 +734,27 @@ Texture, tape and stamp marks are decorative: `aria-hidden`, with
   boxes; 2px on small chips and masthead letter boxes.
 - **Stamps** use double borders: 4px double `red-bright` for SAME HERE, 6px
   double `red-bright` for RECEIVED.
-- **Tape:** a 96 × 24px strip of `tape` with a 1px `tape-dim` edge, across the
-  top edge of about 1 strip in 4, slightly off-centre.
-- **Cut-out letters:** each masthead letter is its own square-cornered box
-  with 0.12em of side padding.
+- **Tape:** an 88 × 24px strip of `tape` at 90% opacity with a 1px
+  `tape-dim` edge, on about 1 strip in 4.
+  - It straddles the strip's top edge: 12px above, 12px over the border.
+  - It sits off-centre, either about a third in from the left or 60px from
+    the right.
+  - It never covers the top line or the SAME HERE mark's corner.
+- **Cut-out letters:** each masthead letter is its own square-cornered box.
+  - Padding: 0.12em at the sides.
+  - Gaps: 0.03em between letters, 0.08em below each line, 0.3em between the
+    two words.
+- **Boxed section heads:** "The pile" and other section heads sit in a
+  paper-light box with a 3px ink border and 12px padding.
+- **The intro slip** is a paper-light box with a 2px ink border.
 
 ## Motion & Micro-interaction
 
 Almost nothing moves, which is what keeps a loud layout calm.
 
-- **The only motion is the press:** the stamp button, primary button and
-  prompt button move 2px down and right while their shadow shrinks by 2px,
+- **The only motion is the press:** the stamp button, primary, secondary and
+  prompt buttons and tag chips move 2px down and right while any shadow
+  shrinks by 2px,
   over `motion.press` (90ms, ease-out). Only under
   `prefers-reduced-motion: no-preference`; otherwise the state changes
   instantly.
@@ -624,7 +783,13 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - Primary submit: "Slip it in."
   - Stamp button: "+ me too (12)", where the number is the count. The "+" is
     `aria-hidden`.
-  - Prompt band button: "Slip one in".
+  - Prompt band button: "Slip yours in".
+  - After submitting: "Slip in another".
+- **Standing copy from the concept:**
+  - Intro slip: "Anonymous scraps about something new someone tried. Most
+    went nowhere. Photocopy freely."
+  - Marker notes: "nothing has to come of it" (intro), "unedited. real
+    people." (the pile), "tiny counts. nothing happening counts." (submit).
 - **Fixed copy, word for word:**
   - The consent line: "This will be public and anonymous. Don't name other
     people."
@@ -659,22 +824,49 @@ Almost nothing moves, which is what keeps a loud layout calm.
 
 **Issue bar** (top of every page).
 - Left: `issue-chip`, reading "No. 07 / week of Dec 14, 2026".
-- Right: `nav-link`s for The pile · Slip one in · About.
-- Courier Prime 700, in capitals through CSS. Wraps on phones, and every link
-  is at least 44px tall.
+- Right: `nav-link`s for The pile · Slip one in · About, 16px apart and
+  underlined.
+- The two ends spread apart and wrap on phones, with a 12px gap.
+- Courier Prime 700, in capitals through CSS. Every link is at least 44px
+  tall.
+
+**Intro row** (feed only, under the masthead).
+- An `intro-slip` with the intro line, in `story` type, at most 560px wide.
+  It doesn't rotate.
+- One `marker-note` beside it: "nothing has to come of it".
+- Together they are the first screen's one line saying that posts are
+  anonymous and that any small attempt counts.
 
 **Prompt band.**
-- Full-width `prompt-band`, rotated -0.6°, with the halftone.
-- A `prompt-label` box reads "This week's prompt".
-- The prompt is set in `prompt`, fluid.
-- Below it, `prompt-note` reads "Not required. Any attempt counts."
-- Then a `prompt-button` with a red offset shadow, linking to the submit form.
+- Full-width `prompt-band`, rotated -0.6°, with the halftone. Padding
+  `clamp(28px, 5vw, 60px)`.
+- Inside, a column at most 820px wide, 20px apart:
+  - a `prompt-label` box reading "This week's prompt";
+  - the prompt in `prompt`, fluid;
+  - the `prompt-note`, "Not required. Any attempt counts.";
+  - the `prompt-button` "Slip yours in", with a 3px paper-light border and
+    a 6px red offset shadow, linking to the submit page.
+- The label and the button keep their own width (`align-self: start`).
+
+**The pile's heading row.**
+- A `section-head` reading "The pile": Archivo Black `display` (fluid), in a
+  paper-light box with a 3px ink border. It doesn't rotate.
+- One `marker-note` beside it: "unedited. real people."
+- The grid starts 28px below.
 
 **Story strip** (`strip`).
 - 3px ink border, 7px ink shadow, 24px padding.
-- Top line in `strip-meta`: `No. 0412 / CREATIVE`.
-- The story in `story`.
-- The stamp button at the bottom.
+- Top line in `strip-meta`: `No. 0412 / CREATIVE`, 12px above the story.
+- The story in `story`, 20px above the button.
+- The stamp button at the bottom, keeping its own width.
+- **The SAME HERE corner.** The top-right corner of every strip is reserved
+  for the mark, whether or not it shows, so pressing never moves the text:
+  - The top line stops 128px (`spacing.mark-slot`) short of the right edge
+    and wraps before it.
+  - The story starts below the top line.
+  - The mark sits in that corner, inside the strip's top-right padding and
+    beside the top line. It may overhang the strip's top border, but it
+    **never covers story text**.
 
 Strip variants:
 - **Wide** (`strip-wide`): long-view stories and community stories over 140
@@ -688,20 +880,25 @@ Strip variants:
   - A `clipping-chip` reading "Clipping / sourced".
   - Name in `clipping-name` and years in `clipping-meta`.
   - The story, and a **visible** `source-link`, underlined and 44px tall.
-- **Long view** (`strip-long-view`): spans two columns like a wide strip but
-  keeps the story in Courier Prime **italic**. A `long-view-label` reads "The
-  long view / age 70+" with the poster's actual age band.
-- **Tape** (`tape`): on about 1 in 4 strips, purely decorative.
+- **Long view** (`strip-long-view`): spans two columns like a wide strip.
+  - A `long-view-label` reads "The long view / age 70+", with the poster's
+    actual age band.
+  - The story is in Courier Prime **italic**, `story-long` (fluid 22–28px),
+    at most 680px wide.
+- **Tape** (`tape`): on about 1 in 4 strips, purely decorative (see Shapes).
 
 **Stamp button** ("I tried something too").
 - `stamp-button`: paper-light fill, 3px `red` border, `red` text, square, at
   least 44px tall. Label "+ me too (12)".
 - Pressed (`stamp-button-pressed`, `aria-pressed="true"`): red fill,
   paper-light text.
-- When pressed, the strip shows a SAME HERE `stamp-mark` in its top-right
-  corner:
-  - Archivo Black `stamp`, 4px double `red-bright` border, rotated -12°,
-    `mix-blend-mode: multiply`, `aria-hidden`.
+- On inverse strips (`stamp-button-inverse`): no fill, a 3px paper-light
+  border and paper-light text. Pressed, it fills red with paper-light text.
+- When pressed, the strip shows a SAME HERE `stamp-mark` in its reserved
+  top-right corner:
+  - It sits in the strip's top-right padding and never covers story text.
+  - Archivo Black `stamp` (16px), 4px double `red-bright` border, 8px
+    padding, rotated -12°, `mix-blend-mode: multiply`, `aria-hidden`.
   - On inverse strips use `stamp-mark-inverse` (paper-light, no blend mode),
     because multiply makes red vanish on black.
 
@@ -712,16 +909,26 @@ Strip variants:
     it goes on the pile."
   - One `marker-note`: "tiny counts. nothing happening counts."
   - The 988 line in a `crisis-box`, always visible.
-- Right column: the `form-box`, with a 3px border and 10px shadow.
-  - `field-label`s.
-  - `input`s with 3px borders and 16px text.
-  - Optional fields end in "(optional)".
-  - Tag choices as `tag-chip`s with a 2px border; selected is
-    `tag-chip-selected`.
-  - The `button-primary` "Slip it in." with a red offset shadow.
-  - Errors in `notice-error`.
-- After submitting: a big `received-stamp` reading RECEIVED, then the
-  confirmation line from Voice.
+- Right column: the `form-box`, with a 3px border, a 10px shadow and 28px
+  padding. It doesn't rotate. Inside, top to bottom, 20px apart:
+  - each `field-label` above its field;
+  - `input`s and text areas with 3px borders and 16px text (text areas
+    resize vertically only);
+  - "(optional)" after an optional field's label, in normal weight and case;
+  - tag choices as `tag-chip`s with a 2px border (selected is
+    `tag-chip-selected`);
+  - the `consent` line, a checkbox with the fixed consent sentence beside it,
+    at least 44px tall;
+  - the `button-primary` "Slip it in.": `button-lg` type, at least 56px
+    tall, a 6px red offset shadow, keeping its own width;
+  - errors in `notice-error`.
+- After submitting, the form is replaced in the same box by the RECEIVED
+  panel, never shown together. The panel is at least 320px tall, with its
+  content stacked 16px apart, left-aligned and centred vertically:
+  - a `received-stamp` reading RECEIVED: 6px double `red-bright` border,
+    rotated -8°, `mix-blend-mode: multiply`;
+  - the confirmation line from Voice, in `story` type;
+  - a `button-secondary` "Slip in another", which brings the empty form back.
 
 **About page.**
 - One huge `about-pull` line.
@@ -731,7 +938,17 @@ Strip variants:
 - A short "How the pile works" list of the moderation rules in plain words.
 - "Famous stories are sourced. Corrections: [email]."
 
-**Links** (`text-link`) are ink and underlined. Red is not a link colour.
+**Site footer** (`site-footer`, every page).
+- Left: "Why this exists:" and one line linking to the About page. It keeps
+  the `[MASON WRITES THIS]` placeholder until there's text.
+- Right: "Famous stories are sourced. Corrections: [email]."
+- Uses `small` type, above a 3px ink rule.
+
+**Links** (`text-link`) are ink and underlined. Red is not a link colour: on
+hover the underline thickens instead.
+
+**Secondary button** (`button-secondary`): paper-light fill, 3px ink border,
+ink `label` text, at least 44px tall. Used for "Slip in another".
 
 **Focus.**
 - Every interactive element shows a 3px `red` outline with a 3px offset.
@@ -753,6 +970,10 @@ Strip variants:
 - Do keep red for the stamp system, the listed shadows and one accent per
   screen.
 - Do keep every word of the masthead whole on every screen size.
+- Do keep the SAME HERE mark in the strip's top-right padding. It never
+  covers story text.
+- Do copy the concept's layout, not its noise: the brief decides fonts,
+  colors, rotation and texture.
 - Don't use Inter, Roboto or a system font as the display face.
 - Don't use gradients of any kind, including gradient text, or a pure white
   page.
