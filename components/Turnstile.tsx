@@ -33,7 +33,7 @@ export function Turnstile({ siteKey, resetKey }: { siteKey: string; resetKey: nu
     // hidden unless Cloudflare actually needs the visitor to click.
     widgetId.current = window.turnstile.render(container.current, {
       sitekey: siteKey,
-      theme: "auto",
+      theme: "light", // The site is always light (DESIGN.md: no dark mode as the default).
       appearance: "interaction-only",
       size: "flexible",
     });

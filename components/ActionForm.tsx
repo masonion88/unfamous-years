@@ -19,12 +19,12 @@ export function ActionForm({
     <form action={formAction} className={className} aria-busy={pending}>
       {children}
       {state.error && (
-        <p className="notice error small" role="alert" style={{ margin: 0 }}>
+        <p className="notice error small" role="alert">
           {state.error}
         </p>
       )}
       {state.ok && (
-        <p className="notice ok small" role="status" style={{ margin: 0 }}>
+        <p className="notice ok small" role="status">
           {state.ok}
         </p>
       )}

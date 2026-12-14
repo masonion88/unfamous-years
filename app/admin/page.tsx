@@ -51,14 +51,13 @@ function StoryEditor({ story }: { story: Story }) {
         <input type="hidden" name="type" value={story.type} />
 
         {(story.type === "famous" || story.type === "long_view") && (
-          <div className="row" style={{ alignItems: "stretch" }}>
+          <div className="split-inputs">
             <input
               type="text"
               name="person"
               defaultValue={story.person ?? ""}
               placeholder={story.type === "famous" ? "Person" : "First name (optional)"}
               aria-label="Person"
-              style={{ flex: 2 }}
             />
             <input
               type="text"
@@ -66,7 +65,6 @@ function StoryEditor({ story }: { story: Story }) {
               defaultValue={story.period ?? ""}
               placeholder={story.type === "famous" ? "1993–1999" : "Decade, e.g. 1970s"}
               aria-label="Period"
-              style={{ flex: 1 }}
             />
           </div>
         )}
@@ -146,8 +144,8 @@ export default async function AdminPage() {
 
   return (
     <main className="wrap-wide">
-      <div className="row" style={{ marginBottom: 24 }}>
-        <h1 style={{ margin: 0 }}>Admin</h1>
+      <div className="admin-head">
+        <h1>Admin</h1>
         <form action={signOut}>
           <button type="submit" className="button secondary">
             Sign out
@@ -178,7 +176,7 @@ export default async function AdminPage() {
         <div className="admin-grid">
           <div className="admin-card">
             <h3>New prompt</h3>
-            <p className="muted small" style={{ margin: 0 }}>
+            <p className="muted small">
               Ask about something people tried, so answers fit the form&apos;s “What did you try?” box.
             </p>
             <ActionForm action={createPrompt}>
@@ -242,7 +240,7 @@ export default async function AdminPage() {
             <ActionForm action={createFamousStory}>
               <input type="text" name="person" placeholder="Person" required aria-label="Person" />
               <input type="text" name="period" placeholder="Period, e.g. 1993–1999" aria-label="Period" />
-              <textarea name="what_tried" placeholder="Story" required aria-label="Story" style={{ minHeight: 160 }} />
+              <textarea name="what_tried" placeholder="Story" required aria-label="Story" className="tall" />
               <input
                 type="text"
                 name="what_happened"
@@ -270,9 +268,9 @@ export default async function AdminPage() {
               finer than a state or country.
             </p>
             <ActionForm action={createLongViewStory}>
-              <div className="row" style={{ alignItems: "stretch" }}>
-                <input type="text" name="person" placeholder="First name (optional)" aria-label="First name" style={{ flex: 2 }} />
-                <input type="text" name="period" placeholder="Decade, e.g. 1970s" aria-label="Decade" style={{ flex: 1 }} />
+              <div className="split-inputs">
+                <input type="text" name="person" placeholder="First name (optional)" aria-label="First name" />
+                <input type="text" name="period" placeholder="Decade, e.g. 1970s" aria-label="Decade" />
               </div>
               <textarea name="what_tried" placeholder="What they tried" required aria-label="What they tried" />
               <textarea name="what_happened" placeholder="What happened, and what it meant anyway" aria-label="What happened" />

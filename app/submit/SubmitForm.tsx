@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useState, startTransition } from "react";
 import { Turnstile } from "@/components/Turnstile";
 import { AGE_RANGES, TAGS, charCount } from "@/lib/stories";
@@ -40,6 +41,25 @@ function ChipGroup({ name, options }: { name: string; options: readonly string[]
   );
 }
 
+/** Shown in place of the form after a post is sent: a stamped index card. */
+export function Thanks() {
+  return (
+    <div className="index-card thanks" role="status">
+      <div className="index-card-head">
+        <p className="eyebrow">Your post</p>
+        <p className="stamp">Received</p>
+      </div>
+      <p className="empty-title">Thanks for trying something.</p>
+      <p className="card-story">
+        A real person reads every post before it goes up. Now go try the next small thing.
+      </p>
+      <Link href="/" className="text-link">
+        Back to the stories
+      </Link>
+    </div>
+  );
+}
+
 export function SubmitForm({
   siteKey,
   hasPrompt,
@@ -62,16 +82,7 @@ export function SubmitForm({
     if (state.status !== "idle") setAttempts((n) => n + 1);
   }, [state]);
 
-  if (state.status === "ok") {
-    return (
-      <div className="notice ok" role="status">
-        <p style={{ margin: 0 }}>
-          <strong>Thanks, a human reads every post before it goes up.</strong>
-        </p>
-        <p style={{ margin: "8px 0 0" }}>Now go try the next thing.</p>
-      </div>
-    );
-  }
+  if (state.status === "ok") return <Thanks />;
 
   const tooLong = charCount(whatTried) > MAX || charCount(whatHappened) > MAX;
 

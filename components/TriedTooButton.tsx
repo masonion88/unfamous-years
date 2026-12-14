@@ -15,6 +15,8 @@ function readTapped(id: string): boolean {
 export function TriedTooButton({ storyId, initialCount }: { storyId: string; initialCount: number }) {
   const [count, setCount] = useState(initialCount);
   const [tapped, setTapped] = useState(false);
+  // Only a fresh tap animates; a button already tapped on an earlier visit doesn't.
+  const [justTapped, setJustTapped] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
     if (tapped || busy) return;
     setBusy(true);
     setTapped(true);
+    setJustTapped(true);
     setCount((c) => c + 1);
     try {
       localStorage.setItem(storageKey(storyId), "1");
@@ -45,6 +48,7 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
     } catch {
       // Didn't land, so let them tap again later.
       setTapped(false);
+      setJustTapped(false);
       setCount((c) => c - 1);
       try {
         localStorage.removeItem(storageKey(storyId));
@@ -55,8 +59,19 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
   }
 
   return (
-    <button type="button" className="tried-too" aria-pressed={tapped} onClick={tap} disabled={busy}>
-      {tapped && <span aria-hidden="true">✓</span>}
+    <button
+      type="button"
+      className={`tried-too${justTapped ? " just-tapped" : ""}`}
+      aria-pressed={tapped}
+      onClick={tap}
+      disabled={busy}
+    >
+      {/* Lands like a rubber stamp (see .just-tapped; off for reduced motion). */}
+      {tapped && (
+        <span className="tried-check" aria-hidden="true">
+          ✓
+        </span>
+      )}
       <span>I tried something too</span>
       {/* A zero reads as "nobody cared", so the count only shows once it's real. */}
       {count > 0 && (

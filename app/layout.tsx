@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Newsreader } from "next/font/google";
+import { Figtree, Newsreader } from "next/font/google";
 import Link from "next/link";
+import "./tokens.css";
 import "./globals.css";
 
-const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
-const serif = Newsreader({ variable: "--font-serif", subsets: ["latin"] });
+// The two typefaces in DESIGN.md. scripts/design-tokens.mjs maps their family
+// names to these variables.
+const sans = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const serif = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
 
 export const metadata: Metadata = {
   title: "Unfamous Years",

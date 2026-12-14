@@ -15,7 +15,7 @@ export default function AboutPage() {
         whether or not they lead anywhere. Trying something isn&apos;t worthwhile because it might
         turn into success. It&apos;s worthwhile because you tried it. Read a few, then close the tab
         and{" "}
-        <Link href="/submit" className="text-link">
+        <Link href="/submit">
           try something
         </Link>
         .

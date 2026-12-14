@@ -1,7 +1,6 @@
 import type { FeedStory } from "@/lib/feed";
+import { weekOf } from "@/lib/stories";
 import { TriedTooButton } from "./TriedTooButton";
-
-const TYPE_LABEL = { community: "Community", long_view: "Long view", famous: "Famous" } as const;
 
 function hostname(url: string): string {
   try {
@@ -11,47 +10,30 @@ function hostname(url: string): string {
   }
 }
 
-export function StoryCard({ story }: { story: FeedStory }) {
-  const attribution =
-    story.type === "long_view" ? [story.person, story.period].filter(Boolean).join(", ") : null;
-
+function Kicker({ label, tag }: { label: string; tag: string | null }) {
   return (
-    <article className="card">
-      <div className="card-meta">
-        <span className={`pill ${story.type}`}>{TYPE_LABEL[story.type]}</span>
-        {story.tag && <span>{story.tag}</span>}
-        {story.type === "long_view" && <span>looking back, 60+</span>}
-        {attribution && <span>{attribution}</span>}
-      </div>
+    <p className="eyebrow">
+      {label}
+      {tag && <> · {tag}</>}
+    </p>
+  );
+}
 
-      {story.type === "famous" && (
-        <div className="card-person-block">
-          <p className="card-person">{story.person}</p>
-          {/* Labelled so a span like "1918–1938" isn't read as a lifespan. */}
-          {story.period && <p className="card-period">Years in this story: {story.period}</p>}
-        </div>
-      )}
+/** Famous stories are open paper between hairlines, not cards. */
+function FamousEntry({ story }: { story: FeedStory }) {
+  return (
+    <article className="famous-entry">
+      <Kicker label="Famous" tag={story.tag} />
+      <p className="famous-person">{story.person}</p>
+      {/* Labelled so a span like "1918–1938" isn't read as a lifespan. */}
+      {story.period && <p className="famous-period">Years in this story: {story.period}</p>}
 
-      {story.prompt && (
-        <p className="small muted" style={{ margin: "0 0 6px" }}>
-          Answering: “{story.prompt.text}”
-        </p>
-      )}
+      <p className="card-story">{story.what_tried}</p>
 
-      <p className="card-tried">{story.what_tried}</p>
+      {/* The payoff stays a quiet aside, never the punchline. */}
+      {story.what_happened && <p className="famous-later">Later: {story.what_happened}</p>}
 
-      {story.what_happened &&
-        (story.type === "famous" ? (
-          // The payoff stays a quiet aside, never the punchline.
-          <p className="card-later">Later: {story.what_happened}</p>
-        ) : (
-          <p className="card-happened">
-            <strong>What happened: </strong>
-            {story.what_happened}
-          </p>
-        ))}
-
-      {story.type === "famous" && story.sources && story.sources.length > 0 && (
+      {story.sources && story.sources.length > 0 && (
         <p className="card-sources">
           Sources:{" "}
           {story.sources.map((url, i) => (
@@ -64,6 +46,37 @@ export function StoryCard({ story }: { story: FeedStory }) {
           ))}
         </p>
       )}
+
+      <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
+    </article>
+  );
+}
+
+/** Community and long view posts: an index card with a stamp in the corner. */
+export function StoryCard({ story }: { story: FeedStory }) {
+  if (story.type === "famous") return <FamousEntry story={story} />;
+
+  const longView = story.type === "long_view";
+  const attribution = longView ? [story.person, story.period].filter(Boolean).join(", ") : "";
+
+  return (
+    <article className="index-card">
+      <header className="index-card-head">
+        <Kicker label={longView ? "Long view" : "Community"} tag={story.tag} />
+        <p className="stamp">{longView ? "Looking back, 60+" : `Week of ${weekOf(story.created_at)}`}</p>
+      </header>
+
+      {story.prompt && <p className="card-answering">Answering “{story.prompt.text}”</p>}
+
+      <p className="card-story">{story.what_tried}</p>
+      {story.what_happened && (
+        <p className="card-story">
+          <span className="card-label">What happened: </span>
+          {story.what_happened}
+        </p>
+      )}
+
+      {attribution && <p className="card-attribution">{attribution}</p>}
 
       <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
     </article>

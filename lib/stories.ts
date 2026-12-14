@@ -28,6 +28,37 @@ export type Prompt = {
   active: boolean;
 };
 
+// Weeks start on Monday, like the weekly prompt, in US Eastern time.
+const WEEK_TIME_ZONE = "America/New_York";
+
+function easternDate(d: Date): { y: number; m: number; d: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: WEEK_TIME_ZONE,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(d);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+
+/**
+ * The Monday of the week `iso` falls in, e.g. "Dec 7", for a card's
+ * "Week of …" stamp. Adds the year when it isn't the current one.
+ */
+export function weekOf(iso: string, now: Date = new Date()): string {
+  const { y, m, d } = easternDate(new Date(iso));
+  const monday = new Date(Date.UTC(y, m - 1, d));
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const sameYear = monday.getUTCFullYear() === easternDate(now).y;
+  return monday.toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+}
+
 /** Counts characters the way Postgres char_length does (code points). */
 export function charCount(s: string): number {
   return [...s].length;

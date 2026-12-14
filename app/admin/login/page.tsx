@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   const { denied } = await searchParams;
 
   return (
-    <main className="wrap" style={{ maxWidth: 420 }}>
+    <main className="wrap">
       <h1>Admin</h1>
       {denied && <p className="notice error">This account isn&apos;t the admin.</p>}
       <ActionForm action={signIn}>

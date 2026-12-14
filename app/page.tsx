@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { StoryCard } from "@/components/StoryCard";
 import { getActivePrompt, getFeed, isConfigured } from "@/lib/feed";
-import { STORY_TYPES, type StoryType } from "@/lib/stories";
+import { STORY_TYPES, type StoryType, weekOf } from "@/lib/stories";
 
 type Filter = StoryType | "all";
 
-const TABS: { key: Filter; label: string; note?: string }[] = [
-  { key: "all", label: "All" },
+const TRIED_TOO_HINT = "Tried something like it? Tap “I tried something too.”";
+
+const TABS: { key: Filter; label: string; note: string }[] = [
+  { key: "all", label: "All", note: TRIED_TOO_HINT },
   { key: "community", label: "Community", note: "Anonymous posts from anyone." },
   { key: "long_view", label: "Long view", note: "People over 60 looking back on things they tried." },
   {
@@ -18,29 +20,36 @@ const TABS: { key: Filter; label: string; note?: string }[] = [
 
 const FAMOUS_LINK = "Read the unglamorous years of well-known people →";
 
+/** A blank index card, stamped with this week, waiting to be filled in. */
 function EmptyState({ filter, moreFamous }: { filter: Filter; moreFamous: boolean }) {
-  if (filter === "famous") {
-    return <p className="empty-state">No famous stories yet.</p>;
-  }
-
   const copy =
-    filter === "long_view"
-      ? {
-          title: "Nothing from people over 60 yet.",
-          body: "If you're 60 or older, share something you tried and pick 60+ as your age.",
-        }
-      : {
-          title: filter === "community" ? "No posts yet." : "No posts from visitors yet.",
-          body: "Yours could be the first. Tiny is fine: a class you went to once, a song nobody heard, a thing you started and quit.",
-        };
+    filter === "famous"
+      ? { title: "No famous stories yet.", body: null }
+      : filter === "long_view"
+        ? {
+            title: "Nobody over 60 has shared yet.",
+            body: "If that's you, yours could be the first here. Share something you tried and pick 60+ as your age.",
+          }
+        : {
+            title: "Nobody's posted this week yet.",
+            body: "Yours could be the first small thing: a class you went to once, a song nobody heard, a thing you started and quit.",
+          };
 
   return (
-    <div className="empty-state">
+    <div className="index-card empty-state">
+      <div className="index-card-head">
+        <p className="eyebrow">{TABS.find((tab) => tab.key === filter && filter !== "all")?.label ?? "Community"}</p>
+        <p className="stamp">Week of {weekOf(new Date().toISOString())}</p>
+      </div>
       <p className="empty-title">{copy.title}</p>
-      <p>{copy.body}</p>
-      <Link href="/submit" className="button">
-        Share something you tried
-      </Link>
+      {copy.body && (
+        <>
+          <p className="card-story empty-body">{copy.body}</p>
+          <Link href="/submit" className="button">
+            Share something you tried
+          </Link>
+        </>
+      )}
       {moreFamous && (
         <p className="empty-more">
           <Link href="/?type=famous" className="text-link">
@@ -58,20 +67,20 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
 
   const [prompt, { stories, moreFamous }] = await Promise.all([getActivePrompt(), getFeed(filter)]);
   const note = TABS.find((tab) => tab.key === filter)?.note;
+  // The tried-too hint only makes sense once there's something to tap.
+  const showNote = note && !(note === TRIED_TOO_HINT && stories.length === 0);
 
   return (
     <main className="wrap">
       <section className="intro">
-        <h1>Small attempts count, even the ones that went nowhere.</h1>
-        <p>
-          Anonymous stories of things people tried.
-          {stories.length > 0 && <> Tried something yourself? Tap “I tried something too.”</>}
-        </p>
+        <h1>
+          Anonymous stories of small attempts. <span className="nowrap">Every one counts.</span>
+        </h1>
       </section>
 
       {prompt && (
         <section className="prompt" aria-label="This week's prompt">
-          <div className="prompt-label">This week&apos;s prompt</div>
+          <p className="eyebrow">This week&apos;s prompt</p>
           <p className="prompt-text">{prompt.text}</p>
           <Link href="/submit?prompt=1" className="text-link">
             Answer it →
@@ -91,7 +100,7 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
           </Link>
         ))}
       </nav>
-      {note && <p className="tab-note">{note}</p>}
+      {showNote && <p className="tab-note">{note}</p>}
 
       {!isConfigured() && (
         <p className="notice error">

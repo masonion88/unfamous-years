@@ -1,0 +1,59 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { weekOf } from "@/lib/stories";
+import { renderTokensCss, TOKENS_PATH } from "../scripts/design-tokens.mjs";
+
+describe("weekOf", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+
+  it("labels a story with the Monday of its week", () => {
+    expect(weekOf("2026-12-10T15:00:00Z", now)).toBe("Dec 7"); // Thursday
+    expect(weekOf("2026-12-14T15:00:00Z", now)).toBe("Dec 14"); // Monday
+  });
+
+  it("counts Sunday as the end of the week, in US Eastern time", () => {
+    expect(weekOf("2026-12-13T20:00:00Z", now)).toBe("Dec 7");
+    // 03:00 UTC Monday is still Sunday evening in New York.
+    expect(weekOf("2026-12-14T03:00:00Z", now)).toBe("Dec 7");
+  });
+
+  it("adds the year when it isn't this year", () => {
+    // Jan 1, 2026 was a Thursday, so its week began in 2025.
+    expect(weekOf("2026-01-01T15:00:00Z", now)).toBe("Dec 29, 2025");
+  });
+});
+
+describe("design tokens", () => {
+  it("app/tokens.css matches DESIGN.md (run npm run design:tokens)", () => {
+    expect(readFileSync(TOKENS_PATH, "utf8").replace(/\r\n/g, "\n")).toBe(renderTokensCss());
+  });
+
+  const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(?:white|black)\b/i;
+  const TYPE_PROPS = /^(?:font|font-size|font-family|line-height|letter-spacing)$/;
+
+  it("globals.css takes every color and type value from a token", () => {
+    const css = readFileSync(join("app", "globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const declarations = css
+      .split(/[;{}]/)
+      .map((chunk) => chunk.trim())
+      .filter((chunk) => /^[a-z-]+\s*:/.test(chunk));
+    expect(declarations.length).toBeGreaterThan(50);
+    for (const declaration of declarations) {
+      const [prop, ...rest] = declaration.split(":");
+      const value = rest.join(":").trim();
+      expect(value, declaration).not.toMatch(LITERAL_COLOR);
+      if (TYPE_PROPS.test(prop.trim())) expect(value, declaration).toMatch(/^(?:var\(--|inherit$)/);
+    }
+  });
+
+  it("components don't use inline styles", () => {
+    const files = ["app", "components"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .filter((f) => f.endsWith(".tsx"))
+        .map((f) => join(dir, f)),
+    );
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/style=\{/);
+  });
+});
