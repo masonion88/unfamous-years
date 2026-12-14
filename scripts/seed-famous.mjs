@@ -6,7 +6,7 @@
 //   node scripts/seed-famous.mjs --dry-run  print what would be inserted
 //
 // Every sentence below was checked against the listed sources on 2026-12-12.
-// Claims from famous-stories.md that no listed source supported were cut or
+// Claims from content/famous-stories.md that no listed source supported were cut or
 // reworded (noted per story). Sources that could not be opened or that did not
 // back any remaining claim were dropped, so each card links only to pages that
 // support what it says.
