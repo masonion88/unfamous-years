@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 /**
  * The submit form's box (DESIGN.md, Components > Submit page): 3px border,
  * 10px ink shadow, 28px padding, no rotation. The form and the RECEIVED panel
@@ -9,8 +13,12 @@ export function FormBox({ children }: { children: React.ReactNode }) {
 
 /** Shown in the form box after a scrap is sent. */
 export function ReceivedPanel({ onAgain }: { onAgain: () => void }) {
+  // The submit button is gone, so move focus here rather than lose it.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus(), []);
+
   return (
-    <div className="received" role="status">
+    <div className="received" role="status" tabIndex={-1} ref={panel}>
       <p className="received-stamp" aria-hidden="true">
         Received
       </p>

@@ -24,6 +24,13 @@
   gap: var(--space-lg);
 }
 
+.page-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section-gap);
+  min-width: 0;
+}
+
 /* ---------- Issue bar ---------- */
 
 .issue-bar {
@@ -253,6 +260,49 @@
   border: var(--space-border-heavy) solid var(--color-ink);
 }
 
+/* The filters and the one line under them. */
+.pile-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.pile-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Filters look like tag chips; the current one is filled. */
+.pile-filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+}
+
+.pile-filter[aria-current="page"] {
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.pile-note {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--color-ink-muted);
+}
+
+.pile-more {
+  margin: 0;
+}
+
 .pile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--space-column-min)), 1fr));
@@ -294,6 +344,10 @@
 
 /* The top line stops short of the SAME HERE corner (spacing.mark-slot,
    measured from the strip's outer right edge) and wraps before it. */
+.strip-empty .strip-story {
+  margin: 0 0 var(--space-lg);
+}
+
 .strip-top {
   margin: 0 calc(var(--space-mark-slot) - var(--space-strip-padding) - var(--space-border-heavy))
     var(--space-md) 0;
@@ -540,10 +594,41 @@
   cursor: pointer;
 }
 
+/* Admin only: reject and unpublish. */
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-red);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-red);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+.button-secondary:disabled,
+.button-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  font: var(--type-body);
+}
+
 /* The one motion in DESIGN.md: a 2px press, the shadow shrinking with it. */
 .stamp-button:active:not(:disabled),
 .button-primary:active:not(:disabled),
-.button-secondary:active,
+.button-secondary:active:not(:disabled),
+.button-danger:active:not(:disabled),
+.pile-filter:active,
 .prompt-button:active,
 .tag-chip input:active + span {
   transform: translate(var(--space-shadow-press), var(--space-shadow-press));
@@ -558,6 +643,8 @@
   .stamp-button,
   .button-primary,
   .button-secondary,
+  .button-danger,
+  .pile-filter,
   .prompt-button,
   .tag-chip span {
     transition:
@@ -600,6 +687,30 @@
   max-width: var(--space-measure-side);
   margin: 0;
   font: var(--type-story);
+}
+
+.submit-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: var(--space-measure-side);
+  margin: 0;
+  font: var(--type-small);
+}
+
+.submit-prompt-label {
+  align-self: flex-start;
+  margin-bottom: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.submit-prompt q {
+  font: var(--type-title);
 }
 
 .crisis-box {
@@ -672,6 +783,25 @@
 
 textarea.input {
   resize: vertical;
+}
+
+.input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  font: var(--type-body);
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+}
+
+.notice-error {
+  color: var(--color-red);
+  border-color: var(--color-red);
 }
 
 .counter {
@@ -766,7 +896,7 @@ textarea.input {
 
 /* ---------- Footer (inside the page frame) ---------- */
 
-.page-frame .site-footer {
+.site-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -777,12 +907,195 @@ textarea.input {
   border-top: var(--space-border-heavy) solid var(--color-ink);
 }
 
-.page-frame .site-footer p {
+.site-footer p {
   margin: 0;
 }
 
 .site-footer-why {
   max-width: var(--space-measure-footer);
+}
+
+/* ---------- About ---------- */
+
+.about-pull {
+  max-width: var(--space-measure-band);
+  margin: 0;
+  font: var(--type-display);
+  font-size: var(--type-display-fluid);
+}
+
+/* 62ch in the reading face itself, so a line holds at most 62 characters. */
+.about-text {
+  max-width: calc(var(--space-reading-measure) * 1ch);
+  font: var(--type-reading);
+}
+
+.about-text h2 {
+  margin: var(--space-2xl) 0 var(--space-md);
+  font: var(--type-title);
+}
+
+.about-text h2:first-child {
+  margin-top: 0;
+}
+
+.about-text ul {
+  margin: 0 0 var(--space-lg);
+  padding-left: var(--space-xl);
+}
+
+.about-text li {
+  margin-bottom: var(--space-sm);
+}
+
+/* ---------- One-message pages: error, admin sign-in ---------- */
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-lg);
+  max-width: var(--space-measure-wide);
+}
+
+.message > * {
+  margin: 0;
+}
+
+.message > .form-box {
+  justify-self: stretch;
+}
+
+.message-heading {
+  font: var(--type-display);
+  font-size: var(--type-display-fluid);
+}
+
+.message-text {
+  font: var(--type-story);
+}
+
+/* ---------- Admin ---------- */
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.admin-head h1 {
+  margin: 0;
+}
+
+.admin-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.admin-section > * {
+  margin: 0;
+}
+
+.admin-section > :not(h2) {
+  align-self: stretch;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-grid,
+.admin-list.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--space-column-min)), 1fr));
+  gap: var(--space-xl);
+}
+
+.admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+}
+
+.admin-card h3,
+.admin-card > p {
+  margin: 0;
+}
+
+.admin-card .form-fields {
+  gap: var(--space-md);
+}
+
+.admin-card .button-primary {
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+
+.admin-card textarea.input {
+  min-height: calc(3 * var(--type-body-line) * var(--type-body-size) + 2 * var(--space-md));
+}
+
+.admin-card textarea.input-tall {
+  min-height: calc(6 * var(--type-body-line) * var(--type-body-size) + 2 * var(--space-md));
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.admin-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--type-small);
+  color: var(--color-ink-muted);
+}
+
+.admin-pill {
+  display: inline-block;
+  padding: 0 var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border: var(--space-border-light) solid currentColor;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.admin-split {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.admin-split > :first-child {
+  flex: 2;
+}
+
+.admin-split > :last-child {
+  flex: 1;
 }
 
 /* ---------- Phones (below breakpoint.phone) ---------- */
@@ -810,20 +1123,16 @@ textarea.input {
 
 /* ---------- /design-preview only (delete with that page) ---------- */
 
-/* The preview brings its own issue bar and footer. */
-.site-header:has(~ .design-preview),
-.design-preview ~ .site-footer {
-  display: none;
-}
-
-.preview-note,
-.pile-caption {
+.preview-note {
   margin: 0;
   font: var(--type-small);
   color: var(--color-ink-muted);
 }
 
 .preview-note {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--color-ink-muted);
   padding: var(--space-sm) var(--space-md);
   border: var(--space-border-light) dashed var(--color-ink-muted);
 }

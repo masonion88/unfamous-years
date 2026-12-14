@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Courier_Prime, Permanent_Marker } from "next/font/google";
-import Link from "next/link";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./tokens.css";
 import "./globals.css";
 import "./components.css";
@@ -39,24 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Photocopy grain: a small tiled image under everything (see .grain). */}
         <div className="grain" aria-hidden="true" />
-        <header className="site-header">
-          <div className="wrap">
-            <Link href="/" className="brand">
-              Unfamous Years
-            </Link>
-            <nav className="nav" aria-label="Main">
-              <Link href="/">Stories</Link>
-              <Link href="/submit">Share an attempt</Link>
-              <Link href="/about">About</Link>
-            </nav>
-          </div>
-        </header>
-        {children}
-        <footer className="site-footer">
-          <div className="wrap">
-            Small attempts count, whether or not they lead anywhere.
-          </div>
-        </footer>
+        {/* The page frame from DESIGN.md. Each page brings its own header
+            (components/PageHeader: the issue bar, plus the masthead on the
+            feed) and its main; the footer is shared. */}
+        <div className="page-frame">
+          {children}
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

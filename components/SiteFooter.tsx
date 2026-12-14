@@ -2,16 +2,20 @@ import Link from "next/link";
 
 /**
  * Every page's footer: why the site exists (linking to About) and the
- * corrections line. Both keep visible placeholders until the real words and
- * address are written in.
+ * corrections line. "Why this exists" keeps a visible placeholder until the
+ * founder's words are written; the address comes from CORRECTIONS_EMAIL.
  */
 export function SiteFooter() {
+  const corrections = process.env.CORRECTIONS_EMAIL;
   return (
     <footer className="site-footer">
       <p className="site-footer-why">
-        <strong>Why this exists:</strong> <Link href="/about">[MASON WRITES THIS]</Link>
+        <strong>Why this exists:</strong> <Link href="/about#why">[MASON WRITES THIS]</Link>
       </p>
-      <p>Famous stories are sourced. Corrections: [email].</p>
+      <p>
+        Famous stories are sourced. Corrections:{" "}
+        {corrections ? <a href={`mailto:${corrections}`}>{corrections}</a> : "[email]"}.
+      </p>
     </footer>
   );
 }

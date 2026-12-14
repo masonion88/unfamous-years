@@ -60,6 +60,34 @@ export function weekOf(iso: string, now: Date = new Date(), withYear = false): s
   });
 }
 
+/** The Monday of the first issue: the week Unfamous Years went live. */
+export const FIRST_ISSUE_WEEK = "2026-10-19";
+
+/**
+ * The issue chip's number: one issue per week (weeks start on Monday, US
+ * Eastern), counting the launch week as No. 1.
+ */
+export function issueNumber(now: Date = new Date()): number {
+  const { y, m, d } = easternDate(now);
+  const today = Date.UTC(y, m - 1, d);
+  const first = Date.parse(`${FIRST_ISSUE_WEEK}T00:00:00Z`);
+  return Math.max(1, Math.floor((today - first) / (7 * 24 * 60 * 60 * 1000)) + 1);
+}
+
+/**
+ * Catalog numbers (`No. 0412`) for community stories: their place in
+ * approval order, oldest first. `stories` must run newest-approved first from
+ * the top of the pile, and `total` is the count of approved community
+ * stories. Other types get no number.
+ */
+export function numberCommunity<T extends { type: StoryType }>(
+  stories: T[],
+  total: number,
+): (T & { number?: number })[] {
+  let seen = 0;
+  return stories.map((story) => (story.type === "community" ? { ...story, number: total - seen++ } : story));
+}
+
 /** Counts characters the way Postgres char_length does (code points). */
 export function charCount(s: string): number {
   return [...s].length;

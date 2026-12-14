@@ -7,7 +7,7 @@ import type { ActionState } from "@/app/admin/actions";
 export function ActionForm({
   action,
   children,
-  className = "form",
+  className = "form-fields",
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   children: ReactNode;
@@ -19,12 +19,12 @@ export function ActionForm({
     <form action={formAction} className={className} aria-busy={pending}>
       {children}
       {state.error && (
-        <p className="notice error small" role="alert">
+        <p className="notice notice-error" role="alert">
           {state.error}
         </p>
       )}
       {state.ok && (
-        <p className="notice ok small" role="status">
+        <p className="notice" role="status">
           {state.ok}
         </p>
       )}

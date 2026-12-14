@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { StoryType } from "@/lib/stories";
 import { MarkerNote } from "./MarkerNote";
 import { type PileStory, StoryStrip } from "./StoryStrip";
 
@@ -19,23 +21,52 @@ export function StoryGrid({ stories }: { stories: PileStory[] }) {
   );
 }
 
-/** "The pile": boxed section head, one marker note, then the grid. */
+export type PileFilter = StoryType | "all";
+
+export const PILE_FILTERS: { key: PileFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "community", label: "Community" },
+  { key: "long_view", label: "Long view" },
+  { key: "famous", label: "Clippings" },
+];
+
+/** Which part of the pile to show: tag-chip links, the current one filled. */
+export function PileFilters({ current }: { current: PileFilter }) {
+  return (
+    <nav className="pile-filters" aria-label="Filter the pile">
+      {PILE_FILTERS.map((filter) => (
+        <Link
+          key={filter.key}
+          href={filter.key === "all" ? "/" : `/?type=${filter.key}`}
+          className="pile-filter"
+          aria-current={filter.key === current ? "page" : undefined}
+        >
+          {filter.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** A small plain line in the pile: what a filter shows, or a hint. */
+export function PileNote({ children }: { children: React.ReactNode }) {
+  return <p className="pile-note">{children}</p>;
+}
+
+/**
+ * A section of the pile: the boxed section head and one marker note, then the
+ * caller's contents (filters, notes, the grid), 28px apart.
+ */
 export function StoryPile({
   id = "pile",
   title = "The pile",
   note = "unedited. real people.",
-  caption,
-  stories,
   children,
 }: {
   id?: string;
   title?: string;
   note?: string;
-  /** A small line under the heading row (used by /design-preview). */
-  caption?: string;
-  stories?: PileStory[];
-  /** Shown instead of the grid, e.g. the empty-state strip. */
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
     <section className="pile" aria-labelledby={`${id}-heading`}>
@@ -45,8 +76,7 @@ export function StoryPile({
         </h2>
         {note && <MarkerNote>{note}</MarkerNote>}
       </div>
-      {caption && <p className="pile-caption">{caption}</p>}
-      {children ? <div className="pile-grid">{children}</div> : <StoryGrid stories={stories ?? []} />}
+      {children}
     </section>
   );
 }

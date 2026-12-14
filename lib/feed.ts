@@ -1,9 +1,10 @@
 import "server-only";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
-import { mixFeed, type Prompt, type Story, type StoryType } from "@/lib/stories";
+import { mixFeed, numberCommunity, type Prompt, type Story, type StoryType } from "@/lib/stories";
 
-export type FeedStory = Story & { prompt: { text: string } | null };
+/** `number` is a community story's catalog number (see numberCommunity). */
+export type FeedStory = Story & { prompt: { text: string } | null; number?: number };
 
 const FEED_COLUMNS = "*, prompt:prompts(text)";
 const PAGE_SIZE = 100;
@@ -47,13 +48,28 @@ export type Feed = {
   moreFamous: boolean;
 };
 
+/** How many community stories are on the record, for catalog numbers. */
+async function approvedCommunityCount(): Promise<number> {
+  const { count, error } = await createPublicClient()
+    .from("stories")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "approved")
+    .eq("type", "community");
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function getFeed(filter: StoryType | "all"): Promise<Feed> {
   if (!isConfigured()) return { stories: [], moreFamous: false };
-  if (filter !== "all") return { stories: await approved([filter], PAGE_SIZE), moreFamous: false };
-  const [others, famous] = await Promise.all([
+  if (filter !== "all") {
+    const [stories, total] = await Promise.all([approved([filter], PAGE_SIZE), approvedCommunityCount()]);
+    return { stories: numberCommunity(stories, total), moreFamous: false };
+  }
+  const [others, famous, total] = await Promise.all([
     approved(["community", "long_view"], PAGE_SIZE),
     approved(["famous"], Math.ceil(PAGE_SIZE / 4)),
+    approvedCommunityCount(),
   ]);
-  const stories = mixFeed(others, famous);
+  const stories = mixFeed(numberCommunity(others, total), famous);
   return { stories, moreFamous: famous.length > stories.length - others.length };
 }

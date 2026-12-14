@@ -1,134 +1,87 @@
 import Link from "next/link";
-import { StoryCard } from "@/components/StoryCard";
+import { EmptyStrip } from "@/components/EmptyStrip";
+import { IntroRow } from "@/components/IntroRow";
+import { Masthead } from "@/components/Masthead";
+import { PageHeader } from "@/components/PageHeader";
+import { PromptBand } from "@/components/PromptBand";
+import { type PileFilter, PileFilters, PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
 import { getActivePrompt, getFeed, isConfigured } from "@/lib/feed";
 import { STORY_TYPES, type StoryType, weekOf } from "@/lib/stories";
 
-type Filter = StoryType | "all";
+const ME_TOO_HINT = "Tried something like it? Tap “me too.”";
 
-const TRIED_TOO_HINT = "Tried something like it? Tap “I tried something too.”";
+/** What each filter shows, under the filters. */
+const NOTES: Record<PileFilter, string> = {
+  all: ME_TOO_HINT,
+  community: "Anonymous scraps from anyone.",
+  long_view: "People over 60 looking back on things they tried.",
+  famous: "The unglamorous years of well-known people, with sources. Context, not proof.",
+};
 
-const TABS: { key: Filter; label: string; note: string }[] = [
-  { key: "all", label: "All", note: TRIED_TOO_HINT },
-  { key: "community", label: "Community", note: "Anonymous posts from anyone." },
-  { key: "long_view", label: "Long view", note: "People over 60 looking back on things they tried." },
-  {
-    key: "famous",
-    label: "Famous",
-    note: "The unglamorous years of well-known people, with sources. Context, not proof.",
+/** What an empty pile says, per filter. */
+const EMPTY: Record<PileFilter, { message: string; invite: boolean }> = {
+  all: {
+    message: "Nobody's slipped one in this week yet. Yours could be the first small thing.",
+    invite: true,
   },
-];
+  community: {
+    message: "Nobody's slipped one in this week yet. Yours could be the first small thing.",
+    invite: true,
+  },
+  long_view: {
+    message:
+      "Nobody over 60 has slipped one in yet. If that's you, yours could be the first. Pick 60+ as your age range.",
+    invite: true,
+  },
+  famous: { message: "No clippings yet.", invite: false },
+};
 
-const FAMOUS_LINK = "Read the unglamorous years of well-known people →";
-
-/** A blank index card, stamped with this week, waiting to be filled in. */
-function EmptyState({ filter, moreFamous }: { filter: Filter; moreFamous: boolean }) {
-  const copy =
-    filter === "famous"
-      ? { title: "No famous stories yet.", body: null }
-      : filter === "long_view"
-        ? {
-            title: "Nobody over 60 has shared yet.",
-            body: "If that's you, yours could be the first here. Share something you tried and pick 60+ as your age.",
-          }
-        : {
-            title: "Nobody's posted this week yet.",
-            body: "Yours could be the first small thing: a class you went to once, a song nobody heard, a thing you started and quit.",
-          };
-
-  return (
-    <div className="index-card empty-state">
-      <div className="index-card-head">
-        <p className="eyebrow">{TABS.find((tab) => tab.key === filter && filter !== "all")?.label ?? "Community"}</p>
-        <p className="stamp">Week of {weekOf(new Date().toISOString())}</p>
-      </div>
-      <p className="empty-title">{copy.title}</p>
-      {copy.body && (
-        <>
-          <p className="card-story empty-body">{copy.body}</p>
-          <Link href="/submit" className="button">
-            Share something you tried
-          </Link>
-        </>
-      )}
-      {moreFamous && (
-        <p className="empty-more">
-          <Link href="/?type=famous" className="text-link">
-            {FAMOUS_LINK}
-          </Link>
-        </p>
-      )}
-    </div>
-  );
-}
+const MORE_FAMOUS = "Read the unglamorous years of well-known people →";
 
 export default async function FeedPage({ searchParams }: PageProps<"/">) {
   const { type } = await searchParams;
-  const filter: Filter = STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
+  const filter: PileFilter = STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
 
   const [prompt, { stories, moreFamous }] = await Promise.all([getActivePrompt(), getFeed(filter)]);
-  const note = TABS.find((tab) => tab.key === filter)?.note;
-  // The tried-too hint only makes sense once there's something to tap.
-  const showNote = note && !(note === TRIED_TOO_HINT && stories.length === 0);
+  // The me-too hint only makes sense once there's something to tap.
+  const note = filter === "all" && stories.length === 0 ? null : NOTES[filter];
 
   return (
-    <main className="wrap">
-      <section className="intro">
-        <h1>
-          Anonymous stories of small attempts. <span className="nowrap">Every one counts.</span>
-        </h1>
-      </section>
+    <>
+      <PageHeader>
+        <Masthead />
+        <IntroRow />
+      </PageHeader>
 
-      {prompt && (
-        <section className="prompt" aria-label="This week's prompt">
-          <p className="eyebrow">This week&apos;s prompt</p>
-          <p className="prompt-text">{prompt.text}</p>
-          <Link href="/submit?prompt=1" className="text-link">
-            Answer it →
-          </Link>
-        </section>
-      )}
+      <main className="page-main">
+        {!isConfigured() && (
+          <p className="notice notice-error">
+            Supabase isn&apos;t configured yet. Copy <code>.env.example</code> to{" "}
+            <code>.env.local</code> and fill it in.
+          </p>
+        )}
 
-      <nav className="tabs" aria-label="Filter stories">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            href={tab.key === "all" ? "/" : `/?type=${tab.key}`}
-            className="tab"
-            aria-current={tab.key === filter ? "page" : undefined}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
-      {showNote && <p className="tab-note">{note}</p>}
+        {prompt && <PromptBand prompt={prompt.text} />}
 
-      {!isConfigured() && (
-        <p className="notice error">
-          Supabase isn&apos;t configured yet. Copy <code>.env.example</code> to{" "}
-          <code>.env.local</code> and fill it in.
-        </p>
-      )}
-
-      {stories.length === 0 ? (
-        <EmptyState filter={filter} moreFamous={moreFamous} />
-      ) : (
-        <>
-          <ul className="feed">
-            {stories.map((story) => (
-              <li key={story.id}>
-                <StoryCard story={story} />
-              </li>
-            ))}
-          </ul>
+        <StoryPile>
+          <div className="pile-controls">
+            <PileFilters current={filter} />
+            {note && <PileNote>{note}</PileNote>}
+          </div>
+          {stories.length === 0 ? (
+            <EmptyStrip week={weekOf(new Date().toISOString())} {...EMPTY[filter]} />
+          ) : (
+            <StoryGrid stories={stories} />
+          )}
           {moreFamous && (
-            <p className="feed-more">
+            <p className="pile-more">
               <Link href="/?type=famous" className="text-link">
-                {FAMOUS_LINK}
+                {MORE_FAMOUS}
               </Link>
             </p>
           )}
-        </>
-      )}
-    </main>
+        </StoryPile>
+      </main>
+    </>
   );
 }

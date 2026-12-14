@@ -6,7 +6,7 @@ import { TriedTooButton } from "./TriedTooButton";
 export const WIDE_OVER = 140;
 
 /** A story as the pile shows it. `number` is its catalog number, if it has one. */
-export type PileStory = FeedStory & { number?: number };
+export type PileStory = FeedStory;
 
 export type StripOptions = {
   /** Every 5th community story, counted in render order by the caller. */

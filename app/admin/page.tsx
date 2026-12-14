@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
+import { PageHeader } from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/admin";
 import { TAGS, type Prompt, type Story } from "@/lib/stories";
 import {
@@ -25,7 +26,12 @@ function nextMonday(): string {
 
 function TagSelect({ value }: { value?: string | null }) {
   return (
-    <select name="tag" defaultValue={value ?? ""} aria-label="Tag">
+    <select
+      className="input"
+      name="tag"
+      defaultValue={value ?? ""}
+      aria-label="Tag"
+    >
       <option value="">No tag</option>
       {TAGS.map((t) => (
         <option key={t} value={t}>
@@ -40,46 +46,61 @@ function StoryEditor({ story }: { story: Story }) {
   const isPending = story.status === "pending";
   return (
     <li className="admin-card">
-      <div className="card-meta">
-        <span className={`pill ${story.type}`}>{story.type}</span>
+      <div className="admin-meta">
+        <span className="admin-pill">{story.type}</span>
         {story.age_range && <span>{story.age_range}</span>}
         <span>{new Date(story.created_at).toLocaleString("en-US")}</span>
         {!isPending && <span>· {story.tried_too_count} tried too</span>}
       </div>
-      <ActionForm action={updateStory} className="form">
+      <ActionForm action={updateStory}>
         <input type="hidden" name="id" value={story.id} />
         <input type="hidden" name="type" value={story.type} />
 
         {(story.type === "famous" || story.type === "long_view") && (
-          <div className="split-inputs">
+          <div className="admin-split">
             <input
+              className="input"
               type="text"
               name="person"
               defaultValue={story.person ?? ""}
-              placeholder={story.type === "famous" ? "Person" : "First name (optional)"}
+              placeholder={
+                story.type === "famous" ? "Person" : "First name (optional)"
+              }
               aria-label="Person"
             />
             <input
+              className="input"
               type="text"
               name="period"
               defaultValue={story.period ?? ""}
-              placeholder={story.type === "famous" ? "1993–1999" : "Decade, e.g. 1970s"}
+              placeholder={
+                story.type === "famous" ? "1993–1999" : "Decade, e.g. 1970s"
+              }
               aria-label="Period"
             />
           </div>
         )}
 
-        <textarea name="what_tried" defaultValue={story.what_tried} aria-label="What they tried" />
         <textarea
+          className="input"
+          name="what_tried"
+          defaultValue={story.what_tried}
+          aria-label="What they tried"
+        />
+        <textarea
+          className="input"
           name="what_happened"
           defaultValue={story.what_happened ?? ""}
           placeholder={
-            story.type === "famous" ? "Closing line (optional, one short line)" : "What happened (optional)"
+            story.type === "famous"
+              ? "Closing line (optional, one short line)"
+              : "What happened (optional)"
           }
           aria-label="What happened"
         />
         {story.type === "famous" && (
           <textarea
+            className="input"
             name="sources"
             defaultValue={(story.sources ?? []).join("\n")}
             placeholder="Source URLs, one per line"
@@ -91,22 +112,47 @@ function StoryEditor({ story }: { story: Story }) {
         <div className="admin-actions">
           {isPending ? (
             <>
-              <button type="submit" name="intent" value="approve" className="button">
+              <button
+                type="submit"
+                name="intent"
+                value="approve"
+                className="button-primary"
+              >
                 Approve
               </button>
-              <button type="submit" name="intent" value="save" className="button secondary">
+              <button
+                type="submit"
+                name="intent"
+                value="save"
+                className="button-secondary"
+              >
                 Save edits
               </button>
-              <button type="submit" name="intent" value="reject" className="button danger">
+              <button
+                type="submit"
+                name="intent"
+                value="reject"
+                className="button-danger"
+              >
                 Reject
               </button>
             </>
           ) : (
             <>
-              <button type="submit" name="intent" value="save" className="button secondary">
+              <button
+                type="submit"
+                name="intent"
+                value="save"
+                className="button-secondary"
+              >
                 Save edits
               </button>
-              <button type="submit" name="intent" value="reject" className="button danger">
+              <button
+                type="submit"
+                name="intent"
+                value="reject"
+                className="button-danger"
+              >
                 Unpublish
               </button>
             </>
@@ -132,7 +178,11 @@ export default async function AdminPage() {
       .eq("status", "approved")
       .order("approved_at", { ascending: false })
       .limit(30),
-    supabase.from("prompts").select("*").order("week_start", { ascending: false }).limit(20),
+    supabase
+      .from("prompts")
+      .select("*")
+      .order("week_start", { ascending: false })
+      .limit(20),
   ]);
 
   const error = pendingRes.error ?? approvedRes.error ?? promptsRes.error;
@@ -143,168 +193,235 @@ export default async function AdminPage() {
   const prompts = (promptsRes.data ?? []) as Prompt[];
 
   return (
-    <main className="wrap-wide">
-      <div className="admin-head">
-        <h1>Admin</h1>
-        <form action={signOut}>
-          <button type="submit" className="button secondary">
-            Sign out
-          </button>
-        </form>
-      </div>
-
-      <section className="admin-section">
-        <h2>Pending ({pending.length})</h2>
-        <p className="muted small">
-          Reject: names or identifying details (or edit them out), links, hate, harassment, sexual
-          content, spam, promotion. Never publish suicide or self-harm content. Edit only to remove
-          identifying details. Never change what someone meant.
-        </p>
-        {pending.length === 0 ? (
-          <p className="muted">Queue is empty.</p>
-        ) : (
-          <ul className="admin-list admin-grid">
-            {pending.map((s) => (
-              <StoryEditor key={s.id} story={s} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="admin-section">
-        <h2>Weekly prompt</h2>
-        <div className="admin-grid">
-          <div className="admin-card">
-            <h3>New prompt</h3>
-            <p className="muted small">
-              Ask about something people tried, so answers fit the form&apos;s “What did you try?” box.
-            </p>
-            <ActionForm action={createPrompt}>
-              <input type="text" name="text" placeholder="Something you started and quit." required aria-label="Prompt text" />
-              <label className="field">
-                <span className="label">Week starting (Monday)</span>
-                <input type="date" name="week_start" defaultValue={nextMonday()} required />
-              </label>
-              <label className="check">
-                <input type="checkbox" name="make_active" />
-                <span>Make it the active prompt now</span>
-              </label>
-              <div>
-                <button type="submit" className="button">
-                  Add prompt
-                </button>
-              </div>
-            </ActionForm>
-          </div>
-          <div className="admin-card">
-            <h3>All prompts</h3>
-            {prompts.length === 0 ? (
-              <p className="muted small">None yet.</p>
-            ) : (
-              <ul className="admin-list">
-                {prompts.map((p) => (
-                  <li key={p.id} className="row">
-                    <span>
-                      <span className="muted small">{p.week_start}</span>
-                      <br />
-                      {p.text}
-                    </span>
-                    {p.active ? (
-                      <span className="pill">Active</span>
-                    ) : (
-                      <ActionForm action={setActivePrompt} className="">
-                        <input type="hidden" name="id" value={p.id} />
-                        <button type="submit" className="button secondary">
-                          Set active
-                        </button>
-                      </ActionForm>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+    <>
+      <PageHeader />
+      <main className="page-main">
+        <div className="admin-head">
+          <h1>Admin</h1>
+          <form action={signOut}>
+            <button type="submit" className="button-secondary">
+              Sign out
+            </button>
+          </form>
         </div>
-      </section>
 
-      <section className="admin-section">
-        <h2>Add a story</h2>
-        <div className="admin-grid">
-          <div className="admin-card">
-            <h3>Famous</h3>
-            <p className="muted small">
-              Lead with the unglamorous parts. Every claim must trace to a listed source, with no
-              unsourced quotes. The breakthrough is never the punchline: one short closing line at
-              most.
-            </p>
-            <ActionForm action={createFamousStory}>
-              <input type="text" name="person" placeholder="Person" required aria-label="Person" />
-              <input type="text" name="period" placeholder="Period, e.g. 1993–1999" aria-label="Period" />
-              <textarea name="what_tried" placeholder="Story" required aria-label="Story" className="tall" />
-              <input
-                type="text"
-                name="what_happened"
-                placeholder="Closing line (optional, one short line)"
-                aria-label="Closing line"
-              />
-              <textarea name="sources" placeholder="Source URLs, one per line" required aria-label="Sources" />
-              <TagSelect />
-              <label className="check">
-                <input type="checkbox" name="publish" defaultChecked />
-                <span>Publish now</span>
-              </label>
-              <div>
-                <button type="submit" className="button">
-                  Add famous story
-                </button>
-              </div>
-            </ActionForm>
+        <section className="admin-section">
+          <h2 className="section-head">Pending ({pending.length})</h2>
+          <p className="muted small">
+            Reject: names or identifying details (or edit them out), links,
+            hate, harassment, sexual content, spam, promotion. Never publish
+            suicide or self-harm content. Edit only to remove identifying
+            details. Never change what someone meant.
+          </p>
+          {pending.length === 0 ? (
+            <p className="muted">Queue is empty.</p>
+          ) : (
+            <ul className="admin-list admin-grid">
+              {pending.map((s) => (
+                <StoryEditor key={s.id} story={s} />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="admin-section">
+          <h2 className="section-head">Weekly prompt</h2>
+          <div className="admin-grid">
+            <div className="admin-card">
+              <h3>New prompt</h3>
+              <p className="muted small">
+                Ask about something people tried, so answers fit the form&apos;s
+                “What did you try?” box.
+              </p>
+              <ActionForm action={createPrompt}>
+                <input
+                  className="input"
+                  type="text"
+                  name="text"
+                  placeholder="Something you started and quit."
+                  required
+                  aria-label="Prompt text"
+                />
+                <label className="form-field">
+                  <span className="field-label">Week starting (Monday)</span>
+                  <input
+                    className="input"
+                    type="date"
+                    name="week_start"
+                    defaultValue={nextMonday()}
+                    required
+                  />
+                </label>
+                <label className="consent">
+                  <input type="checkbox" name="make_active" />
+                  <span>Make it the active prompt now</span>
+                </label>
+                <div>
+                  <button type="submit" className="button-primary">
+                    Add prompt
+                  </button>
+                </div>
+              </ActionForm>
+            </div>
+            <div className="admin-card">
+              <h3>All prompts</h3>
+              {prompts.length === 0 ? (
+                <p className="muted small">None yet.</p>
+              ) : (
+                <ul className="admin-list">
+                  {prompts.map((p) => (
+                    <li key={p.id} className="admin-row">
+                      <span>
+                        <span className="muted small">{p.week_start}</span>
+                        <br />
+                        {p.text}
+                      </span>
+                      {p.active ? (
+                        <span className="admin-pill">Active</span>
+                      ) : (
+                        <ActionForm action={setActivePrompt} className="">
+                          <input type="hidden" name="id" value={p.id} />
+                          <button type="submit" className="button-secondary">
+                            Set active
+                          </button>
+                        </ActionForm>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
+        </section>
 
-          <div className="admin-card">
-            <h3>Long view interview</h3>
-            <p className="muted small">
-              First name and decade at most, and only if they agree. No last names. No location
-              finer than a state or country.
-            </p>
-            <ActionForm action={createLongViewStory}>
-              <div className="split-inputs">
-                <input type="text" name="person" placeholder="First name (optional)" aria-label="First name" />
-                <input type="text" name="period" placeholder="Decade, e.g. 1970s" aria-label="Decade" />
-              </div>
-              <textarea name="what_tried" placeholder="What they tried" required aria-label="What they tried" />
-              <textarea name="what_happened" placeholder="What happened, and what it meant anyway" aria-label="What happened" />
-              <TagSelect />
-              <label className="check">
-                <input type="checkbox" name="consent" required />
-                <span>They agreed to have this published</span>
-              </label>
-              <label className="check">
-                <input type="checkbox" name="publish" defaultChecked />
-                <span>Publish now</span>
-              </label>
-              <div>
-                <button type="submit" className="button">
-                  Add interview
-                </button>
-              </div>
-            </ActionForm>
+        <section className="admin-section">
+          <h2 className="section-head">Add a story</h2>
+          <div className="admin-grid">
+            <div className="admin-card">
+              <h3>Famous</h3>
+              <p className="muted small">
+                Lead with the unglamorous parts. Every claim must trace to a
+                listed source, with no unsourced quotes. The breakthrough is
+                never the punchline: one short closing line at most.
+              </p>
+              <ActionForm action={createFamousStory}>
+                <input
+                  className="input"
+                  type="text"
+                  name="person"
+                  placeholder="Person"
+                  required
+                  aria-label="Person"
+                />
+                <input
+                  className="input"
+                  type="text"
+                  name="period"
+                  placeholder="Period, e.g. 1993–1999"
+                  aria-label="Period"
+                />
+                <textarea
+                  name="what_tried"
+                  placeholder="Story"
+                  required
+                  aria-label="Story"
+                  className="input input-tall"
+                />
+                <input
+                  className="input"
+                  type="text"
+                  name="what_happened"
+                  placeholder="Closing line (optional, one short line)"
+                  aria-label="Closing line"
+                />
+                <textarea
+                  className="input"
+                  name="sources"
+                  placeholder="Source URLs, one per line"
+                  required
+                  aria-label="Sources"
+                />
+                <TagSelect />
+                <label className="consent">
+                  <input type="checkbox" name="publish" defaultChecked />
+                  <span>Publish now</span>
+                </label>
+                <div>
+                  <button type="submit" className="button-primary">
+                    Add famous story
+                  </button>
+                </div>
+              </ActionForm>
+            </div>
+
+            <div className="admin-card">
+              <h3>Long view interview</h3>
+              <p className="muted small">
+                First name and decade at most, and only if they agree. No last
+                names. No location finer than a state or country.
+              </p>
+              <ActionForm action={createLongViewStory}>
+                <div className="admin-split">
+                  <input
+                    className="input"
+                    type="text"
+                    name="person"
+                    placeholder="First name (optional)"
+                    aria-label="First name"
+                  />
+                  <input
+                    className="input"
+                    type="text"
+                    name="period"
+                    placeholder="Decade, e.g. 1970s"
+                    aria-label="Decade"
+                  />
+                </div>
+                <textarea
+                  className="input"
+                  name="what_tried"
+                  placeholder="What they tried"
+                  required
+                  aria-label="What they tried"
+                />
+                <textarea
+                  className="input"
+                  name="what_happened"
+                  placeholder="What happened, and what it meant anyway"
+                  aria-label="What happened"
+                />
+                <TagSelect />
+                <label className="consent">
+                  <input type="checkbox" name="consent" required />
+                  <span>They agreed to have this published</span>
+                </label>
+                <label className="consent">
+                  <input type="checkbox" name="publish" defaultChecked />
+                  <span>Publish now</span>
+                </label>
+                <div>
+                  <button type="submit" className="button-primary">
+                    Add interview
+                  </button>
+                </div>
+              </ActionForm>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="admin-section">
-        <h2>Recently approved</h2>
-        {approved.length === 0 ? (
-          <p className="muted">Nothing approved yet.</p>
-        ) : (
-          <ul className="admin-list admin-grid">
-            {approved.map((s) => (
-              <StoryEditor key={s.id} story={s} />
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+        <section className="admin-section">
+          <h2 className="section-head">Recently approved</h2>
+          {approved.length === 0 ? (
+            <p className="muted">Nothing approved yet.</p>
+          ) : (
+            <ul className="admin-list admin-grid">
+              {approved.map((s) => (
+                <StoryEditor key={s.id} story={s} />
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+    </>
   );
 }
