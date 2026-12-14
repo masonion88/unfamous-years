@@ -65,6 +65,21 @@ export function renderTokensCss(markdown = readFileSync(DESIGN_PATH, "utf8")) {
     else if (value?.type === "dimension") add(name, dim(value));
     else throw new Error(`Unsupported spacing value at ${path}: ${JSON.stringify(value)}`);
   }
+
+  // Fluid sizes (DESIGN.md, Typography): clamp(phone floor, N vw, maximum).
+  // A type token is fluid when it has a typography.sm floor and a
+  // spacing.fluid factor; a spacing token when it has a -min and a factor.
+  const fluid = (name) => ds.symbolTable.get(`spacing.fluid.${name}`);
+  for (const [name, t] of ds.typography) {
+    const floor = ds.typography.get(`sm.${name}`);
+    if (name.startsWith("sm.") || !floor || typeof fluid(name) !== "number") continue;
+    add(`type-${cssName(name)}-fluid`, `clamp(${dim(floor.fontSize)}, ${fluid(name)}vw, ${dim(t.fontSize)})`);
+  }
+  for (const [name, max] of ds.spacing) {
+    const min = ds.spacing.get(`${name}-min`);
+    if (!min || typeof fluid(name) !== "number") continue;
+    add(`space-${cssName(name)}-fluid`, `clamp(${dim(min)}, ${fluid(name)}vw, ${dim(max)})`);
+  }
   for (const [name, m] of ds.motion ?? []) {
     if (m.duration) add(`motion-${name}-duration`, m.duration);
     if (m.timingFunction) add(`motion-${name}-easing`, m.timingFunction);

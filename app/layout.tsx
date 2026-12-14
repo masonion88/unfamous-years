@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
-import { Figtree, Newsreader } from "next/font/google";
+import { Archivo_Black, Courier_Prime, Permanent_Marker } from "next/font/google";
 import Link from "next/link";
 import "./tokens.css";
 import "./globals.css";
 
-// The two typefaces in DESIGN.md. scripts/design-tokens.mjs maps their family
-// names to these variables.
-const sans = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
-const serif = Newsreader({
-  variable: "--font-newsreader",
+// The three typefaces in DESIGN.md. scripts/design-tokens.mjs maps their
+// family names to these variables, so tokens.css can name them.
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  weight: "400",
   subsets: ["latin"],
+});
+const courierPrime = Courier_Prime({
+  variable: "--font-courier-prime",
+  weight: ["400", "700"],
   style: ["normal", "italic"],
-  axes: ["opsz"],
+  subsets: ["latin"],
+});
+const permanentMarker = Permanent_Marker({
+  variable: "--font-permanent-marker",
+  weight: "400",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -22,8 +31,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html
+      lang="en"
+      className={`${archivoBlack.variable} ${courierPrime.variable} ${permanentMarker.variable}`}
+    >
       <body>
+        {/* Photocopy grain: a small tiled image under everything (see .grain). */}
+        <div className="grain" aria-hidden="true" />
         <header className="site-header">
           <div className="wrap">
             <Link href="/" className="brand">

@@ -47,6 +47,36 @@ describe("design tokens", () => {
     }
   });
 
+  // DESIGN-BRIEF.md, "Banned": what made the old site look AI-made.
+  it("globals.css has none of the brief's banned styles", () => {
+    const css = readFileSync(join("app", "globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).not.toMatch(/gradient\(/i);
+    expect(css).not.toMatch(/blur\(/i);
+    expect(css).not.toMatch(/prefers-color-scheme/i);
+    for (const [, value] of css.matchAll(/border-radius\s*:\s*([^;}]+)/g)) {
+      expect(value.trim()).toMatch(/^(?:0|var\(--radius-none\))$/);
+    }
+    // Hard offset shadows only: x, y, a zero blur, then a token color.
+    for (const [, value] of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) {
+      expect(value.trim()).toMatch(/^(?:none|\S+ \S+ 0 var\(--color-[a-z-]+\))$/);
+    }
+  });
+
+  it("loads only the three DESIGN.md typefaces", () => {
+    const layout = readFileSync(join("app", "layout.tsx"), "utf8");
+    const fonts = layout.match(/import \{([^}]+)\} from "next\/font\/google"/)?.[1].split(",").map((f) => f.trim());
+    expect(fonts?.sort()).toEqual(["Archivo_Black", "Courier_Prime", "Permanent_Marker"]);
+  });
+
+  it("components don't use emoji as icons", () => {
+    const files = ["app", "components"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .filter((f) => f.endsWith(".tsx"))
+        .map((f) => join(dir, f)),
+    );
+    for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
   it("components don't use inline styles", () => {
     const files = ["app", "components"].flatMap((dir) =>
       readdirSync(dir, { recursive: true, encoding: "utf8" })

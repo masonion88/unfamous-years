@@ -143,6 +143,12 @@
   --space-texture-grain: 0.14;
   --space-texture-halftone: 0.1;
   --space-texture-tape: 0.9;
+  --type-masthead-fluid: clamp(36px, 10.5vw, 120px);
+  --type-prompt-fluid: clamp(36px, 6vw, 72px);
+  --type-display-fluid: clamp(36px, 6vw, 56px);
+  --type-story-wide-fluid: clamp(24px, 3vw, 36px);
+  --type-story-long-fluid: clamp(22px, 2.6vw, 28px);
+  --space-band-padding-fluid: clamp(28px, 5vw, 60px);
   --motion-press-duration: 90ms;
   --motion-press-easing: ease-out;
 }
