@@ -44,13 +44,14 @@ function easternDate(d: Date): { y: number; m: number; d: number } {
 
 /**
  * The Monday of the week `iso` falls in, e.g. "Dec 7", for a card's
- * "Week of …" stamp. Adds the year when it isn't the current one.
+ * "Week of …" stamp. Adds the year when it isn't the current one, or always
+ * with `withYear` (the issue chip: "Dec 14, 2026").
  */
-export function weekOf(iso: string, now: Date = new Date()): string {
+export function weekOf(iso: string, now: Date = new Date(), withYear = false): string {
   const { y, m, d } = easternDate(new Date(iso));
   const monday = new Date(Date.UTC(y, m - 1, d));
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-  const sameYear = monday.getUTCFullYear() === easternDate(now).y;
+  const sameYear = !withYear && monday.getUTCFullYear() === easternDate(now).y;
   return monday.toLocaleDateString("en-US", {
     timeZone: "UTC",
     month: "short",

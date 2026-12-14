@@ -3,9 +3,10 @@
  * DESIGN.md token (generated into app/tokens.css); tests/design.test.ts fails
  * on literals and on the brief's banned styles.
  *
- * This layer sets the page, the type scale and plain, square versions of the
- * pieces the pages already use. The masthead, prompt band, story strips and
- * stamps come later, one component at a time.
+ * This layer sets the page and the type scale, plus plain, square versions of
+ * the old page pieces (index-card, famous-entry, tabs, the old form). The calm
+ * xerox components are in app/components.css; when a page is wired to them,
+ * its old rules here are deleted.
  */
 
 :root {
@@ -229,13 +230,11 @@ a:hover {
 /* The one motion in DESIGN.md: a 2px press, only when motion is welcome. */
 @media (prefers-reduced-motion: no-preference) {
   .button,
-  .tried-too,
   .chip span {
     transition: transform var(--motion-press-duration) var(--motion-press-easing);
   }
 
   .button:active:not(:disabled),
-  .tried-too:active:not(:disabled),
   .chip span:active {
     transform: translate(var(--space-shadow-press), var(--space-shadow-press));
   }
@@ -392,32 +391,10 @@ a:hover {
   padding: var(--space-md) var(--space-xs);
 }
 
-/* "I tried something too": the stamp button's colors, square. */
-.tried-too {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: var(--space-tap);
+/* The stamp button itself lives in components.css; old cards just space it. */
+.index-card .stamp-button,
+.famous-entry .stamp-button {
   margin-top: var(--space-lg);
-  padding: 0 var(--space-md);
-  font: var(--type-label);
-  letter-spacing: var(--type-label-tracking);
-  text-transform: uppercase;
-  color: var(--color-red);
-  background: var(--color-paper-light);
-  border: var(--space-border-heavy) solid var(--color-red);
-  border-radius: var(--radius-none);
-  cursor: pointer;
-}
-
-.tried-too[aria-pressed="true"] {
-  color: var(--color-paper-light);
-  background: var(--color-red);
-  cursor: default;
-}
-
-.tried-too .count {
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Empty state and thanks ---------- */

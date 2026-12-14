@@ -60,8 +60,8 @@
   --type-marker: 400 22px/1.25 var(--font-permanent-marker), cursive;
   --type-marker-size: 22px;
   --type-marker-line: 1.25;
-  --type-sm-masthead: 400 36px/1 var(--font-archivo-black), "Arial Black", sans-serif;
-  --type-sm-masthead-size: 36px;
+  --type-sm-masthead: 400 28px/1 var(--font-archivo-black), "Arial Black", sans-serif;
+  --type-sm-masthead-size: 28px;
   --type-sm-masthead-line: 1;
   --type-sm-prompt: 400 36px/1.05 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-sm-prompt-size: 36px;
@@ -112,7 +112,7 @@
   --space-form-min: 460px;
   --space-submit-gap: 40px;
   --space-received-min: 320px;
-  --space-mark-slot: 128px;
+  --space-mark-slot: 152px;
   --space-tape-width: 88px;
   --space-breakpoint-phone: 480px;
   --space-breakpoint-wide: 760px;
@@ -134,7 +134,7 @@
   --space-tilt-phone-max: 0.6;
   --space-tilt-masthead-max: 3;
   --space-tilt-stamp: -12;
-  --space-fluid-masthead: 10.5;
+  --space-fluid-masthead: 8.75;
   --space-fluid-prompt: 6;
   --space-fluid-display: 6;
   --space-fluid-story-wide: 3;
@@ -143,7 +143,7 @@
   --space-texture-grain: 0.14;
   --space-texture-halftone: 0.1;
   --space-texture-tape: 0.9;
-  --type-masthead-fluid: clamp(36px, 10.5vw, 120px);
+  --type-masthead-fluid: clamp(28px, 8.75vw, 120px);
   --type-prompt-fluid: clamp(36px, 6vw, 72px);
   --type-display-fluid: clamp(36px, 6vw, 56px);
   --type-story-wide-fluid: clamp(24px, 3vw, 36px);

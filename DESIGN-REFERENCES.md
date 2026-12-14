@@ -1,3 +1,5 @@
+Superseded by DESIGN-BRIEF.md and DESIGN.md. Historical research only; don't follow its recommendation.
+
 # Unfamous Years: Design References
 
 Use this file to choose a visual direction and to write better prompts for Claude Code. Once you've chosen a direction, turn it into a `DESIGN.md` in the repo (see the end of this file).

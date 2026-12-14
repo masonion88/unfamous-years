@@ -3,6 +3,7 @@ import { Archivo_Black, Courier_Prime, Permanent_Marker } from "next/font/google
 import Link from "next/link";
 import "./tokens.css";
 import "./globals.css";
+import "./components.css";
 
 // The three typefaces in DESIGN.md. scripts/design-tokens.mjs maps their
 // family names to these variables, so tokens.css can name them.

@@ -1,0 +1,119 @@
+import type { FeedStory } from "@/lib/feed";
+import { charCount } from "@/lib/stories";
+import { TriedTooButton } from "./TriedTooButton";
+
+/** Community stories longer than this get a wide strip (DESIGN.md, Broken grid). */
+export const WIDE_OVER = 140;
+
+/** A story as the pile shows it. `number` is its catalog number, if it has one. */
+export type PileStory = FeedStory & { number?: number };
+
+export type StripOptions = {
+  /** Every 5th community story, counted in render order by the caller. */
+  inverse?: boolean;
+  /** About 1 strip in 4 carries decorative tape. */
+  tape?: boolean;
+};
+
+export function isWide(story: FeedStory): boolean {
+  return story.type === "long_view" || (story.type === "community" && charCount(story.what_tried) > WIDE_OVER);
+}
+
+function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** `No. 0412 / creative / answering the prompt`, shown in capitals by CSS. */
+function catalogLine(story: PileStory): string {
+  return [
+    story.number !== undefined && `No. ${String(story.number).padStart(4, "0")}`,
+    story.tag,
+    story.prompt && "answering the prompt",
+  ]
+    .filter(Boolean)
+    .join(" / ");
+}
+
+/** Decoration shared by every strip: tape, and the SAME HERE corner. */
+function Decoration({ tape }: { tape?: boolean }) {
+  return (
+    <>
+      {tape && <span className="tape" aria-hidden="true" />}
+      {/* Hidden until the strip's stamp button is pressed (app/components.css). */}
+      <span className="stamp-mark" aria-hidden="true">
+        Same here
+      </span>
+    </>
+  );
+}
+
+function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
+  return (
+    <article className="strip strip-clipping halftone">
+      <Decoration tape={tape} />
+      <p className="strip-top">
+        <span className="clipping-chip">Clipping / sourced</span>
+      </p>
+      <h3 className="clipping-name">{story.person}</h3>
+      {/* Labelled so a span like "1918–1938" isn't read as a lifespan. */}
+      {story.period && <p className="clipping-meta">Years in this story: {story.period}</p>}
+      <p className="strip-story">{story.what_tried}</p>
+      {/* The payoff stays a quiet aside, never the punchline. */}
+      {story.what_happened && <p className="strip-later">Later: {story.what_happened}</p>}
+      {story.sources && story.sources.length > 0 && (
+        <ul className="clipping-sources">
+          {story.sources.map((url) => (
+            <li key={url}>
+              <a href={url} className="source-link" target="_blank" rel="noopener noreferrer nofollow">
+                Source: {hostname(url)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
+    </article>
+  );
+}
+
+/**
+ * One story in the pile (DESIGN.md, Components > Story strip). The variant
+ * follows the story: clippings for famous stories, wide for long-view stories
+ * and community stories over 140 characters, inverse when the caller says so.
+ */
+export function StoryStrip({ story, inverse, tape }: { story: PileStory } & StripOptions) {
+  if (story.type === "famous") return <Clipping story={story} tape={tape} />;
+
+  const longView = story.type === "long_view";
+  const classes = [
+    "strip",
+    isWide(story) && "strip-wide",
+    longView && "strip-long-view",
+    inverse && !longView && "strip-inverse",
+  ].filter(Boolean);
+
+  return (
+    <article className={classes.join(" ")}>
+      <Decoration tape={tape} />
+      {longView ? (
+        <p className="strip-top long-view-label">
+          The long view{story.age_range && ` / age ${story.age_range}`}
+        </p>
+      ) : (
+        <p className="strip-top strip-meta">{catalogLine(story)}</p>
+      )}
+      <p className="strip-story">{story.what_tried}</p>
+      {story.what_happened && (
+        <p className="strip-later">
+          <span className="strip-later-label">What happened: </span>
+          {story.what_happened}
+        </p>
+      )}
+      <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
+    </article>
+  );
+}

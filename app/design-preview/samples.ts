@@ -1,0 +1,111 @@
+import type { PileStory } from "@/components/StoryStrip";
+
+/**
+ * Sample community and long-view stories for /design-preview. Made up, never
+ * stored. Their ids aren't UUIDs, so /api/tried-too rejects a tap on them
+ * before touching the database (the button springs back).
+ */
+const CREATED = "2026-12-14T15:00:00Z";
+
+function sample(
+  n: number,
+  fields: Partial<PileStory> & Pick<PileStory, "what_tried" | "tried_too_count">,
+): PileStory {
+  return {
+    id: `preview-${n}`,
+    number: n,
+    type: "community",
+    status: "approved",
+    what_happened: null,
+    tag: null,
+    age_range: null,
+    prompt_id: null,
+    prompt: null,
+    person: null,
+    period: null,
+    sources: null,
+    created_at: CREATED,
+    approved_at: CREATED,
+    ...fields,
+  };
+}
+
+export function sampleStories(promptText: string): PileStory[] {
+  const prompt = { text: promptText };
+  return [
+    // Over 140 characters, so it's a wide strip.
+    sample(412, {
+      tag: "creative",
+      tried_too_count: 12,
+      what_tried:
+        "Signed up for the Tuesday open mic at the library. Forgot the second verse halfway through, stood there for what felt like a year, then laughed and started over.",
+    }),
+    sample(413, {
+      tag: "learning",
+      tried_too_count: 7,
+      what_tried: "Started learning Korean on the bus. Got as far as the alphabet. I can read menus now, slowly.",
+    }),
+    // Very short.
+    sample(414, { tag: "physical", tried_too_count: 0, what_tried: "Tried oysters. No." }),
+    // A long top line (tag plus "answering the prompt"), shown pressed, to
+    // prove the SAME HERE mark sits beside it and never covers the story.
+    sample(415, {
+      tag: "learning",
+      prompt,
+      tried_too_count: 3,
+      what_tried: "Emailed a professor whose book I loved. No reply yet. Sent it though.",
+    }),
+    // The 5th community story, so it's inverse. Shown pressed.
+    sample(416, {
+      tag: "social",
+      tried_too_count: 4,
+      what_tried: "Baked bread for my roommates. It came out flat. They ate it anyway.",
+    }),
+    // Long view: wide, italic. Shown pressed.
+    sample(417, {
+      type: "long_view",
+      age_range: "60+",
+      tried_too_count: 18,
+      what_tried:
+        "At 40 I took a pottery class and quit after six weeks. Everything I made leaned. I still drink from the worst one every morning.",
+    }),
+    sample(418, {
+      tag: "physical",
+      tried_too_count: 9,
+      what_tried: "Joined a running club, went twice, then winter happened.",
+      what_happened: "Nothing happened. I still have the shirt.",
+    }),
+    sample(419, {
+      tag: "creative",
+      tried_too_count: 2,
+      what_tried: "Wrote one page of a novel in a notebook I bought for it. The notebook is very nice.",
+    }),
+    sample(420, {
+      tag: "social",
+      tried_too_count: 1,
+      what_tried: "Asked my neighbour if I could help with her garden. She said no. We talk over the fence now, though.",
+    }),
+    sample(421, {
+      type: "long_view",
+      age_range: "60+",
+      tried_too_count: 6,
+      what_tried:
+        "Applied to nursing school at 52 and didn't get in. Volunteered at the hospital instead, Thursdays, for eleven years.",
+    }),
+    sample(422, {
+      tag: "career",
+      tried_too_count: 5,
+      what_tried: "Made business cards for a dog-walking business. Walked one dog, once. Lovely dog.",
+    }),
+    // The 10th community story: inverse again.
+    sample(423, {
+      tag: "other",
+      tried_too_count: 31,
+      what_tried:
+        "Called my dad to ask how to change a tire instead of watching a video. We talked for an hour. I still don't know how.",
+    }),
+  ];
+}
+
+/** Shown already pressed, through the button's own "tapped before" memory. */
+export const PRESSED_IDS = ["preview-415", "preview-416", "preview-417", "preview-famous-0"];

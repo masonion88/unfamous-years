@@ -1,0 +1,829 @@
+/*
+ * Calm xerox components (DESIGN.md, Components). Every color, font and size
+ * comes from a token in app/tokens.css; tests/design.test.ts checks this file
+ * like globals.css.
+ *
+ * Shadows use a local --shadow so the press and the phone size can shrink
+ * them: --shadow-base is the token for the element, --shadow is what's drawn.
+ */
+
+/* ---------- Page frame ---------- */
+
+.page-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section-gap);
+  max-width: calc(var(--space-content-max) + 2 * var(--space-page-padding));
+  margin: 0 auto;
+  padding: var(--space-page-top) var(--space-page-padding) var(--space-page-bottom);
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* ---------- Issue bar ---------- */
+
+.issue-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.issue-chip {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.issue-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  margin: 0;
+  font: var(--type-masthead);
+  font-size: var(--type-masthead-fluid);
+  text-transform: uppercase;
+}
+
+/* Words wrap as whole units; letters inside a word never do. */
+.masthead-words {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-masthead-word-gap);
+}
+
+.masthead-word {
+  white-space: nowrap;
+}
+
+.masthead-letter {
+  display: inline-block;
+  margin: 0 var(--space-masthead-letter-gap) var(--space-masthead-line-gap);
+  padding: 0 var(--space-masthead-letter-padding);
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+}
+
+.masthead-letter-inverse {
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.masthead-letter-accent {
+  color: var(--color-paper-light);
+  background: var(--color-red-bright);
+}
+
+/* Fixed tilts from DESIGN.md, in order. UNFAMOUS: */
+.masthead-word:first-child > :nth-child(1) { rotate: -2deg; }
+.masthead-word:first-child > :nth-child(2) { rotate: 1.5deg; }
+.masthead-word:first-child > :nth-child(3) { rotate: -1deg; }
+.masthead-word:first-child > :nth-child(4) { rotate: 2.5deg; }
+.masthead-word:first-child > :nth-child(5) { rotate: -1.5deg; }
+.masthead-word:first-child > :nth-child(6) { rotate: 1deg; }
+.masthead-word:first-child > :nth-child(7) { rotate: -2.5deg; }
+.masthead-word:first-child > :nth-child(8) { rotate: 2deg; }
+/* YEARS: */
+.masthead-word:last-child > :nth-child(1) { rotate: 1.5deg; }
+.masthead-word:last-child > :nth-child(2) { rotate: -2deg; }
+.masthead-word:last-child > :nth-child(3) { rotate: 2.5deg; }
+.masthead-word:last-child > :nth-child(4) { rotate: -1deg; }
+.masthead-word:last-child > :nth-child(5) { rotate: 1.5deg; }
+
+/* ---------- Intro row and marker notes ---------- */
+
+.intro-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) calc(var(--space-xl) + var(--space-md));
+}
+
+.intro-slip {
+  max-width: var(--space-measure-intro);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  font: var(--type-story);
+  background: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+}
+
+.marker-note {
+  margin: 0;
+  font: var(--type-marker);
+  color: var(--color-ink);
+}
+
+/* ---------- Halftone: a tiled dot image under solid text blocks ---------- */
+
+.halftone {
+  position: relative;
+  isolation: isolate;
+}
+
+.halftone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("/textures/halftone.png");
+  opacity: var(--space-texture-halftone);
+  pointer-events: none;
+}
+
+/* ---------- Prompt band ---------- */
+
+/* Clips the rotated corners sideways only, so the page never scrolls across. */
+.prompt-band-wrap {
+  overflow-x: clip;
+}
+
+.prompt-band {
+  padding: var(--space-band-padding-fluid);
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+  rotate: calc(var(--space-tilt-band) * 1deg);
+}
+
+.prompt-band.halftone::before {
+  background-image: url("/textures/halftone-light.png");
+}
+
+.prompt-band-column {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-sm) + var(--space-md));
+  max-width: var(--space-measure-band);
+}
+
+.prompt-label {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+  background: var(--color-red-bright);
+}
+
+.prompt-text {
+  margin: 0;
+  font: var(--type-prompt);
+  font-size: var(--type-prompt-fluid);
+  background: var(--color-ink);
+}
+
+.prompt-note {
+  margin: 0;
+  font: var(--type-body);
+  background: var(--color-ink);
+}
+
+.prompt-button {
+  --shadow-base: var(--space-shadow-button);
+  --shadow: var(--shadow-base);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: var(--space-md) var(--space-lg);
+  font: var(--type-button-lg);
+  letter-spacing: var(--type-button-lg-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-paper-light);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--color-red-bright);
+}
+
+/* A red ring on ink is under 3:1, so ink surfaces use a light one. */
+.prompt-band :focus-visible,
+.strip-inverse :focus-visible,
+.crisis-box :focus-visible {
+  outline-color: var(--color-paper-light);
+}
+
+/* ---------- The pile ---------- */
+
+.pile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pile-head-gap);
+}
+
+.pile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) calc(var(--space-sm) + var(--space-md));
+}
+
+.section-head {
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  font: var(--type-display);
+  font-size: var(--type-display-fluid);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+}
+
+.pile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--space-column-min)), 1fr));
+  gap: var(--space-grid-row-gap) var(--space-grid-column-gap);
+  align-items: start;
+}
+
+/* One strip in three rotates. */
+.pile-grid > :nth-child(6n + 2) {
+  rotate: calc(var(--space-tilt-strip-a) * 1deg);
+}
+
+.pile-grid > :nth-child(6n + 5) {
+  rotate: calc(var(--space-tilt-strip-b) * 1deg);
+}
+
+/* ---------- Story strip ---------- */
+
+.strip {
+  --shadow-base: var(--space-shadow-strip);
+  --shadow: var(--shadow-base);
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-strip-padding);
+  font: var(--type-story);
+  color: var(--color-ink);
+  background-color: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--color-ink);
+}
+
+@media (min-width: 760px) {
+  /* breakpoint.wide */
+  .strip-wide {
+    grid-column: span 2;
+  }
+}
+
+/* The top line stops short of the SAME HERE corner (spacing.mark-slot,
+   measured from the strip's outer right edge) and wraps before it. */
+.strip-top {
+  margin: 0 calc(var(--space-mark-slot) - var(--space-strip-padding) - var(--space-border-heavy))
+    var(--space-md) 0;
+}
+
+.strip-meta,
+.long-view-label,
+.strip-later-label {
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.long-view-label {
+  color: var(--color-red);
+}
+
+.strip-story {
+  margin: 0 0 calc(var(--space-sm) + var(--space-md));
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.strip-story:has(+ .strip-later) {
+  margin-bottom: var(--space-md);
+}
+
+.strip-later {
+  margin: 0 0 calc(var(--space-sm) + var(--space-md));
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.strip-wide .strip-story {
+  max-width: var(--space-measure-wide);
+  font: var(--type-story-wide);
+  font-size: var(--type-story-wide-fluid);
+}
+
+.strip-long-view .strip-story {
+  max-width: var(--space-measure-wide);
+  font: var(--type-story-long);
+  font-size: var(--type-story-long-fluid);
+  font-style: italic;
+}
+
+.strip-inverse {
+  --shadow-base: var(--space-shadow-button);
+  color: var(--color-paper-light);
+  background-color: var(--color-ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--color-red-bright);
+}
+
+.strip-inverse .strip-meta,
+.strip-inverse .strip-later-label {
+  color: var(--color-paper-light);
+}
+
+/* Clipping: newsprint with halftone; text blocks are solid so the dots stop
+   at the words. */
+.strip-clipping {
+  background-color: var(--color-newsprint);
+}
+
+.clipping-chip {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.clipping-name {
+  margin: 0 0 var(--space-xs);
+  font: var(--type-title);
+  background: var(--color-newsprint);
+}
+
+.clipping-meta {
+  margin: 0 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  background: var(--color-newsprint);
+}
+
+.strip-clipping .strip-story,
+.strip-clipping .strip-later {
+  background: var(--color-newsprint);
+}
+
+.strip-clipping .strip-later {
+  font-style: italic;
+}
+
+.clipping-sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+  margin: 0 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+}
+
+.clipping-sources li {
+  background: var(--color-newsprint);
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+}
+
+/* Tape straddles the top edge, off-centre, and always left of the SAME HERE
+   corner. It doesn't rotate. */
+.tape {
+  position: absolute;
+  top: calc(-1 * var(--space-xl) / 2);
+  left: min(33%, 100% - var(--space-mark-slot) - var(--space-tape-width));
+  z-index: 1;
+  width: var(--space-tape-width);
+  height: var(--space-xl);
+  background: var(--color-tape);
+  border: 1px solid var(--color-tape-dim);
+  opacity: var(--space-texture-tape);
+  pointer-events: none;
+}
+
+/* ---------- Stamp button and the SAME HERE mark ---------- */
+
+/* The gap stands in for the spaces in "+ me too (12)", which flex drops. */
+.stamp-button {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 1ch;
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-red);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-red);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+.stamp-button[aria-pressed="true"] {
+  color: var(--color-paper-light);
+  background: var(--color-red);
+  cursor: default;
+}
+
+.strip-inverse .stamp-button {
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+  border-color: var(--color-paper-light);
+}
+
+.strip-inverse .stamp-button[aria-pressed="true"] {
+  background: var(--color-red);
+}
+
+/* Sits in the strip's top-right padding, beside the top line, and may
+   overhang the top border. It never reaches the story. */
+.stamp-mark {
+  display: none;
+  position: absolute;
+  top: calc(-1 * var(--space-xs));
+  right: var(--space-xs);
+  z-index: 2;
+  padding: var(--space-sm);
+  font: var(--type-stamp);
+  letter-spacing: var(--type-stamp-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-red-bright);
+  border: var(--space-border-stamp) double var(--color-red-bright);
+  rotate: calc(var(--space-tilt-stamp) * 1deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.strip:has(.stamp-button[aria-pressed="true"]) .stamp-mark {
+  display: block;
+}
+
+/* Multiply makes red vanish on black, so inverse strips get a light mark. */
+.strip-inverse .stamp-mark {
+  color: var(--color-paper-light);
+  border-color: var(--color-paper-light);
+  mix-blend-mode: normal;
+}
+
+/* ---------- Buttons ---------- */
+
+.button-primary {
+  --shadow-base: var(--space-shadow-button);
+  --shadow: var(--shadow-base);
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-tap-lg);
+  padding: 0 var(--space-xl);
+  font: var(--type-button-lg);
+  letter-spacing: var(--type-button-lg-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+  border: var(--space-border-heavy) solid var(--color-ink);
+  border-radius: var(--radius-none);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--color-red-bright);
+  cursor: pointer;
+}
+
+.button-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+/* The one motion in DESIGN.md: a 2px press, the shadow shrinking with it. */
+.stamp-button:active:not(:disabled),
+.button-primary:active:not(:disabled),
+.button-secondary:active,
+.prompt-button:active,
+.tag-chip input:active + span {
+  transform: translate(var(--space-shadow-press), var(--space-shadow-press));
+}
+
+.button-primary:active:not(:disabled),
+.prompt-button:active {
+  --shadow: calc(var(--shadow-base) - var(--space-shadow-press));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-button,
+  .button-primary,
+  .button-secondary,
+  .prompt-button,
+  .tag-chip span {
+    transition:
+      transform var(--motion-press-duration) var(--motion-press-easing),
+      box-shadow var(--motion-press-duration) var(--motion-press-easing);
+  }
+}
+
+/* ---------- Submit: intro column, 988 box, form box, RECEIVED ---------- */
+
+.submit-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-submit-gap);
+}
+
+.submit-intro {
+  display: flex;
+  flex: 1 1 var(--space-column-min);
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.submit-heading {
+  margin: 0;
+  font: var(--type-display);
+  font-size: var(--type-display-fluid);
+}
+
+.submit-heading-box {
+  display: inline-block;
+  padding: 0 var(--space-xs);
+  color: var(--color-paper-light);
+  background: var(--color-red-bright);
+}
+
+.submit-promise {
+  max-width: var(--space-measure-side);
+  margin: 0;
+  font: var(--type-story);
+}
+
+.crisis-box {
+  max-width: var(--space-measure-side);
+  margin: 0;
+  padding: var(--space-lg);
+  font: var(--type-body);
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.form-box {
+  --shadow-base: var(--space-shadow-form);
+  --shadow: var(--shadow-base);
+  flex: 1 1 var(--space-form-min);
+  min-width: 0;
+  padding: var(--space-form-padding);
+  font: var(--type-body);
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+  box-shadow: var(--shadow) var(--shadow) 0 var(--color-ink);
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-sm) + var(--space-md));
+}
+
+/* Also resets fieldsets. */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  padding: 0;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+}
+
+.field-optional {
+  font: var(--type-small);
+  text-transform: none;
+}
+
+.field-hint {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--color-ink-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--space-tap);
+  padding: var(--space-md);
+  font: var(--type-body);
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-heavy) solid var(--color-ink);
+  border-radius: var(--radius-none);
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.counter {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--color-ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-over {
+  color: var(--color-red);
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tag-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tag-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+  cursor: pointer;
+}
+
+.tag-chip input:checked + span {
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+}
+
+.tag-chip input:focus-visible + span {
+  outline: var(--space-focus-width) solid var(--color-red);
+  outline-offset: var(--space-focus-offset);
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--space-tap);
+  font: var(--type-small);
+}
+
+.consent input {
+  flex-shrink: 0;
+  width: var(--space-xl);
+  height: var(--space-xl);
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+
+.received {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-lg);
+  min-height: var(--space-received-min);
+}
+
+.received-stamp {
+  margin: 0;
+  padding: var(--space-xs) var(--space-lg);
+  font: var(--type-stamp-lg);
+  letter-spacing: var(--type-stamp-lg-tracking);
+  text-transform: uppercase;
+  color: var(--color-red-bright);
+  border: var(--space-border-stamp-lg) double var(--color-red-bright);
+  rotate: -8deg;
+  mix-blend-mode: multiply;
+}
+
+.received-text {
+  margin: 0;
+  font: var(--type-story);
+}
+
+/* ---------- Footer (inside the page frame) ---------- */
+
+.page-frame .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xl) var(--space-3xl);
+  margin: 0;
+  padding: var(--space-xl) 0 0;
+  font: var(--type-small);
+  border-top: var(--space-border-heavy) solid var(--color-ink);
+}
+
+.page-frame .site-footer p {
+  margin: 0;
+}
+
+.site-footer-why {
+  max-width: var(--space-measure-footer);
+}
+
+/* ---------- Phones (below breakpoint.phone) ---------- */
+
+@media (max-width: 479.98px) {
+  .strip,
+  .form-box,
+  .button-primary,
+  .prompt-button {
+    --shadow-base: var(--space-shadow-phone);
+  }
+
+  .pile-grid > :nth-child(6n + 2) {
+    rotate: calc(var(--space-tilt-phone-max) * -1deg);
+  }
+
+  .pile-grid > :nth-child(6n + 5) {
+    rotate: calc(var(--space-tilt-phone-max) * 1deg);
+  }
+
+  .prompt-band {
+    rotate: calc(var(--space-tilt-phone-max) * -1deg);
+  }
+}
+
+/* ---------- /design-preview only (delete with that page) ---------- */
+
+/* The preview brings its own issue bar and footer. */
+.site-header:has(~ .design-preview),
+.design-preview ~ .site-footer {
+  display: none;
+}
+
+.preview-note,
+.pile-caption {
+  margin: 0;
+  font: var(--type-small);
+  color: var(--color-ink-muted);
+}
+
+.preview-note {
+  padding: var(--space-sm) var(--space-md);
+  border: var(--space-border-light) dashed var(--color-ink-muted);
+}

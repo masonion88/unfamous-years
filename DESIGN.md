@@ -103,7 +103,7 @@ typography:
   sm:
     masthead:
       fontFamily: Archivo Black
-      fontSize: 36px
+      fontSize: 28px
       fontWeight: 400
       lineHeight: 1
     prompt:
@@ -166,7 +166,7 @@ spacing:
   form-min: 460px
   submit-gap: 40px
   received-min: 320px
-  mark-slot: 128px
+  mark-slot: 152px
   tape-width: 88px
   breakpoint:
     phone: 480px
@@ -194,7 +194,7 @@ spacing:
     masthead-max: 3
     stamp: -12
   fluid:
-    masthead: 10.5
+    masthead: 8.75
     prompt: 6
     display: 6
     story-wide: 3
@@ -603,8 +603,9 @@ The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
 the top-level token, the floor is the matching `typography.sm` token, and the
 middle term is `spacing.fluid` in `vw`:
 
-- Masthead: `clamp(36px, 10.5vw, 120px)`, so "UNFAMOUS" fits in 335px at a
-  375px phone width.
+- Masthead: `clamp(28px, 8.75vw, 120px)`. Boxed, "UNFAMOUS" is about 8.8em
+  plus 32px of borders wide, so this keeps it inside the content width on
+  phones: about 322px of 335px at 375px, and 279px of 280px at 320px.
 - Prompt: `clamp(36px, 6vw, 72px)`.
 - Wide-strip story: `clamp(24px, 3vw, 36px)`.
 - Long-view story: `clamp(22px, 2.6vw, 28px)`.
@@ -737,8 +738,8 @@ Texture, tape and stamp marks are decorative: `aria-hidden`, with
 - **Tape:** an 88 × 24px strip of `tape` at 90% opacity with a 1px
   `tape-dim` edge, on about 1 strip in 4.
   - It straddles the strip's top edge: 12px above, 12px over the border.
-  - It sits off-centre, either about a third in from the left or 60px from
-    the right.
+  - It sits off-centre, about a third in from the left, and always left of
+    the SAME HERE corner (`min(33%, 100% - mark-slot - tape-width)`).
   - It never covers the top line or the SAME HERE mark's corner.
 - **Cut-out letters:** each masthead letter is its own square-cornered box.
   - Padding: 0.12em at the sides.
@@ -861,8 +862,9 @@ Almost nothing moves, which is what keeps a loud layout calm.
 - The stamp button at the bottom, keeping its own width.
 - **The SAME HERE corner.** The top-right corner of every strip is reserved
   for the mark, whether or not it shows, so pressing never moves the text:
-  - The top line stops 128px (`spacing.mark-slot`) short of the right edge
-    and wraps before it.
+  - The top line stops 152px (`spacing.mark-slot`) short of the right edge
+    and wraps before it. The rotated mark is about 140px across, so this
+    leaves it clear space.
   - The story starts below the top line.
   - The mark sits in that corner, inside the strip's top-right padding and
     beside the top line. It may overhang the strip's top border, but it

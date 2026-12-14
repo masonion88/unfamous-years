@@ -54,19 +54,23 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
     }
   }
 
+  // The stamp button from DESIGN.md: "+ me too (12)". Pressing it also shows
+  // the strip's SAME HERE mark (CSS, via :has on aria-pressed).
   return (
     <button
       type="button"
-      className="tried-too"
+      className="stamp-button"
       aria-pressed={tapped}
       onClick={tap}
       disabled={busy}
     >
-      <span>I tried something too</span>
+      <span aria-hidden="true">+ </span>me too
       {/* A zero reads as "nobody cared", so the count only shows once it's real. */}
       {count > 0 && (
-        <span className="count" aria-label={count === 1 ? "1 person" : `${count} people`}>
-          {count}
+        <span className="stamp-button-count">
+          {" "}
+          ({count}
+          <span className="visually-hidden">{count === 1 ? " person" : " people"}</span>)
         </span>
       )}
     </button>

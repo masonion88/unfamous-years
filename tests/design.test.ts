@@ -18,6 +18,10 @@ describe("weekOf", () => {
     expect(weekOf("2026-12-14T03:00:00Z", now)).toBe("Dec 7");
   });
 
+  it("adds the year when asked, for the issue chip", () => {
+    expect(weekOf("2026-12-14T15:00:00Z", now, true)).toBe("Dec 14, 2026");
+  });
+
   it("adds the year when it isn't this year", () => {
     // Jan 1, 2026 was a Thursday, so its week began in 2025.
     expect(weekOf("2026-01-01T15:00:00Z", now)).toBe("Dec 29, 2025");
@@ -32,8 +36,18 @@ describe("design tokens", () => {
   const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(?:white|black)\b/i;
   const TYPE_PROPS = /^(?:font|font-size|font-family|line-height|letter-spacing)$/;
 
-  it("globals.css takes every color and type value from a token", () => {
-    const css = readFileSync(join("app", "globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  // Every stylesheet except the generated tokens.
+  const STYLESHEETS = ["globals.css", "components.css"];
+  const readCss = (file: string) =>
+    readFileSync(join("app", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("lists every stylesheet in app/", () => {
+    const found = readdirSync("app").filter((f) => f.endsWith(".css") && f !== "tokens.css");
+    expect(found.sort()).toEqual([...STYLESHEETS].sort());
+  });
+
+  it.each(STYLESHEETS)("%s takes every color and type value from a token", (file) => {
+    const css = readCss(file);
     const declarations = css
       .split(/[;{}]/)
       .map((chunk) => chunk.trim())
@@ -48,8 +62,8 @@ describe("design tokens", () => {
   });
 
   // DESIGN-BRIEF.md, "Banned": what made the old site look AI-made.
-  it("globals.css has none of the brief's banned styles", () => {
-    const css = readFileSync(join("app", "globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  it.each(STYLESHEETS)("%s has none of the brief's banned styles", (file) => {
+    const css = readCss(file);
     expect(css).not.toMatch(/gradient\(/i);
     expect(css).not.toMatch(/blur\(/i);
     expect(css).not.toMatch(/prefers-color-scheme/i);
