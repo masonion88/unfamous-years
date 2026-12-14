@@ -1,74 +1,122 @@
 ---
 version: alpha
-name: Unfamous Years, warm notebook
+name: Unfamous Years, calm xerox
 description: >-
-  Cream paper, warm ink, stories set like a book. Community posts are index
-  cards with a week stamp. One warm accent marks actions, and the only thing
-  that moves is the "I tried something too" button.
+  A photocopied zine made with care: punk xerox composition on a calm, warm
+  surface. A giant cut-out masthead over small, dense story strips, a black
+  prompt band, hard offset shadows and square corners. Three typefaces, and
+  red kept for the stamp. Small anonymous attempts, kept on the record.
 colors:
-  paper: "#f5eee2"
-  surface: "#fffaf1"
-  ink: "#2b241d"
-  ink-muted: "#665b4e"
-  line: "#e2d7c4"
-  line-strong: "#c8b9a0"
-  rule: "#ede4d4"
-  primary: "#b0491f"
-  on-primary: "#fffaf1"
-  primary-edge: "#7e3214"
-  primary-soft: "#f8e4d6"
-  error: "#a12a22"
+  paper: "#EDE9E0"
+  paper-light: "#FBFAF6"
+  newsprint: "#F1EEE6"
+  ink: "#111111"
+  ink-muted: "#4A4A4A"
+  red: "#B3211A"
+  red-bright: "#D7261E"
+  tape: "#D9D4C3"
+  tape-dim: "#B8B19B"
+  # The spec's required key color. Ink carries the brand: text, borders,
+  # shadows, the prompt band and the primary button.
+  primary: "{colors.ink}"
 typography:
+  masthead:
+    fontFamily: Archivo Black
+    fontSize: 120px
+    fontWeight: 400
+    lineHeight: 1
+  prompt:
+    fontFamily: Archivo Black
+    fontSize: 72px
+    fontWeight: 400
+    lineHeight: 1.05
   display:
-    fontFamily: Newsreader
-    fontSize: 28px
-    fontWeight: 500
-    lineHeight: 34px
-    letterSpacing: -0.01em
+    fontFamily: Archivo Black
+    fontSize: 56px
+    fontWeight: 400
+    lineHeight: 1.05
+  story-wide:
+    fontFamily: Archivo Black
+    fontSize: 36px
+    fontWeight: 400
+    lineHeight: 1.2
   headline:
-    fontFamily: Newsreader
-    fontSize: 23px
-    fontWeight: 500
-    lineHeight: 30px
+    fontFamily: Archivo Black
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 1.15
+  stamp-lg:
+    fontFamily: Archivo Black
+    fontSize: 44px
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: 0.04em
+  stamp:
+    fontFamily: Archivo Black
+    fontSize: 24px
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: 0.04em
   title:
-    fontFamily: Newsreader
-    fontSize: 21px
-    fontWeight: 500
-    lineHeight: 28px
-  story:
-    fontFamily: Newsreader
+    fontFamily: Courier Prime
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 1.3
+  reading:
+    fontFamily: Courier Prime
     fontSize: 19px
     fontWeight: 400
-    lineHeight: 30px
-  aside:
-    fontFamily: Newsreader
-    fontSize: 17px
+    lineHeight: 1.5
+  story:
+    fontFamily: Courier Prime
+    fontSize: 18px
     fontWeight: 400
-    lineHeight: 26px
+    lineHeight: 1.5
   body:
-    fontFamily: Figtree
+    fontFamily: Courier Prime
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 24px
+    lineHeight: 1.5
   label:
-    fontFamily: Figtree
-    fontSize: 15px
-    fontWeight: 600
-    lineHeight: 20px
+    fontFamily: Courier Prime
+    fontSize: 14px
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: 0.1em
   small:
-    fontFamily: Figtree
+    fontFamily: Courier Prime
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 20px
-  stamp:
-    fontFamily: Figtree
-    fontSize: 12px
-    fontWeight: 700
-    lineHeight: 16px
-    letterSpacing: 0.08em
+    lineHeight: 1.45
+  marker:
+    fontFamily: Permanent Marker
+    fontSize: 22px
+    fontWeight: 400
+    lineHeight: 1.25
+  # Phone floors for the fluid display sizes (see Typography).
+  sm:
+    masthead:
+      fontFamily: Archivo Black
+      fontSize: 36px
+      fontWeight: 400
+      lineHeight: 1
+    prompt:
+      fontFamily: Archivo Black
+      fontSize: 36px
+      fontWeight: 400
+      lineHeight: 1.05
+    display:
+      fontFamily: Archivo Black
+      fontSize: 36px
+      fontWeight: 400
+      lineHeight: 1.05
+    story-wide:
+      fontFamily: Archivo Black
+      fontSize: 24px
+      fontWeight: 400
+      lineHeight: 1.2
 rounded:
-  sm: 4px
-  lg: 12px
+  none: 0px
 spacing:
   xs: 4px
   sm: 8px
@@ -76,264 +124,642 @@ spacing:
   lg: 16px
   xl: 24px
   2xl: 32px
-  3xl: 48px
-  4xl: 64px
-  edge: 4px
+  3xl: 44px
+  4xl: 56px
+  page-padding: 20px
+  content-max: 1160px
+  strip-padding: 24px
+  grid-row-gap: 44px
+  grid-column-gap: 32px
+  section-gap: 56px
   tap: 44px
-  measure: 640px
-  wide: 1040px
+  reading-measure: 62
+  masthead-letter-padding: 0.12em
+  breakpoint:
+    phone: 480px
+    wide: 760px
+    full: 1080px
+  columns:
+    phone: 1
+    wide: 2
+    full: 3
+  shadow:
+    strip: 7px
+    form: 10px
+    button: 6px
+    phone: 5px
+    press: 2px
+  border:
+    heavy: 3px
+    light: 2px
+    stamp: 4px
+    stamp-lg: 6px
+  focus:
+    width: 3px
+    offset: 3px
+  tilt:
+    strip-a: -0.8
+    strip-b: 1
+    band: -0.6
+    max: 1.2
+    phone-max: 0.6
+    masthead-max: 3
+    stamp: -12
+  fluid:
+    masthead: 10.5
+    prompt: 6
+    story-wide: 3
+  texture:
+    grain: 0.14
+    halftone: 0.1
 motion:
   press:
     duration: 90ms
+    delay: 0ms
     timingFunction: ease-out
-  stamp:
-    duration: 280ms
-    timingFunction: cubic-bezier(0.3, 1.4, 0.5, 1)
 components:
   page:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-  page-muted:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.small}"
-  divider:
-    backgroundColor: "{colors.line}"
-  story-card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.story}"
-    rounded: "{rounded.sm}"
-    padding: "{spacing.xl}"
-  story-card-meta:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.small}"
-  story-card-ruling:
-    backgroundColor: "{colors.rule}"
-  week-stamp:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.stamp}"
-    rounded: "{rounded.sm}"
-    padding: "{spacing.xs}"
-  famous-entry:
+  issue-chip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.sm}"
+  nav-link:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    typography: "{typography.story}"
-    padding: "{spacing.xl}"
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
     typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.xl}"
     height: "{spacing.tap}"
-  text-link:
+  masthead:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.primary}"
-    typography: "{typography.label}"
-  tried-too:
-    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
-    height: "{spacing.tap}"
-  tried-too-lip:
-    backgroundColor: "{colors.line-strong}"
-    height: "{spacing.edge}"
-  tried-too-pressed:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.primary-edge}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-  tried-too-pressed-lip:
-    backgroundColor: "{colors.primary-edge}"
-    textColor: "{colors.on-primary}"
-  tab:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-    height: "{spacing.tap}"
-  tab-current:
-    backgroundColor: "{colors.surface}"
+    typography: "{typography.masthead}"
+  masthead-letter:
+    backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.masthead-letter-padding}"
+  masthead-letter-inverse:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.masthead-letter-padding}"
+  masthead-letter-accent:
+    backgroundColor: "{colors.red-bright}"
+    textColor: "{colors.paper-light}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.masthead-letter-padding}"
+  prompt-band:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.prompt}"
+    padding: "{spacing.2xl}"
+  prompt-label:
+    backgroundColor: "{colors.red-bright}"
+    textColor: "{colors.paper-light}"
     typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-  chip:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-    height: "{spacing.tap}"
-  chip-selected:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.primary-edge}"
-    typography: "{typography.label}"
-    rounded: "{rounded.lg}"
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.story}"
-    rounded: "{rounded.sm}"
-    padding: "{spacing.md}"
+    padding: "{spacing.sm}"
   prompt-note:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.body}"
+  prompt-button:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.lg}"
+  section-head:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.headline}"
+  strip:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-meta:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  strip-wide:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story-wide}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-inverse:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-long-view:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  long-view-label:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.red}"
+    typography: "{typography.label}"
+  strip-clipping:
+    backgroundColor: "{colors.newsprint}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  clipping-chip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.sm}"
+  clipping-name:
+    backgroundColor: "{colors.newsprint}"
     textColor: "{colors.ink}"
     typography: "{typography.title}"
-    rounded: "{rounded.sm}"
+  clipping-meta:
+    backgroundColor: "{colors.newsprint}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  source-link:
+    backgroundColor: "{colors.newsprint}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    height: "{spacing.tap}"
+  tape:
+    backgroundColor: "{colors.tape}"
+    width: 96px
+    height: "{spacing.xl}"
+  stamp-button:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.red}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.md}"
+  stamp-button-pressed:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.md}"
+  stamp-mark:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.red-bright}"
+    typography: "{typography.stamp}"
+    padding: "{spacing.sm}"
+  stamp-mark-inverse:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.stamp}"
+    padding: "{spacing.sm}"
+  received-stamp:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.red-bright}"
+    typography: "{typography.stamp-lg}"
     padding: "{spacing.lg}"
-  crisis-note:
-    backgroundColor: "{colors.surface}"
+  submit-heading:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.display}"
+  submit-heading-box:
+    backgroundColor: "{colors.red-bright}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.display}"
+    padding: "{spacing.xs}"
+  marker-note:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.marker}"
+  crisis-box:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+  form-box:
+    backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "{spacing.md}"
-  notice-error:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.error}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.xl}"
+  field-label:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+  input:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
     padding: "{spacing.md}"
+  tag-chip:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.md}"
+  tag-chip-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.md}"
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
+    padding: "{spacing.lg}"
+  notice-error:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.red}"
+    typography: "{typography.body}"
+  about-pull:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.display}"
+  about-text:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.reading}"
+  text-link:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
 ---
 
-# Unfamous Years: warm notebook
+# Unfamous Years: calm xerox
 
 ## Overview
 
-People come here feeling stuck, and some of what they post is raw. The page
-should feel like a notebook someone keeps on purpose: cream paper, warm ink,
-and stories set like a book, so a stranger's sentence is taken seriously.
+A photocopied zine that someone made with care. The **composition** is punk
+xerox: a giant cut-out masthead over small, dense story strips, a broken grid,
+a full-weight black band for this week's prompt, and hard offset shadows. The
+**surface** is calm: warm paper, light grain, few rotations, one red. The site
+keeps small, anonymous attempts "on the record."
 
-This combines three directions from `DESIGN-REFERENCES.md`:
+**Who it's for decides every tie.** People who feel stuck, from 18-year-olds to
+people in their 70s, deciding whether to post something small and a bit
+vulnerable. The page should feel bold and handmade, never threatening and never
+shouty. When in doubt, choose the calmer option.
 
-- **Quiet and literary** for the base: paper, a reading serif, hairlines, one
-  accent. The stories carry the page.
-- **Warm and friendly** for the temperature: warm near-black instead of black,
-  cream instead of white, a friendly rounded sans for the interface.
-- **One tactile element:** the "I tried something too" button is chunky and
-  presses down. Nothing else bounces.
+This file is built from `@DESIGN-BRIEF.md`. The loud reference concept,
+`design-refs/xerox-concept.dc.html`, supplies **layout** only; where the two
+disagree, the brief wins, and where this file and the brief disagree, this
+file records a deliberate decision:
 
-The content model is PostSecret's curation plus the plain first-person voice
-of Humans of New York. No mascots, streaks, points, confetti, gradients, stock
-photos or dark mode as the default.
+- **Spacing is on a 4px grid.** The brief asks for multiples of 4, so strip
+  padding is 24px (not 22px) and the grid's column gap is 32px (not 34px).
+- **One strip in three rotates.** The brief's example selectors would rotate
+  two in three, so rotation uses `:nth-child(6n+2)` and `:nth-child(6n+5)`.
+- **The stamp button always keeps its own light fill**, because red on ink is
+  only 2.83:1. It reads the same on light strips, clippings and inverse strips.
+- **On ink surfaces the focus ring and the stamp mark turn `paper-light`.** A
+  red ring on ink is 2.83:1, under the 3:1 a focus indicator needs, and a
+  multiplied red mark disappears on black.
+- **Light text on red uses `paper-light`, not pure white.** It still clears AA
+  on `red-bright` (4.80:1) and keeps the palette to paper tones.
+- **Columns:** one below 760px, two from 760px, three from 1080px.
 
 ## Colors
 
-- **paper** is the page and **surface** is an index card on it. Both are
-  cream; never pure white.
-- **ink** is warm near-black for all reading text (13:1 on paper).
-  **ink-muted** is for meta text, hints and stamps (5.7:1 on paper).
-- **line** is the hairline for borders and dividers. **line-strong** is the
-  lip under the "I tried something too" button. **rule** is the faint ruling
-  on index cards.
-- **primary** is the one warm accent. It marks actions only: buttons, links,
-  selected chips, a pressed "I tried something too", and focus rings. Labels,
-  stamps, the prompt and notices never use it. **primary-edge** is its darker
-  lip and the text color on **primary-soft**, the pressed tint (7.2:1).
-- **error** is only for form errors.
+Warm photocopy paper, black toner, and one red for stamping things.
 
-There is one palette. The site does not switch to dark mode with the system.
+- **Paper (`#EDE9E0`):** the page. Warm, never pure white. Grain sits on this
+  layer only.
+- **Paper light (`#FBFAF6`):** strips, the form box, letter boxes, the stamp
+  button and inputs. Anything that holds reading text sits on it or on ink.
+- **Newsprint (`#F1EEE6`):** famous-story clippings, with a light halftone.
+- **Ink (`#111111`):** text, borders, shadows, the prompt band, inverse strips
+  and the primary button. It is also `primary`, the spec's key color.
+- **Ink muted (`#4A4A4A`):** metadata such as `No. 0412 / CREATIVE`. Only on
+  light paper, never on ink.
+- **Red (`#B3211A`):** small red text: the stamp button, the long-view label,
+  error notices, and the focus ring on paper.
+- **Red bright (`#D7261E`):** large shapes and marks only: stamp marks, the
+  "This week's prompt" label, the red offset shadows, the masthead's one red
+  box and the red box behind "in." Never small text on paper.
+- **Tape (`#D9D4C3`) with a `tape-dim` edge (`#B8B19B`):** decorative tape.
+
+**Where red goes.** The stamp button and stamp marks; the red offset shadows
+on the prompt button, the primary button and inverse strips; the prompt label;
+the focus ring on paper; and **one** accent per screen (the masthead's red
+letter on the feed, the box behind "in." on the submit page). Nowhere else.
+
+**Contrast** (WCAG 2.2, checked for every pair this file uses):
+
+| Pair | Ratio | Use |
+|---|---|---|
+| ink on paper / paper-light / newsprint | 15.59 / 18.08 / 16.29 | AAA everywhere |
+| ink-muted on paper-light / newsprint | 8.49 / 7.64 | Metadata |
+| red on paper-light / paper / newsprint | 6.38 / 5.50 / 5.75 | Small red text |
+| paper-light on red | 6.38 | Pressed stamp button |
+| paper-light on red-bright | 4.80 | Labels and letters on red boxes |
+| red-bright on paper-light | 4.80 | Stamp marks on strips |
+| paper-light on ink | 18.08 | Band, inverse strips, chips |
+| ink on red-bright | 3.76 | Only at 24px and larger |
+| red-bright on paper | 4.14 | **Never text.** Shapes only |
+| red or red-bright on ink | 2.83 / 3.76 | **Never text, never focus rings** |
+
+No pure white page background. No gradients of any kind.
 
 ## Typography
 
-Two typefaces, one job each.
+Three families, all from Google Fonts, loaded with `next/font/google` (the
+framework's font loader, no external stylesheet):
 
-- **Newsreader** (serif) is for reading: stories at 19px on a 30px line
-  (`story`), page titles (`display`, `headline`), names and the weekly prompt
-  (`title`), and quiet asides such as a famous story's closing line (`aside`).
-- **Figtree** (friendly rounded sans) is for the interface: navigation,
-  labels, buttons and hints (`body`, `label`, `small`), and the uppercase week
-  stamp (`stamp`).
+- **Archivo Black:** masthead, section heads, the prompt, wide-strip quotes,
+  stamp marks. Fallback `"Arial Black", sans-serif`.
+- **Courier Prime** (400, 700 and italic 400): story text, forms, nav,
+  buttons, metadata. Fallback `"Courier New", monospace`.
+- **Permanent Marker:** handwritten notes only, at most one per section, and
+  never for information someone needs to act on. Fallback `cursive`.
 
-Story text stays between 18 and 20px with about 60 to 75 characters a line.
-Every font size on the site comes from this scale.
+The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
+72 for the prompt, 120 for the masthead and 19 for long-form About text.
+
+| Token | Family | Size / line | Use |
+|---|---|---|---|
+| `masthead` | Archivo Black | 120 / 1.0 | Cut-out masthead |
+| `prompt` | Archivo Black | 72 / 1.05 | This week's prompt |
+| `display` | Archivo Black | 56 / 1.05 | Page headings, About pull line |
+| `story-wide` | Archivo Black | 36 / 1.2 | Wide-strip story |
+| `headline` | Archivo Black | 28 / 1.15 | Section heads |
+| `stamp-lg` / `stamp` | Archivo Black | 44 / 24 | RECEIVED and SAME HERE marks |
+| `title` | Courier Prime 700 | 22 / 1.3 | Name in a clipping |
+| `reading` | Courier Prime | 19 / 1.5 | About text |
+| `story` | Courier Prime | 18 / 1.5 | Story text in strips |
+| `body` | Courier Prime | 16 / 1.5 | Forms, inputs, notes |
+| `label` | Courier Prime 700 | 14 / 1.3, 0.1em | Metadata, nav, labels, buttons |
+| `small` | Courier Prime | 14 / 1.45 | Counters, footnotes |
+| `marker` | Permanent Marker | 22 / 1.25 | One annotation per section |
+
+**Fluid sizes.** Display sizes use `clamp(floor, Nvw, max)`. The maximum is
+the top-level token, the floor is the matching `typography.sm` token, and the
+middle term is `spacing.fluid` in `vw`:
+
+- Masthead: `clamp(36px, 10.5vw, 120px)`, so "UNFAMOUS" fits in 335px at a
+  375px phone width.
+- Prompt: `clamp(36px, 6vw, 72px)`.
+- Wide-strip story: `clamp(24px, 3vw, 36px)`.
+- `display` uses `clamp(36px, 6vw, 56px)`.
+
+**Case and style.** Write labels, metadata, nav and buttons in sentence case in
+the source and set `text-transform: uppercase` in CSS, so screen readers read
+words, not letters. Long-view stories are Courier Prime italic. Marker notes
+are lowercase. Inputs are 16px so phones don't zoom on focus.
 
 ## Layout
 
-- One reading column, `spacing.measure` (640px) wide, so a story line holds
-  about 65 to 70 characters inside a card. Admin uses `spacing.wide`.
-- Spacing is a 4px scale: `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `2xl` 32,
-  `3xl` 48, `4xl` 64.
-- Anything tappable is at least `spacing.tap` (44px) tall.
-- At 375px the column has 16px margins, the four feed tabs fit on one row,
-  and nothing scrolls sideways.
+- **Content width** is at most 1160px, with 20px side padding.
+- **Spacing** is on a 4px grid (`spacing` xs–4xl). Sections are 56px apart.
+- **Story grid:** 44px between rows, 32px between columns. One column below
+  760px, two from 760px, three from 1080px.
+- **Broken grid:** wide strips span two columns from 760px. Wide strips are
+  long-view stories and community stories over 140 characters. Stories stay
+  in order: a wide strip that doesn't fit at the end of a row starts the next
+  one, and the gap it leaves is part of the broken grid. Don't reorder
+  stories to fill gaps.
+- **The prompt band** runs the full width of the content area. Its wrapper
+  sets `overflow-x: clip`, so the rotated corners never cause sideways
+  scrolling.
+- **The submit page** is two columns from 760px: words and the 988 box on
+  the left, the form box on the right. One column on phones, words first.
+- **About text** is at most 62 characters a line (`spacing.reading-measure`,
+  in `ch`).
+
+**Rotation rule.** Rotation is how the zine feels handmade, so it is rationed:
+
+- About 1 in 3 strips rotates: `:nth-child(6n+2)` at -0.8° and
+  `:nth-child(6n+5)` at +1°. Never more than ±1.2°.
+- The prompt band rotates -0.6°. Masthead letters tilt up to ±3°. Stamp marks
+  are set at -12°. Nothing else rotates.
+- Below 480px, strip and band rotation caps at ±0.6°.
+
+**Phone (375px).** One column. Masthead words stay whole. Wide strips become
+normal width, and their story drops to `story-wide`'s 24px floor. Shadows
+shrink to 5px. No horizontal scrolling anywhere.
 
 ## Elevation & Depth
 
-There are no drop shadows. Depth comes from paper: an index card is a lighter
-surface with a hairline border and a 1px line under it, like card stock on a
-desk. The only raised thing is the "I tried something too" button, which
-sits on a 4px lip (`spacing.edge`) and sinks onto it when pressed.
+Depth comes from **hard offset shadows**, like a cut-out pasted a few
+millimetres above the page. Never blur, never spread, never a soft shadow.
+
+| Thing | Shadow |
+|---|---|
+| Story strip, clipping | `7px 7px 0 ink` |
+| Form box | `10px 10px 0 ink` |
+| Primary button, prompt button | `6px 6px 0 red-bright` |
+| Inverse strip | `6px 6px 0 red-bright` |
+| Anything below 480px | offset drops to 5px |
+
+**Texture**, always from a small tiled image (a few KB), never a full-page SVG
+filter and never a CSS gradient:
+
+- **Grain** on the page background at 14% opacity (the brief allows 12–15%).
+  It sits under the strips, so text contrast is never reduced.
+- **Halftone dots** on the prompt band and on clippings at 10% opacity.
+
+Texture, tape and stamp marks are decorative: `aria-hidden`, with
+`pointer-events: none`.
 
 ## Shapes
 
-Two radii with a rule:
-
-- **Paper is nearly square** (`rounded.sm`, 4px): index cards, stamps,
-  inputs, the prompt note and notices.
-- **Pressable things are soft** (`rounded.lg`, 12px): buttons, chips and tabs.
-
-There's one border weight: a 1px hairline. The lip under "I tried something
-too" is the only exception.
+- **Corner radius is 0 everywhere** (`rounded.none`). No rounded cards,
+  buttons, chips or inputs.
+- **Borders:** 3px solid ink on strips, the form box, inputs, buttons and
+  boxes; 2px on small chips and masthead letter boxes.
+- **Stamps** use double borders: 4px double `red-bright` for SAME HERE, 6px
+  double `red-bright` for RECEIVED.
+- **Tape:** a 96 × 24px strip of `tape` with a 1px `tape-dim` edge, across the
+  top edge of about 1 strip in 4, slightly off-centre.
+- **Cut-out letters:** each masthead letter is its own square-cornered box
+  with 0.12em of side padding.
 
 ## Motion & Micro-interaction
 
-Only one thing moves. When someone taps "I tried something too", the button
-presses onto its lip (`motion.press`), stays pressed in, and a check mark
-lands like a rubber stamp (`motion.stamp`). With
-`prefers-reduced-motion: reduce` the state changes instantly with no
-animation. No transitions elsewhere, and no confetti.
+Almost nothing moves, which is what keeps a loud layout calm.
+
+- **The only motion is the press:** the stamp button, primary button and
+  prompt button move 2px down and right while their shadow shrinks by 2px,
+  over `motion.press` (90ms, ease-out). Only under
+  `prefers-reduced-motion: no-preference`; otherwise the state changes
+  instantly.
+- **The SAME HERE mark appears without animation** when a strip's button is
+  pressed.
+- Nothing animates on load or on scroll. Rotations, tape and grain are fixed.
+  Masthead tilts are a fixed sequence, never random per render.
+- Animate only `transform` and `box-shadow`.
 
 ## Voice & Content Strategy
 
-Plain, warm and short. Speak to one person. Don't cheer, and don't add a
-lesson to someone's story.
-
-- First line on the feed says posts are anonymous and any small attempt
-  counts.
-- Empty states invite, they don't apologize: "Nobody's posted this week yet.
-  Yours could be the first small thing."
-- After posting: "Thanks for trying something. A real person reads every post
-  before it goes up."
-- The consent line stays word for word: "This will be public and anonymous.
-  Don't name other people."
-- The 988 line is always visible on the submit page.
+- **Tone of voice:** short, plain and kind, in the second person. Archive
+  words give it its character: *filed, the pile, slip one in, on the record*.
+  No "please", "successfully", "empower", "journey" or "unlock", and no
+  exclamation marks.
+- **Capitalization:** sentence case in headings and copy. Labels, metadata,
+  nav and buttons display in capitals through CSS only. Marker notes are all
+  lowercase.
+- **Terminology:**
+  - The feed is **the pile**. Sharing is **slip one in**.
+  - A post being written or reviewed is a **scrap**; once published it is
+    **filed** and **on the record**.
+  - A famous story is a **clipping**, always with its source.
+  - Avoid "content", "submission", "user" and "engagement".
+- **Button and action labels:**
+  - Primary submit: "Slip it in."
+  - Stamp button: "+ me too (12)", where the number is the count. The "+" is
+    `aria-hidden`.
+  - Prompt band button: "Slip one in".
+- **Fixed copy, word for word:**
+  - The consent line: "This will be public and anonymous. Don't name other
+    people."
+  - The 988 crisis line stays visible on the submit page on every screen
+    size.
+- **Empty states:**
+  - The feed with no community posts shows one strip: "Nobody's slipped one in
+    this week yet. Yours could be the first small thing." plus the button.
+  - Never a blank space, and never "No results."
+- **After submitting:** the RECEIVED stamp, then "Your scrap is in the box. A
+  real person reads it before it goes on the pile."
+- **Numbers, dates and units:**
+  - Catalog numbers are four digits, zero-padded: `No. 0412`.
+  - The issue chip reads `No. 07 / week of Dec 14, 2026`: two-digit issue
+    number, weeks starting on Monday (US Eastern), short month name.
+  - Counts sit in parentheses after the label.
 
 ## Components
 
-- **Index card (`story-card`)**: community and long view posts. Surface,
-  hairline border, `rounded.sm`, faint ruling behind the story text. A small
-  rotated `week-stamp` in the corner reads "Week of Dec 7" for community
-  posts and "Looking back, 60+" for long view.
-- **Famous entry (`famous-entry`)**: no card. Open paper between hairlines,
-  the person's name in `title`, "Years in this story" in `small`, the story
-  in `story`, a closing line in italic `aside`, and source links.
-- **I tried something too (`tried-too`)**: surface with a hairline border on a
-  `line-strong` lip. Pressed, it turns `primary-soft` with `primary-edge`
-  text and lip, and shows a stamped check. The count shows only once it's
-  above zero.
-- **Primary button (`button-primary`)**: solid `primary`, flat, no lip, at
-  least 44px tall.
-- **Tabs and chips**: `rounded.lg`, 44px tall. The current tab is a surface
-  with a hairline border; a selected chip uses `primary-soft`.
-- **Inputs (`input`)**: surface, hairline, `rounded.sm`. Answers are typed in
-  the story serif, so writing feels like filling in a card.
-- **Prompt note, crisis note, notices**: surface with a hairline border, no
-  accent.
+**Masthead** (feed only).
+- Reads "Unfamous Years" in cut-out letter boxes, Archivo Black, uppercase.
+- Letters alternate `masthead-letter` (ink on paper-light, 2px ink border) and
+  `masthead-letter-inverse` (paper-light on ink), restarting with a light box
+  at each word.
+- At most one `masthead-letter-accent` box: the Y.
+- Fixed tilts in degrees, in order. UNFAMOUS: -2, 1.5, -1, 2.5, -1.5, 1,
+  -2.5, 2. YEARS: 1.5, -2, 2.5, -1, 1.5.
+- **Each word is its own `white-space: nowrap` inline-block**, so a line can
+  only break between "Unfamous" and "Years", never inside a word.
+- The `h1` holds the real text in a visually hidden span. The letter boxes
+  are `aria-hidden`.
+
+**Issue bar** (top of every page).
+- Left: `issue-chip`, reading "No. 07 / week of Dec 14, 2026".
+- Right: `nav-link`s for The pile · Slip one in · About.
+- Courier Prime 700, in capitals through CSS. Wraps on phones, and every link
+  is at least 44px tall.
+
+**Prompt band.**
+- Full-width `prompt-band`, rotated -0.6°, with the halftone.
+- A `prompt-label` box reads "This week's prompt".
+- The prompt is set in `prompt`, fluid.
+- Below it, `prompt-note` reads "Not required. Any attempt counts."
+- Then a `prompt-button` with a red offset shadow, linking to the submit form.
+
+**Story strip** (`strip`).
+- 3px ink border, 7px ink shadow, 24px padding.
+- Top line in `strip-meta`: `No. 0412 / CREATIVE`.
+- The story in `story`.
+- The stamp button at the bottom.
+
+Strip variants:
+- **Wide** (`strip-wide`): long-view stories and community stories over 140
+  characters. Spans two columns from 760px. The story is set in `story-wide`,
+  fluid.
+- **Inverse** (`strip-inverse`): every 5th community story, counted in render
+  order, not by CSS. Ink background, paper-light text, red-bright shadow.
+  Metadata here is paper-light, never `ink-muted`.
+- **Clipping** (`strip-clipping`): famous stories.
+  - Newsprint with halftone.
+  - A `clipping-chip` reading "Clipping / sourced".
+  - Name in `clipping-name` and years in `clipping-meta`.
+  - The story, and a **visible** `source-link`, underlined and 44px tall.
+- **Long view** (`strip-long-view`): spans two columns like a wide strip but
+  keeps the story in Courier Prime **italic**. A `long-view-label` reads "The
+  long view / age 70+" with the poster's actual age band.
+- **Tape** (`tape`): on about 1 in 4 strips, purely decorative.
+
+**Stamp button** ("I tried something too").
+- `stamp-button`: paper-light fill, 3px `red` border, `red` text, square, at
+  least 44px tall. Label "+ me too (12)".
+- Pressed (`stamp-button-pressed`, `aria-pressed="true"`): red fill,
+  paper-light text.
+- When pressed, the strip shows a SAME HERE `stamp-mark` in its top-right
+  corner:
+  - Archivo Black `stamp`, 4px double `red-bright` border, rotated -12°,
+    `mix-blend-mode: multiply`, `aria-hidden`.
+  - On inverse strips use `stamp-mark-inverse` (paper-light, no blend mode),
+    because multiply makes red vanish on black.
+
+**Submit page** ("Slip one in").
+- Left column:
+  - `submit-heading` "Slip one in.", with "in." on a `submit-heading-box`.
+  - The line "Anonymous. No account. A real person reads every scrap before
+    it goes on the pile."
+  - One `marker-note`: "tiny counts. nothing happening counts."
+  - The 988 line in a `crisis-box`, always visible.
+- Right column: the `form-box`, with a 3px border and 10px shadow.
+  - `field-label`s.
+  - `input`s with 3px borders and 16px text.
+  - Optional fields end in "(optional)".
+  - Tag choices as `tag-chip`s with a 2px border; selected is
+    `tag-chip-selected`.
+  - The `button-primary` "Slip it in." with a red offset shadow.
+  - Errors in `notice-error`.
+- After submitting: a big `received-stamp` reading RECEIVED, then the
+  confirmation line from Voice.
+
+**About page.**
+- One huge `about-pull` line.
+- The founder's own words in `about-text`, 19px, at most 62 characters a line.
+  This file does not write that text: the page keeps a visible
+  `[MASON WRITES THIS]` placeholder until it does.
+- A short "How the pile works" list of the moderation rules in plain words.
+- "Famous stories are sourced. Corrections: [email]."
+
+**Links** (`text-link`) are ink and underlined. Red is not a link colour.
+
+**Focus.**
+- Every interactive element shows a 3px `red` outline with a 3px offset.
+- Inside ink surfaces (the prompt band, inverse strips, the crisis box) the
+  outline is `paper-light` instead.
+
+**Accessibility.**
+- Real `<button>`, `<a>` and `<label>` elements.
+- Tap targets of at least 44px.
+- Text contrast AA or better, using only the pairs in Colors.
+- `prefers-reduced-motion` respected.
+- Decoration is `aria-hidden` and ignores the pointer.
 
 ## Do's and Don'ts
 
-- Do use the accent for actions only. If everything is colored, nothing
-  stands out.
-- Do lay out pages with the real seeded stories, never placeholder text.
-- Do test at 375px and check contrast (WCAG AA) every time.
-- Don't use pure black or pure white.
-- Don't add shadows, gradients, glows, mascots, streaks, points or confetti.
-- Don't animate anything except "I tried something too", and respect
-  `prefers-reduced-motion`.
-- Don't hard-code a color or font size in CSS or components. Use a token from
-  this file.
+- Do keep scale contrast extreme: a giant masthead, small dense strips.
+- Do keep rotation rationed: 1 strip in 3, at most ±1.2°, ±0.6° on phones.
+- Do use hard offset shadows only, and square corners everywhere.
+- Do keep red for the stamp system, the listed shadows and one accent per
+  screen.
+- Do keep every word of the masthead whole on every screen size.
+- Don't use Inter, Roboto or a system font as the display face.
+- Don't use gradients of any kind, including gradient text, or a pure white
+  page.
+- Don't use rounded cards, soft shadows or blurred shadows.
+- Don't use purple or indigo.
+- Don't put three equal icon cards in a row, or use emoji as icons.
+- Don't add confetti, streaks or points.
+- Don't make dark mode the default.
+- Don't write generic hero copy. Every line should sound like the pile.
+- Don't use a marker note for anything someone needs to act on.

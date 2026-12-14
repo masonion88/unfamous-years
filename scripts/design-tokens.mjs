@@ -15,13 +15,17 @@ export const DESIGN_PATH = join(root, "DESIGN.md");
 export const TOKENS_PATH = join(root, "app", "tokens.css");
 
 // next/font serves each family under a generated name and exposes it as a CSS
-// variable (see app/layout.tsx), so map DESIGN.md's family names to those.
+// variable (set up in app/layout.tsx), so map DESIGN.md's family names to those.
 const FONT_STACKS = {
-  Newsreader: "var(--font-newsreader), Georgia, serif",
-  Figtree: "var(--font-figtree), system-ui, sans-serif",
+  "Archivo Black": 'var(--font-archivo-black), "Arial Black", sans-serif',
+  "Courier Prime": 'var(--font-courier-prime), "Courier New", monospace',
+  "Permanent Marker": "var(--font-permanent-marker), cursive",
 };
 
 const dim = (d) => `${d.value}${d.unit}`;
+// Grouped tokens arrive as dotted paths (typography.sm.masthead); CSS custom
+// property names can't contain dots.
+const cssName = (path) => path.replace(/\./g, "-");
 
 export function renderTokensCss(markdown = readFileSync(DESIGN_PATH, "utf8")) {
   const report = lint(markdown, { filePath: DESIGN_PATH });
@@ -35,21 +39,32 @@ export function renderTokensCss(markdown = readFileSync(DESIGN_PATH, "utf8")) {
   const lines = [];
   const add = (name, value) => lines.push(`  --${name}: ${value};`);
 
-  for (const [name, color] of ds.colors) add(`color-${name}`, color.hex);
+  for (const [name, color] of ds.colors) add(`color-${cssName(name)}`, color.hex);
 
   for (const [name, t] of ds.typography) {
     const family = FONT_STACKS[t.fontFamily];
     if (!family) throw new Error(`No font stack for "${t.fontFamily}" (typography.${name}).`);
     const size = dim(t.fontSize);
     const line = t.lineHeight ? dim(t.lineHeight) : "normal";
-    add(`type-${name}`, `${t.fontWeight ?? 400} ${size}/${line} ${family}`);
-    add(`type-${name}-size`, size);
-    add(`type-${name}-line`, line);
-    if (t.letterSpacing) add(`type-${name}-tracking`, dim(t.letterSpacing));
+    const id = cssName(name);
+    add(`type-${id}`, `${t.fontWeight ?? 400} ${size}/${line} ${family}`);
+    add(`type-${id}-size`, size);
+    add(`type-${id}-line`, line);
+    if (t.letterSpacing) add(`type-${id}-tracking`, dim(t.letterSpacing));
   }
 
-  for (const [name, d] of ds.rounded) add(`radius-${name}`, dim(d));
-  for (const [name, d] of ds.spacing) add(`space-${name}`, dim(d));
+  for (const [name, d] of ds.rounded) add(`radius-${cssName(name)}`, dim(d));
+
+  // Spacing holds dimensions and unitless numbers (columns, tilt in degrees,
+  // fluid sizes in vw, texture opacity). The linter's spacing map keeps only
+  // the dimensions, so read both kinds from its symbol table, in file order.
+  for (const [path, value] of ds.symbolTable) {
+    if (!path.startsWith("spacing.")) continue;
+    const name = `space-${cssName(path.slice("spacing.".length))}`;
+    if (typeof value === "number") add(name, String(value));
+    else if (value?.type === "dimension") add(name, dim(value));
+    else throw new Error(`Unsupported spacing value at ${path}: ${JSON.stringify(value)}`);
+  }
   for (const [name, m] of ds.motion ?? []) {
     if (m.duration) add(`motion-${name}-duration`, m.duration);
     if (m.timingFunction) add(`motion-${name}-easing`, m.timingFunction);
