@@ -163,14 +163,14 @@ function newestFirst(a: Mixable, b: Mixable): number {
  * - 1 to 9: those stories, newest first, then clippings up to 8 strips, and
  *   always at least 2.
  * - 10 or more: the normal mix (`mixFeed`), with at least one went_nowhere
- *   story among the clippings shown.
+ *   story among the clippings shown (swapped in by this week's pick).
  * Fill-in clippings are this week's pick (`weeklyClippings`).
  */
 export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number): Pile<T> {
   const sorted = [...others].sort(newestFirst);
   if (sorted.length >= PILE_FULL_AT) {
     const shown = Math.min(famous.length, Math.floor(sorted.length / 4));
-    const stories = mixFeed(sorted, withWentNowhere(famous, shown));
+    const stories = mixFeed(sorted, withWentNowhere(famous, shown, week));
     return { empty: false, stories, moreFamous: famous.length > shown };
   }
   const count = Math.max(PILE_MIN_STRIPS - sorted.length, PILE_MIN_FILL);
@@ -184,13 +184,31 @@ export function mixPile<T extends Mixable>(others: T[], famous: T[], week: numbe
 
 /**
  * `famous` in order, except that if none of the first `shown` went nowhere,
- * the last of them swaps places with the first one later on that did.
+ * the last of them swaps places with a later one that did: this week's pick
+ * of them, so it rotates.
  */
-function withWentNowhere<T extends Mixable>(famous: T[], shown: number): T[] {
+function withWentNowhere<T extends Mixable>(famous: T[], shown: number, week: number): T[] {
   const out = [...famous];
   if (shown === 0 || out.slice(0, shown).some(wentNowhere)) return out;
-  const later = out.findIndex((story, i) => i >= shown && wentNowhere(story));
-  if (later !== -1) [out[shown - 1], out[later]] = [out[later], out[shown - 1]];
+  const [pick] = weeklyShuffle(out.slice(shown).filter(wentNowhere), week);
+  if (!pick) return out;
+  const later = out.indexOf(pick);
+  [out[shown - 1], out[later]] = [out[later], out[shown - 1]];
+  return out;
+}
+
+/**
+ * The stories in this week's order: the same all week, different the next.
+ * Sorted by id first, because the query's order can tie (the seeded stories
+ * share a timestamp) and the order must not depend on how a tie falls.
+ */
+function weeklyShuffle<T extends Mixable>(stories: T[], week: number): T[] {
+  const out = [...stories].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const random = seededRandom(week);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
   return out;
 }
 
@@ -203,14 +221,7 @@ function withWentNowhere<T extends Mixable>(famous: T[], shown: number): T[] {
  */
 export function weeklyClippings<T extends Mixable>(famous: T[], count: number, week: number): T[] {
   if (count <= 0) return [];
-  // Sort by id first: the query's order can tie (the seeded stories share a
-  // timestamp), and the pick must not depend on how a tie falls.
-  const pool = [...famous].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const random = seededRandom(week);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
+  const pool = weeklyShuffle(famous, week);
   const picked = pool.slice(0, count);
   const spares = pool.slice(count).filter(wentNowhere);
 

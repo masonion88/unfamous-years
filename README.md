@@ -40,6 +40,9 @@ npm install
 npm run dev
 ```
 
+`/design-preview` shows every component and state with sample stories. It is
+development-only: production builds answer it with the 404 page.
+
 ## Tests
 
 ```bash

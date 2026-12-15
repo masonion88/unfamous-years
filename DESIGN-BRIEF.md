@@ -147,7 +147,7 @@ Variants:
 - **Style:** Courier Prime 700, uppercase, 3px `red` border, `red` text, square corners, at least 44px tall.
 - **Pressed:** `red` fill, `paper-light` text, `aria-pressed="true"`.
 - **Stamp mark:** when pressed, the strip also shows a "SAME HERE" mark in the top-right corner:
-  - 4px double `red-bright` border, Archivo Black, rotated -12°, `mix-blend-mode: multiply`.
+  - 4px double `red-bright` border, `red` Archivo Black text (red-bright is too faint at 16px on newsprint and the sticky note), rotated -12°, `mix-blend-mode: multiply`.
   - It sits in the strip's top-right padding and never covers story text.
   - Marked `aria-hidden`.
 - **Motion:** a 2px press on click, only under `prefers-reduced-motion: no-preference`.

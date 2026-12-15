@@ -392,6 +392,7 @@
   max-width: var(--space-measure-wide);
   font: var(--type-story-long);
   font-size: var(--type-story-long-fluid);
+  font-family: var(--font-courier-prime-italic), "Courier New", monospace;
   font-style: italic;
 }
 
@@ -443,7 +444,10 @@
   background: var(--color-newsprint);
 }
 
+/* The italic is its own next/font family (see app/layout.tsx), so it can load
+   late without upright Courier Prime waiting for it. */
 .strip-clipping .strip-later {
+  font-family: var(--font-courier-prime-italic), "Courier New", monospace;
   font-style: italic;
 }
 
@@ -687,7 +691,10 @@
   letter-spacing: var(--type-stamp-tracking);
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-red-bright);
+  /* Text in red, not red-bright: at 16px, red-bright is under 4.5:1 on
+     newsprint, the sticky note and the blue rules. The border (3:1 is
+     enough for a shape) keeps the brighter red. */
+  color: var(--color-red);
   border: var(--space-border-stamp) double var(--color-red-bright);
   rotate: calc(var(--space-tilt-stamp) * 1deg);
   mix-blend-mode: multiply;
@@ -778,23 +785,25 @@
   font: var(--type-body);
 }
 
-/* The one motion in DESIGN.md: a 2px press, the shadow shrinking with it. */
-.stamp-button:active:not(:disabled),
-.button-primary:active:not(:disabled),
-.button-secondary:active:not(:disabled),
-.button-danger:active:not(:disabled),
-.pile-filter:active,
-.prompt-button:active,
-.tag-chip input:active + span {
-  transform: translate(var(--space-shadow-press), var(--space-shadow-press));
-}
-
-.button-primary:active:not(:disabled),
-.prompt-button:active {
-  --shadow: calc(var(--shadow-base) - var(--space-shadow-press));
-}
-
+/* The one motion in DESIGN.md: a 2px press, the shadow shrinking with it.
+   Only under no-preference: with reduced motion on, nothing moves at all,
+   not even an instant jump. */
 @media (prefers-reduced-motion: no-preference) {
+  .stamp-button:active:not(:disabled):not([aria-disabled="true"]),
+  .button-primary:active:not(:disabled),
+  .button-secondary:active:not(:disabled),
+  .button-danger:active:not(:disabled),
+  .pile-filter:active,
+  .prompt-button:active,
+  .tag-chip input:active + span {
+    transform: translate(var(--space-shadow-press), var(--space-shadow-press));
+  }
+
+  .button-primary:active:not(:disabled),
+  .prompt-button:active {
+    --shadow: calc(var(--shadow-base) - var(--space-shadow-press));
+  }
+
   .stamp-button,
   .button-primary,
   .button-secondary,

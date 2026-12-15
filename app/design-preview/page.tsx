@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
 import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
@@ -18,12 +19,16 @@ import { paperSamples, sampleStories } from "./samples";
 // linked from anywhere, and kept out of search engines.
 export const metadata: Metadata = {
   title: "Design preview · Unfamous Years",
+  description: "Every Unfamous Years component and state, with sample stories. Development only.",
   robots: { index: false, follow: false },
 };
 
 const FALLBACK_PROMPT = "What was the first thing you remember loving to do?";
 
 export default async function DesignPreviewPage() {
+  // Development only: production builds (Vercel included) answer with the 404.
+  if (process.env.NODE_ENV === "production") notFound();
+
   // Read only: the live prompt and the seeded famous stories.
   const [prompt, { stories: famous }] = await Promise.all([getActivePrompt(), getFeed("famous")]);
   const promptText = prompt?.text ?? FALLBACK_PROMPT;

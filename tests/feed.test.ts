@@ -151,6 +151,18 @@ describe("mixPile (the All view)", () => {
     expect(ids(shown)).toEqual(["F00", "F01", "F09"]);
   });
 
+  it("10 or more: picks the swapped-in clipping by the week, so it rotates", () => {
+    const pool = clippings(15, ["F12", "F13", "F14"]);
+    const swappedIn = (week: number) => {
+      const shown = mixPile(scraps(12), pool, week).stories.filter(isClipping);
+      expect(ids(shown).slice(0, 2)).toEqual(["F00", "F01"]);
+      return shown[2].id;
+    };
+    expect(swappedIn(WEEK)).toBe(swappedIn(WEEK));
+    const seen = new Set(WEEKS.map(swappedIn));
+    expect([...seen].sort()).toEqual(["F12", "F13", "F14"]);
+  });
+
   it("with no clippings at all, 0 stories is just the empty-state strip", () => {
     expect(mixPile([], [], WEEK)).toEqual({ empty: true, stories: [], moreFamous: false });
   });

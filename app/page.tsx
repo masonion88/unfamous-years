@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
 import { IntroRow } from "@/components/IntroRow";
@@ -38,9 +39,37 @@ const EMPTY: Record<PileFilter, { message: string; invite: boolean }> = {
 
 const MORE_FAMOUS = "Read the unglamorous years of well-known people →";
 
+/** Each filter's tab title and one-line description. */
+const META: Record<PileFilter, { title: string; description: string }> = {
+  all: {
+    title: "Unfamous Years",
+    description:
+      "Small, unglamorous attempts count, whether or not they lead anywhere. Read some, then go try something.",
+  },
+  community: {
+    title: "Community · Unfamous Years",
+    description: "Anonymous scraps from anyone about something new they tried. Most went nowhere.",
+  },
+  long_view: {
+    title: "Long view · Unfamous Years",
+    description: "People over 60 looking back on things they tried, and what those things meant anyway.",
+  },
+  famous: {
+    title: "Clippings · Unfamous Years",
+    description: "The unglamorous years of well-known people, with sources. Context, not proof.",
+  },
+};
+
+function toFilter(type: string | string[] | undefined): PileFilter {
+  return STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
+}
+
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  return META[toFilter((await searchParams).type)];
+}
+
 export default async function FeedPage({ searchParams }: PageProps<"/">) {
-  const { type } = await searchParams;
-  const filter: PileFilter = STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
+  const filter = toFilter((await searchParams).type);
 
   const [prompt, { stories, moreFamous, empty }] = await Promise.all([
     getActivePrompt(),

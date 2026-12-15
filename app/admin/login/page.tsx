@@ -6,6 +6,7 @@ import { signIn } from "../actions";
 
 export const metadata: Metadata = {
   title: "Admin sign in · Unfamous Years",
+  description: "Sign in to moderate Unfamous Years.",
   robots: { index: false },
 };
 

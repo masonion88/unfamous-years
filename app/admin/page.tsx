@@ -14,6 +14,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Admin · Unfamous Years",
+  description: "The moderation queue for Unfamous Years.",
   robots: { index: false },
 };
 

@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+
+export const metadata: Metadata = {
+  title: "Not on the pile · Unfamous Years",
+  description: "Nothing's filed at this address. Head back to the pile.",
+};
 
 export default function NotFound() {
   return (

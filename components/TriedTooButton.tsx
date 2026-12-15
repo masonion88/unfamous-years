@@ -62,7 +62,9 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
       className="stamp-button"
       aria-pressed={tapped}
       onClick={tap}
-      disabled={busy}
+      // Not `disabled`: disabling the focused button would drop keyboard
+      // focus to the top of the page. tap() ignores presses while busy.
+      aria-disabled={busy || undefined}
     >
       <span aria-hidden="true">+ </span>me too
       {/* A zero reads as "nobody cared", so the count only shows once it's real. */}

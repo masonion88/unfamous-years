@@ -7,6 +7,11 @@ import "./components.css";
 
 // The three typefaces in DESIGN.md. scripts/design-tokens.mjs maps their
 // family names to these variables, so tokens.css can name them.
+//
+// Only the faces every page sets on its first screen are preloaded: Archivo
+// Black and upright Courier Prime. The rest load when a page first uses them,
+// so they don't hold up the first paint on pages that never do. Bold italic
+// is never used, so it isn't loaded at all.
 const archivoBlack = Archivo_Black({
   variable: "--font-archivo-black",
   weight: "400",
@@ -15,13 +20,22 @@ const archivoBlack = Archivo_Black({
 const courierPrime = Courier_Prime({
   variable: "--font-courier-prime",
   weight: ["400", "700"],
-  style: ["normal", "italic"],
   subsets: ["latin"],
 });
+// Long-view stories and clippings' "what came later" lines (components.css).
+const courierPrimeItalic = Courier_Prime({
+  variable: "--font-courier-prime-italic",
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  preload: false,
+});
+// The handwritten marker notes on the feed and /submit.
 const permanentMarker = Permanent_Marker({
   variable: "--font-permanent-marker",
   weight: "400",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -34,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivoBlack.variable} ${courierPrime.variable} ${permanentMarker.variable}`}
+      className={`${archivoBlack.variable} ${courierPrime.variable} ${courierPrimeItalic.variable} ${permanentMarker.variable}`}
     >
       <body>
         {/* Photocopy grain: a small tiled image under everything (see .grain). */}

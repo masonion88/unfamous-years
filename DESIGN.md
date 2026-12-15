@@ -408,7 +408,7 @@ components:
     padding: "{spacing.md}"
   stamp-mark:
     backgroundColor: "{colors.paper-light}"
-    textColor: "{colors.red-bright}"
+    textColor: "{colors.red}"
     typography: "{typography.stamp}"
     padding: "{spacing.sm}"
   stamp-mark-inverse:
@@ -611,7 +611,8 @@ marker notes are ink, and links stay ink on hover.
 | red on paper-light / paper / newsprint | 6.38 / 5.50 / 5.75 | Small red text |
 | paper-light on red | 6.38 | Pressed stamp button |
 | paper-light on red-bright | 4.80 | Labels and letters on red boxes |
-| red-bright on paper-light | 4.80 | Stamp marks on strips |
+| red-bright on paper-light | 4.80 | The RECEIVED stamp (36px) |
+| red on newsprint / paper-sticky / paper-rule | 5.90 / 5.91 / 4.54 | SAME HERE text on every strip |
 | paper-light on ink | 18.08 | Band, inverse strips, chips |
 | ink on red-bright | 3.76 | Only at 24px and larger |
 | red-bright on paper | 4.14 | **Never text.** Shapes only |
@@ -630,6 +631,13 @@ framework's font loader, no external stylesheet):
   buttons, metadata. Fallback `"Courier New", monospace`.
 - **Permanent Marker:** handwritten notes only, at most one per section, and
   never for information someone needs to act on. Fallback `cursive`.
+
+Only Archivo Black and upright Courier Prime are preloaded, because every page
+sets them on its first screen. Courier Prime italic is its own `next/font`
+family (`--font-courier-prime-italic`) and Permanent Marker loads on first
+use, so neither holds up the first paint (preloading all six files cost about
+10 Lighthouse performance points on mobile). Bold italic is never used and
+never loaded.
 
 The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
 72 for the prompt, 120 for the masthead and 19 for long-form About text.
@@ -860,7 +868,8 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - The pile never suggests every story ends in success. At least 2 fill-in
     clippings are stories that went nowhere (marked `went_nowhere` in the
     admin), one of them within the first 3. From 10 stories up, at least one
-    of the clippings shown went nowhere.
+    of the clippings shown went nowhere; when one has to be swapped in, the
+    week's shuffle picks which, so it rotates.
   - A filter with nothing in it (Community, Long view, Clippings) shows just
     the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."
@@ -989,8 +998,10 @@ Strip variants:
 - When pressed, the strip shows a SAME HERE `stamp-mark` in its reserved
   top-right corner:
   - It sits in the strip's top-right padding and never covers story text.
-  - Archivo Black `stamp` (16px), 4px double `red-bright` border, 8px
-    padding, rotated -12°, `mix-blend-mode: multiply`, `aria-hidden`.
+  - Archivo Black `stamp` (16px) in `red`, 4px double `red-bright` border,
+    8px padding, rotated -12°, `mix-blend-mode: multiply`, `aria-hidden`.
+    The text is `red` because 16px `red-bright` falls under 4.5:1 on
+    newsprint, the sticky note and the blue rules.
   - On inverse strips use `stamp-mark-inverse` (paper-light, no blend mode),
     because multiply makes red vanish on black.
 

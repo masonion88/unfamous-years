@@ -4,7 +4,11 @@ import { SubmitIntro } from "@/components/SubmitIntro";
 import { getActivePrompt } from "@/lib/feed";
 import { SubmitBox } from "./SubmitForm";
 
-export const metadata: Metadata = { title: "Slip one in · Unfamous Years" };
+export const metadata: Metadata = {
+  title: "Slip one in · Unfamous Years",
+  description:
+    "Tell us one small thing you tried, anonymously. No account, and a real person reads every scrap before it goes on the pile.",
+};
 
 export default async function SubmitPage({ searchParams }: PageProps<"/submit">) {
   const [{ prompt: fromPrompt }, prompt] = await Promise.all([searchParams, getActivePrompt()]);
