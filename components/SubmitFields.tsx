@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AGE_RANGES, TAGS, charCount } from "@/lib/stories";
+import { AGE_RANGES, PAPER_LABELS, PAPERS, TAGS, charCount } from "@/lib/stories";
 
 export const MAX_CHARS = 280;
 
@@ -39,6 +39,35 @@ function TagChips({ name, options }: { name: string; options: readonly string[] 
         </label>
       ))}
     </div>
+  );
+}
+
+const PAPER_OPTIONS = [
+  { value: "", label: "Plain" },
+  ...PAPERS.map((paper) => ({ value: paper, label: PAPER_LABELS[paper] })),
+];
+
+/**
+ * "Pick your paper": real radio inputs, each in a 44px label with a small
+ * swatch of the paper. Plain (an empty value) is picked to start with.
+ */
+function PaperPicker() {
+  return (
+    <fieldset className="form-field" aria-describedby="paper_hint">
+      <legend className="field-label">Pick your paper</legend>
+      <p className="field-hint" id="paper_hint">
+        Optional. A 60+ scrap goes in the long view, on plain paper.
+      </p>
+      <div className="paper-options">
+        {PAPER_OPTIONS.map(({ value, label }) => (
+          <label key={label} className="paper-option">
+            <input type="radio" name="paper" value={value} defaultChecked={value === ""} />
+            <span className={`paper-swatch paper-swatch-${value || "plain"}`} aria-hidden="true" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -118,6 +147,8 @@ export function SubmitFields({
         </legend>
         <TagChips name="age_range" options={AGE_RANGES} />
       </fieldset>
+
+      <PaperPicker />
 
       {hasPrompt && (
         <label className="consent">

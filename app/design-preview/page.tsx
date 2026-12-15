@@ -11,7 +11,7 @@ import { getActivePrompt, getFeed } from "@/lib/feed";
 import { mixFeed, weekOf } from "@/lib/stories";
 import { DemoSubmitForm } from "./DemoSubmitForm";
 import { PressSamples } from "./PressSamples";
-import { sampleStories } from "./samples";
+import { paperSamples, sampleStories } from "./samples";
 
 // Every component and state on one page, including ones the live site rarely
 // shows (pressed, inverse, empty, RECEIVED), without writing anything. Not
@@ -49,8 +49,19 @@ export default async function DesignPreviewPage() {
         <PromptBand prompt={promptText} />
 
         <StoryPile>
-          <PileNote>Samples: wide, very short, a long top line, inverse, long view, clippings.</PileNote>
+          <PileNote>
+            Samples: wide, very short, a long top line, inverse, long view, clippings, and each
+            paper. The 10th community scrap would be inverse, but its sticky note wins.
+          </PileNote>
           <StoryGrid stories={pile} />
+        </StoryPile>
+
+        <StoryPile id="pile-papers" title="Every paper" note="">
+          <PileNote>
+            Preview: one scrap on plain paper, then on a receipt, notebook, index card and sticky
+            note. Receipt and sticky note are shown pressed.
+          </PileNote>
+          <StoryGrid stories={paperSamples()} />
         </StoryPile>
 
         <StoryPile id="pile-empty" note="">

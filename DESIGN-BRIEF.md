@@ -47,12 +47,15 @@ People who feel stuck, from 18-year-olds to people in their 70s, deciding whethe
 | `red` | `#B3211A` | Small red text, stamp button text and border |
 | `red-bright` | `#D7261E` | **Large** shapes and marks only (stamps, one accent). Never small text on paper. |
 | `tape` | `#D9D4C3` | Tape strips (border `#B8B19B`) |
+| `paper-rule` | `#C9D6EA` | Faint blue rules on notebook and index-card strips. Lines only. |
+| `paper-sticky` | `#FFF3A6` | Sticky-note strips |
 
 Contrast rules:
 - `ink` on any paper passes AAA.
 - `red` on `paper` or `paper-light` is about 5:1 (passes AA).
 - White text on `red-bright` is about 5:1.
 - `ink` text on `red-bright` is only about 3.4:1, so use it at **24px or larger** only.
+- On the papers, `ink`, `ink-muted` and `red` all pass AA on `paper-sticky` and where they cross a `paper-rule` line (lowest: `red` at 4.54:1).
 - **No pure white page background, no gradients.**
 
 ### Typography (3 families, all Google Fonts; load them through the framework's font loader)
@@ -124,6 +127,21 @@ Variants:
 
 - **Tape:** a strip of `tape` on about 1 in 4 strips, at the top edge, purely decorative.
 
+**Papers.** A community scrap can be on one of four papers, picked by the poster. Each keeps the 3px ink border and hard shadow; only the surface changes.
+
+| Paper | Look |
+|---|---|
+| Plain | The base strip (no paper chosen) |
+| Receipt | `paper-light` with a torn zigzag bottom edge; the shadow follows the tear |
+| Notebook | Faint `paper-rule` lines and a `red` left margin line |
+| Index card | A `red` line under the top row, `paper-rule` lines below it |
+| Sticky note | `paper-sticky`, no lines |
+
+- Community stories only; long view and clippings keep their own look.
+- A chosen paper overrides inverse: only plain strips go inverse. Wide, rotation and tape still apply.
+- On ruled papers the text sits on the rules, never crossed by them.
+- Lines and the torn edge are tiny tiled shapes tinted with the color tokens, never gradients.
+
 ### Stamp button ("I tried something too")
 - **Label:** `+ me too (12)`.
 - **Style:** Courier Prime 700, uppercase, 3px `red` border, `red` text, square corners, at least 44px tall.
@@ -144,6 +162,7 @@ Variants:
   - Labels are Courier Prime 700 uppercase.
   - Inputs have a 3px border, square corners and 16px text.
   - Optional fields are labeled "(optional)."
+  - **Pick your paper:** five real radio buttons (Plain, picked to start, then Receipt, Notebook, Index card, Sticky note), each with a small swatch and a 44px tap target.
   - Primary button: `ink` fill, `paper-light` text, red shadow. Label: "Slip it in."
 - **After submitting:** a big "RECEIVED" stamp (6px double `red-bright` border), then: "Your scrap is in the box. A real person reads it before it goes on the pile."
 

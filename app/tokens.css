@@ -10,6 +10,8 @@
   --color-red-bright: #d7261e;
   --color-tape: #d9d4c3;
   --color-tape-dim: #b8b19b;
+  --color-paper-rule: #c9d6ea;
+  --color-paper-sticky: #fff3a6;
   --color-primary: #111111;
   --type-masthead: 400 120px/1 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-masthead-size: 120px;
@@ -143,6 +145,9 @@
   --space-texture-grain: 0.14;
   --space-texture-halftone: 0.1;
   --space-texture-tape: 0.9;
+  --space-paper-tear-width: 12px;
+  --space-paper-tear-depth: 8px;
+  --space-paper-rule-drop: 0.8;
   --type-masthead-fluid: clamp(28px, 8.75vw, 120px);
   --type-prompt-fluid: clamp(36px, 6vw, 72px);
   --type-display-fluid: clamp(36px, 6vw, 56px);

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { AGE_RANGES, TAGS } from "@/lib/stories";
+import { AGE_RANGES, PAPERS, TAGS } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok?: string; error?: string };
@@ -90,6 +90,9 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
     what_happened: optional(formData, "what_happened"),
     tag: oneOf(optional(formData, "tag"), TAGS),
   };
+
+  // Paper is for community stories only (the database enforces it too).
+  if (type === "community") patch.paper = oneOf(optional(formData, "paper"), PAPERS);
 
   if (type === "famous" || type === "long_view") {
     patch.person = optional(formData, "person");

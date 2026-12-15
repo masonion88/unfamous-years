@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issueNumber, mixFeed, numberCommunity } from "@/lib/stories";
+import { catalogLabel, issueNumber, mixFeed } from "@/lib/stories";
 
 const others = (n: number) => Array.from({ length: n }, (_, i) => `o${i}`);
 const famous = (n: number) => Array.from({ length: n }, (_, i) => `F${i}`);
@@ -28,15 +28,11 @@ describe("mixFeed", () => {
   });
 });
 
-describe("numberCommunity", () => {
-  const story = (type: "community" | "long_view" | "famous") => ({ type });
-
-  it("numbers community stories by approval order, newest highest", () => {
-    const numbered = numberCommunity(
-      [story("community"), story("long_view"), story("community"), story("famous"), story("community")],
-      412,
-    );
-    expect(numbered.map((s) => s.number)).toEqual([412, undefined, 411, undefined, 410]);
+describe("catalogLabel", () => {
+  it("pads catalog numbers to four digits", () => {
+    expect(catalogLabel(1)).toBe("No. 0001");
+    expect(catalogLabel(412)).toBe("No. 0412");
+    expect(catalogLabel(12345)).toBe("No. 12345");
   });
 });
 

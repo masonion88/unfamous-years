@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
 import { PageHeader } from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/admin";
-import { TAGS, type Prompt, type Story } from "@/lib/stories";
+import { catalogLabel, PAPER_LABELS, PAPERS, TAGS, type Prompt, type Story } from "@/lib/stories";
 import {
   createFamousStory,
   createLongViewStory,
@@ -42,13 +42,35 @@ function TagSelect({ value }: { value?: string | null }) {
   );
 }
 
+/** Community stories only: plain (empty) or one of the four papers. */
+function PaperSelect({ value }: { value: string | null }) {
+  return (
+    <label className="form-field">
+      <span className="field-label">Paper</span>
+      <select className="input" name="paper" defaultValue={value ?? ""}>
+        <option value="">Plain</option>
+        {PAPERS.map((paper) => (
+          <option key={paper} value={paper}>
+            {PAPER_LABELS[paper]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function StoryEditor({ story }: { story: Story }) {
   const isPending = story.status === "pending";
+  const community = story.type === "community";
   return (
     <li className="admin-card">
       <div className="admin-meta">
         <span className="admin-pill">{story.type}</span>
-        {story.age_range && <span>{story.age_range}</span>}
+        {community && (
+          <span>{story.catalog_no !== null ? catalogLabel(story.catalog_no) : "No number until approved"}</span>
+        )}
+        {community && <span>· {story.paper ? PAPER_LABELS[story.paper] : "Plain"} paper</span>}
+        {story.age_range && <span>· {story.age_range}</span>}
         <span>{new Date(story.created_at).toLocaleString("en-US")}</span>
         {!isPending && <span>· {story.tried_too_count} tried too</span>}
       </div>
@@ -108,6 +130,7 @@ function StoryEditor({ story }: { story: Story }) {
           />
         )}
         <TagSelect value={story.tag} />
+        {community && <PaperSelect value={story.paper} />}
 
         <div className="admin-actions">
           {isPending ? (

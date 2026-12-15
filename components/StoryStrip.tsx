@@ -1,15 +1,18 @@
 import type { FeedStory } from "@/lib/feed";
-import { charCount } from "@/lib/stories";
+import { catalogLabel, charCount } from "@/lib/stories";
 import { TriedTooButton } from "./TriedTooButton";
 
 /** Community stories longer than this get a wide strip (DESIGN.md, Broken grid). */
 export const WIDE_OVER = 140;
 
-/** A story as the pile shows it. `number` is its catalog number, if it has one. */
+/** A story as the pile shows it. */
 export type PileStory = FeedStory;
 
 export type StripOptions = {
-  /** Every 5th community story, counted in render order by the caller. */
+  /**
+   * Every 5th community story, counted in render order by the caller. A
+   * chosen paper overrides it: only plain strips go inverse.
+   */
   inverse?: boolean;
   /** About 1 strip in 4 carries decorative tape. */
   tape?: boolean;
@@ -30,7 +33,7 @@ function hostname(url: string): string {
 /** `No. 0412 / creative / answering the prompt`, shown in capitals by CSS. */
 function catalogLine(story: PileStory): string {
   return [
-    story.number !== undefined && `No. ${String(story.number).padStart(4, "0")}`,
+    story.catalog_no !== null && catalogLabel(story.catalog_no),
     story.tag,
     story.prompt && "answering the prompt",
   ]
@@ -89,15 +92,20 @@ export function StoryStrip({ story, inverse, tape }: { story: PileStory } & Stri
   if (story.type === "famous") return <Clipping story={story} tape={tape} />;
 
   const longView = story.type === "long_view";
+  // Paper is for community stories only (the database enforces it too).
+  const paper = story.type === "community" ? story.paper : null;
   const classes = [
     "strip",
     isWide(story) && "strip-wide",
     longView && "strip-long-view",
-    inverse && !longView && "strip-inverse",
+    paper && `strip-paper strip-paper-${paper}`,
+    inverse && !longView && !paper && "strip-inverse",
   ].filter(Boolean);
 
   return (
     <article className={classes.join(" ")}>
+      {/* The receipt draws its torn outline in a layer of its own (components.css). */}
+      {paper === "receipt" && <span className="receipt-outline" aria-hidden="true" />}
       <Decoration tape={tape} />
       {longView ? (
         <p className="strip-top long-view-label">

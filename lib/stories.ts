@@ -19,7 +19,27 @@ export type Story = {
   tried_too_count: number;
   created_at: string;
   approved_at: string | null;
+  /** Community stories only: given by the database on first approval, never changed. */
+  catalog_no: number | null;
+  /** Community stories only. Null is plain paper. */
+  paper: Paper | null;
 };
+
+/** The papers a community scrap can be on (stories.paper). Null is plain. */
+export const PAPERS = ["receipt", "notebook", "index", "sticky"] as const;
+export type Paper = (typeof PAPERS)[number];
+
+export const PAPER_LABELS: Record<Paper, string> = {
+  receipt: "Receipt",
+  notebook: "Notebook",
+  index: "Index card",
+  sticky: "Sticky note",
+};
+
+/** `No. 0412`: a catalog number, padded to four digits. */
+export function catalogLabel(catalogNo: number): string {
+  return `No. ${String(catalogNo).padStart(4, "0")}`;
+}
 
 export type Prompt = {
   id: string;
@@ -72,20 +92,6 @@ export function issueNumber(now: Date = new Date()): number {
   const today = Date.UTC(y, m - 1, d);
   const first = Date.parse(`${FIRST_ISSUE_WEEK}T00:00:00Z`);
   return Math.max(1, Math.floor((today - first) / (7 * 24 * 60 * 60 * 1000)) + 1);
-}
-
-/**
- * Catalog numbers (`No. 0412`) for community stories: their place in
- * approval order, oldest first. `stories` must run newest-approved first from
- * the top of the pile, and `total` is the count of approved community
- * stories. Other types get no number.
- */
-export function numberCommunity<T extends { type: StoryType }>(
-  stories: T[],
-  total: number,
-): (T & { number?: number })[] {
-  let seen = 0;
-  return stories.map((story) => (story.type === "community" ? { ...story, number: total - seen++ } : story));
 }
 
 /** Counts characters the way Postgres char_length does (code points). */

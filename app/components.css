@@ -483,6 +483,161 @@
   pointer-events: none;
 }
 
+/* ---------- Papers (community strips only) ---------- */
+
+/* Every paper keeps the strip's 3px ink border and hard shadow, so they stay
+   one system; only the surface changes. Lines and the torn edge are tiny mask
+   shapes (public/shapes) tinted with colour tokens, never gradients. Without
+   mask support they fall back to a plain strip. */
+
+.strip-paper {
+  isolation: isolate;
+}
+
+.strip-paper-sticky {
+  background-color: var(--color-paper-sticky);
+}
+
+/* Ruled papers. Every line of text is one rule tall, so the words sit on the
+   rules instead of being crossed by them. The rows start 4px lower than a
+   plain strip's text, so the story never starts higher than it would on
+   plain paper and stays clear of the SAME HERE corner. */
+.strip-paper-notebook,
+.strip-paper-index {
+  --rule-pitch: calc(var(--type-story-size) * var(--type-story-line));
+  --rule-top: calc(var(--space-strip-padding) + var(--space-xs));
+  padding-top: var(--rule-top);
+}
+
+.strip-wide.strip-paper-notebook,
+.strip-wide.strip-paper-index {
+  --rule-pitch: calc(var(--type-story-wide-fluid) * var(--type-story-wide-line));
+}
+
+.strip-paper-notebook :is(.strip-top, .strip-story, .strip-later),
+.strip-paper-index :is(.strip-top, .strip-story, .strip-later) {
+  line-height: var(--rule-pitch);
+}
+
+.strip-paper-notebook .strip-top {
+  margin-bottom: 0;
+}
+
+.strip-paper-notebook .strip-story,
+.strip-paper-index .strip-story,
+.strip-paper-notebook .strip-later,
+.strip-paper-index .strip-later {
+  margin-bottom: var(--rule-pitch);
+}
+
+.strip-paper-notebook .strip-story:has(+ .strip-later),
+.strip-paper-index .strip-story:has(+ .strip-later) {
+  margin-bottom: 0;
+}
+
+/* Notebook: a red margin line, left of the text. */
+.strip-paper-notebook::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-strip-padding) - var(--space-sm));
+  z-index: -1;
+  width: var(--space-border-light);
+  background-color: var(--color-red);
+  pointer-events: none;
+}
+
+/* Index card: the top row runs edge to edge with a red line under it, and
+   covers the rules above that line. The text keeps its place. */
+.strip-paper-index .strip-top {
+  margin: calc(-1 * var(--rule-top)) calc(-1 * var(--space-strip-padding))
+    calc(-1 * var(--space-border-light));
+  padding: var(--rule-top) calc(var(--space-mark-slot) - var(--space-border-heavy)) 0
+    var(--space-strip-padding);
+  background-color: var(--color-paper-light);
+  border-bottom: var(--space-border-light) solid var(--color-red);
+}
+
+/* Receipt: a torn zigzag bottom edge. The shadow, the ink outline and the
+   paper are three layers cut by the same mask, so the shadow follows the
+   tear. */
+.strip-paper-receipt {
+  padding-bottom: calc(var(--space-strip-padding) + var(--space-paper-tear-depth));
+}
+
+@supports (mask-image: none) {
+  /* The blue rules, one per line of text, just under the words. */
+  .strip-paper-notebook::before,
+  .strip-paper-index::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-paper-rule);
+    mask: url("/shapes/rule.svg") left 0 top
+      calc(var(--rule-top) + var(--rule-pitch) * var(--space-paper-rule-drop)) / 100%
+      var(--rule-pitch) repeat-y;
+    pointer-events: none;
+  }
+
+  .strip-paper-receipt {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .strip-paper-receipt::before,
+  .receipt-outline,
+  .strip-paper-receipt::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-border-heavy));
+    mask:
+      url("/shapes/fill.svg") left top / 100% calc(100% - var(--space-paper-tear-depth)) no-repeat,
+      url("/shapes/tear.svg") left bottom / var(--space-paper-tear-width) var(--space-paper-tear-depth)
+        repeat-x;
+    pointer-events: none;
+  }
+
+  /* The shadow's teeth line up with the outline's, so it reads as the same
+     tear dropped down and to the right. */
+  .strip-paper-receipt::before {
+    z-index: -3;
+    translate: var(--shadow) var(--shadow);
+    background-color: var(--color-ink);
+    mask-position:
+      left top,
+      left calc(-1 * var(--shadow)) bottom 0;
+  }
+
+  .receipt-outline {
+    z-index: -2;
+    background-color: var(--color-ink);
+  }
+
+  /* The paper sits inside the border, so its tear is the outline's tear
+     moved up by the border width: an even 3px ink edge all round. */
+  .strip-paper-receipt::after {
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-paper-light);
+    mask-position:
+      left top,
+      left calc(-1 * var(--space-border-heavy)) bottom 0;
+  }
+}
+
+.receipt-outline {
+  display: none;
+}
+
+@supports (mask-image: none) {
+  .receipt-outline {
+    display: block;
+  }
+}
+
 /* ---------- Stamp button and the SAME HERE mark ---------- */
 
 /* The gap stands in for the spaces in "+ me too (12)", which flex drops. */
@@ -850,6 +1005,120 @@ textarea.input {
 .tag-chip input:focus-visible + span {
   outline: var(--space-focus-width) solid var(--color-red);
   outline-offset: var(--space-focus-offset);
+}
+
+/* Pick your paper: real radios in 44px labels, each with a swatch. */
+.paper-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.paper-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--space-tap);
+  padding: 0 var(--space-md);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+  cursor: pointer;
+}
+
+.paper-option:has(input:checked) {
+  outline: var(--space-border-light) solid var(--color-ink);
+}
+
+.paper-option input {
+  flex-shrink: 0;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+
+.paper-swatch {
+  --swatch-rule: calc(var(--space-sm) - var(--space-xs) / 2);
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: var(--space-2xl);
+  height: var(--space-xl);
+  background-color: var(--color-paper-light);
+  border: var(--space-border-light) solid var(--color-ink);
+}
+
+.paper-swatch-sticky {
+  background-color: var(--color-paper-sticky);
+}
+
+.paper-swatch-notebook::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--space-xs);
+  width: var(--space-border-light);
+  background-color: var(--color-red);
+}
+
+.paper-swatch-index::after {
+  content: "";
+  position: absolute;
+  top: var(--space-xs);
+  right: 0;
+  left: 0;
+  height: var(--space-border-light);
+  background-color: var(--color-red);
+}
+
+@supports (mask-image: none) {
+  .paper-swatch-notebook::before,
+  .paper-swatch-index::before {
+    content: "";
+    position: absolute;
+    inset: var(--space-sm) 0 0;
+    z-index: -1;
+    background-color: var(--color-paper-rule);
+    mask: url("/shapes/rule.svg") left top / 100% var(--swatch-rule) repeat-y;
+  }
+
+  .paper-swatch-notebook::before {
+    inset: var(--space-xs) 0 0;
+  }
+
+  .paper-swatch-receipt {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .paper-swatch-receipt::before,
+  .paper-swatch-receipt::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-border-light));
+    mask:
+      url("/shapes/fill.svg") left top / 100% calc(100% - var(--space-xs)) no-repeat,
+      url("/shapes/tear.svg") left bottom / var(--space-sm) var(--space-xs) repeat-x;
+  }
+
+  .paper-swatch-receipt::before {
+    z-index: -2;
+    background-color: var(--color-ink);
+  }
+
+  .paper-swatch-receipt::after {
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-paper-light);
+    mask-position:
+      left top,
+      left calc(-1 * var(--space-border-light)) bottom 0;
+  }
 }
 
 .consent {

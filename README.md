@@ -9,7 +9,7 @@ Next.js 16 (App Router) · Supabase (Postgres, RLS, Auth) · Cloudflare Turnstil
 ### 1. Supabase
 
 1. Create a project (use a second, throwaway project for `npm run test:supabase`).
-2. **SQL Editor** → paste and run `supabase/migrations/0001_init.sql`.
+2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, then `0002_catalog_no_and_paper.sql`).
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create your admin user with email and password.
 5. Copy that user's id, then in the SQL Editor run:
@@ -70,7 +70,7 @@ rows tagged `rls-test-…`, so point it at a test project.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Schema, RLS, RPCs | `supabase/migrations/0001_init.sql` | Column-level grants plus RLS. The admin is whoever is in `private.admins`. |
+| Schema, RLS, RPCs | `supabase/migrations/` (run in order) | Column-level grants plus RLS. The admin is whoever is in `private.admins`. |
 | Feed | `app/page.tsx`, `lib/feed.ts` | Reads as anon. "All" puts 1 famous story after every 4 others (`mixFeed`). |
 | Submit | `app/submit/*` | Turnstile → 3/day per IP hash → insert **as anon**, so RLS is the final gate. |
 | I tried something too | `components/TriedTooButton.tsx`, `app/api/tried-too/route.ts` | localStorage plus a server cap through the `record_tried_too` RPC. |

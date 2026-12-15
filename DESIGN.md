@@ -16,6 +16,9 @@ colors:
   red-bright: "#D7261E"
   tape: "#D9D4C3"
   tape-dim: "#B8B19B"
+  # Papers a community scrap can be on (see Components > Papers).
+  paper-rule: "#C9D6EA"
+  paper-sticky: "#FFF3A6"
   # The spec's required key color. Ink carries the brand: text, borders,
   # shadows, the prompt band and the primary button.
   primary: "{colors.ink}"
@@ -204,6 +207,10 @@ spacing:
     grain: 0.14
     halftone: 0.1
     tape: 0.9
+  paper:
+    tear-width: 12px
+    tear-depth: 8px
+    rule-drop: 0.8
 motion:
   press:
     duration: 90ms
@@ -316,6 +323,45 @@ components:
     typography: "{typography.story}"
     rounded: "{rounded.none}"
     padding: "{spacing.strip-padding}"
+  strip-paper-receipt:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-paper-notebook:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-paper-index:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-paper-sticky:
+    backgroundColor: "{colors.paper-sticky}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  strip-paper-sticky-meta:
+    backgroundColor: "{colors.paper-sticky}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  # Text that crosses a blue rule, at its weakest (metadata).
+  paper-rule-crossing:
+    backgroundColor: "{colors.paper-rule}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  paper-option:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    height: "{spacing.tap}"
   clipping-chip:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-light}"
@@ -543,10 +589,14 @@ Warm photocopy paper, black toner, and one red for stamping things.
   "This week's prompt" label, the red offset shadows, the masthead's one red
   box and the red box behind "in." Never small text on paper.
 - **Tape (`#D9D4C3`) with a `tape-dim` edge (`#B8B19B`):** decorative tape.
+- **Paper rule (`#C9D6EA`):** the faint blue rules on notebook and index-card
+  strips. Lines only: never a fill, never text.
+- **Paper sticky (`#FFF3A6`):** the sticky-note strip's surface, no lines.
 
 **Where red goes.** The stamp button and stamp marks; the red offset shadows
 on the prompt button, the primary button and inverse strips; the prompt label;
-the focus ring on paper; and **one** accent per screen (the masthead's red
+the focus ring on paper; the `red` margin line on notebook paper and the
+`red` line under an index card's top row; and **one** accent per screen (the masthead's red
 letter on the feed, the box behind "in." on the submit page). Nowhere else:
 marker notes are ink, and links stay ink on hover.
 
@@ -556,6 +606,8 @@ marker notes are ink, and links stay ink on hover.
 |---|---|---|
 | ink on paper / paper-light / newsprint | 15.59 / 18.08 / 16.29 | AAA everywhere |
 | ink-muted on paper-light / newsprint | 8.49 / 7.64 | Metadata |
+| ink / ink-muted / red on paper-sticky | 16.75 / 7.86 / 5.91 | Sticky-note strips |
+| ink / ink-muted / red on paper-rule | 12.85 / 6.03 / 4.54 | Text where it crosses a blue rule |
 | red on paper-light / paper / newsprint | 6.38 / 5.50 / 5.75 | Small red text |
 | paper-light on red | 6.38 | Pressed stamp button |
 | paper-light on red-bright | 4.80 | Labels and letters on red boxes |
@@ -720,6 +772,9 @@ filter and never a CSS gradient:
 - **Grain** on the page background at 14% opacity (the brief allows 12–15%).
   It sits under the strips, so text contrast is never reduced.
 - **Halftone dots** on the prompt band and on clippings at 10% opacity.
+- **Paper lines and the receipt's torn edge** come from tiny mask shapes in
+  `public/shapes` (a one-pixel rule, a 12×8 tooth, a fill), tinted with
+  colour tokens. Never a gradient.
 - **Halftone never sits under text.** Text blocks on a halftone surface get a
   solid background in that surface's color (ink on the band, newsprint on
   clippings), so the dots stop at the words, as in the concept.
@@ -889,6 +944,32 @@ Strip variants:
     at most 680px wide.
 - **Tape** (`tape`): on about 1 in 4 strips, purely decorative (see Shapes).
 
+**Papers** (`strip-paper-*`). The poster can pick the paper their scrap is on.
+- **Community stories only.** Long view and clippings are always their own
+  look, and a 60+ scrap (a long view story) is always plain.
+- **Plain** is no paper (`paper` is null): the base strip.
+- Every paper keeps the strip's 3px ink border and hard shadow, so the pile
+  stays one system. Only the surface changes:
+  - **Receipt** (`strip-paper-receipt`): `paper-light` with a torn zigzag
+    bottom edge, 12px teeth 8px deep (`spacing.paper.tear-width`,
+    `tear-depth`). The ink edge and the shadow follow the tear, so the shadow
+    still shows.
+  - **Notebook** (`strip-paper-notebook`): `paper-light` with 1px
+    `paper-rule` lines and a 2px `red` margin line, 8px left of the text.
+  - **Index card** (`strip-paper-index`): `paper-light`, a 2px `red` line
+    under the top row, edge to edge, and `paper-rule` lines below it only.
+  - **Sticky note** (`strip-paper-sticky`): `paper-sticky`, no lines.
+- **Ruled papers put the words on the rules.** Every line of text is one rule
+  tall (27px, or the wide story's line height on wide strips), the rule sits
+  just under the baseline (`spacing.paper.rule-drop`, 0.8 of a line), and
+  the rows start 4px lower than plain text so the story never moves closer to
+  the SAME HERE corner.
+- **A chosen paper overrides inverse.** The every-5th count doesn't change,
+  but only a plain strip goes inverse.
+- The wide-strip and rotation rules still apply, and so does tape.
+- Story text stays AA on every paper, including where it crosses a rule (see
+  Colors).
+
 **Stamp button** ("I tried something too").
 - `stamp-button`: paper-light fill, 3px `red` border, `red` text, square, at
   least 44px tall. Label "+ me too (12)".
@@ -919,6 +1000,11 @@ Strip variants:
   - "(optional)" after an optional field's label, in normal weight and case;
   - tag choices as `tag-chip`s with a 2px border (selected is
     `tag-chip-selected`);
+  - "Pick your paper": a fieldset of five real radio inputs (Plain, picked to
+    start, then Receipt, Notebook, Index card, Sticky note). Each is a
+    `paper-option` at least 44px tall with a 32×24px swatch of the paper; the
+    picked one gets a 2px ink outline. A hint says a 60+ scrap goes in the long
+    view, on plain paper;
   - the `consent` line, a checkbox with the fixed consent sentence beside it,
     at least 44px tall;
   - the `button-primary` "Slip it in.": `button-lg` type, at least 56px

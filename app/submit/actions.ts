@@ -1,7 +1,7 @@
 "use server";
 
 import { getClientIp, hashIp } from "@/lib/ip";
-import { AGE_RANGES, TAGS, charCount } from "@/lib/stories";
+import { AGE_RANGES, PAPERS, TAGS, charCount } from "@/lib/stories";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -27,6 +27,10 @@ export async function submitStory(_prev: SubmitState, formData: FormData): Promi
   const whatHappened = text(formData, "what_happened");
   const tag = oneOf(text(formData, "tag"), TAGS);
   const ageRange = oneOf(text(formData, "age_range"), AGE_RANGES);
+  const type = ageRange === "60+" ? "long_view" : "community";
+  // Plain paper is an empty value. A 60+ scrap is a long view story, which is
+  // always plain.
+  const paper = type === "community" ? oneOf(text(formData, "paper"), PAPERS) : null;
   const answeringPrompt = formData.get("answering_prompt") === "on";
 
   if (formData.get("consent") !== "on") {
@@ -68,12 +72,13 @@ export async function submitStory(_prev: SubmitState, formData: FormData): Promi
     }
 
     const { error } = await supabase.from("stories").insert({
-      type: ageRange === "60+" ? "long_view" : "community",
+      type,
       what_tried: whatTried,
       what_happened: whatHappened || null,
       tag,
       age_range: ageRange,
       prompt_id: promptId,
+      paper,
     });
     if (error) throw error;
   } catch (err) {

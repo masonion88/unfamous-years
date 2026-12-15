@@ -3,7 +3,7 @@
 // service_role roles, auth.uid(), and Supabase's permissive default grants
 // (so the migration's revokes are actually tested).
 import { PGlite, type Transaction } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 export type Role = "anon" | "authenticated" | "service_role";
@@ -21,12 +21,22 @@ const SUPABASE_STUB = `
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
 
-export async function createTestDb(): Promise<PGlite> {
+const MIGRATIONS_DIR = join(__dirname, "..", "..", "supabase", "migrations");
+
+/** Every migration file, in the order they run. */
+export const MIGRATIONS = readdirSync(MIGRATIONS_DIR)
+  .filter((f) => f.endsWith(".sql"))
+  .sort();
+
+export async function applyMigration(db: PGlite, file: string): Promise<void> {
+  await db.exec(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
+}
+
+/** A fresh database with the migrations applied, all of them by default. */
+export async function createTestDb(migrations: string[] = MIGRATIONS): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
-  await db.exec(
-    readFileSync(join(__dirname, "..", "..", "supabase", "migrations", "0001_init.sql"), "utf8"),
-  );
+  for (const file of migrations) await applyMigration(db, file);
   return db;
 }
 
