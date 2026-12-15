@@ -5,6 +5,9 @@
 //   node scripts/seed-famous.mjs            insert
 //   node scripts/seed-famous.mjs --dry-run  print what would be inserted
 //
+// `went_nowhere: true` marks the stories whose effort didn't end in success
+// (migration 0003); the All view's fill-in clippings always include some.
+//
 // Every sentence below was checked against the listed sources on 2026-12-12.
 // Claims from content/famous-stories.md that no listed source supported were cut or
 // reworded (noted per story). Sources that could not be opened or that did not
@@ -22,6 +25,7 @@ const STORIES = [
     // in the museum's own words ("more than a couple").
     person: "Vincent van Gogh",
     period: "1880–1890",
+    went_nowhere: true,
     tag: "creative",
     what_tried:
       "His first commission came from his uncle Cor, an art dealer who wanted to help him on his way: 19 cityscapes of The Hague. In his younger years he often traded work for food or painting supplies. He sold more than a couple of paintings in his lifetime, but only a handful.",
@@ -62,6 +66,7 @@ const STORIES = [
     // Cut: editors altering her poems, and the sewn booklets (not on the page).
     person: "Emily Dickinson",
     period: "1850s–1886",
+    went_nowhere: true,
     tag: "creative",
     what_tried: "She wrote almost 1,800 poems. Fewer than a dozen were published in her lifetime.",
     what_happened: null,
@@ -139,6 +144,7 @@ const STORIES = [
     // to "authors, friends and relatives", as the source puts it.
     person: "Mark Twain",
     period: "1880s–1890s",
+    went_nowhere: true,
     tag: "career",
     what_tried:
       "He sank a fortune into a three-ton typesetting machine that worked well only on the rare occasions it ran. He also lost money on a watch company, self-adjusting suspenders and a way of printing illustrations. In 1894 his publishing company went bankrupt and he declared personal bankruptcy. He went on a world speaking tour to repay his authors, friends and relatives every cent, though the law didn't require it.",
@@ -224,6 +230,7 @@ if (dryRun) {
   for (const s of STORIES) {
     console.log(`\n${s.person}, ${s.period}\n${s.what_tried}`);
     if (s.what_happened) console.log(`What happened: ${s.what_happened}`);
+    if (s.went_nowhere) console.log("Went nowhere.");
     console.log(`Sources: ${s.sources.join(" · ")}`);
   }
   console.log(`\n${STORIES.length} stories (dry run, nothing inserted).`);

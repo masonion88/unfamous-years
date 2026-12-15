@@ -9,7 +9,7 @@ Next.js 16 (App Router) · Supabase (Postgres, RLS, Auth) · Cloudflare Turnstil
 ### 1. Supabase
 
 1. Create a project (use a second, throwaway project for `npm run test:supabase`).
-2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, then `0002_catalog_no_and_paper.sql`).
+2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, then `0003_went_nowhere.sql`).
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create your admin user with email and password.
 5. Copy that user's id, then in the SQL Editor run:
@@ -46,12 +46,12 @@ npm run dev
 npm test
 ```
 
-Runs `tests/rls.local.test.ts` against the real migration in an in-process
-Postgres (PGlite), with Supabase's roles and default grants stubbed in. It needs
-no Docker and no Supabase project. It proves that anon:
+Runs the `tests/*.local.test.ts` files against the real migrations in an
+in-process Postgres (PGlite), with Supabase's roles and default grants stubbed
+in. It needs no Docker and no Supabase project. It proves that anon:
 
 - cannot read pending or rejected rows
-- cannot insert an approved or famous row, or set `tried_too_count`, `approved_at`, `person` or `sources`
+- cannot insert an approved or famous row, or set `tried_too_count`, `approved_at`, `person`, `sources`, `catalog_no` or `went_nowhere`
 - cannot update or delete any row
 - cannot call the server-only RPCs
 
@@ -71,7 +71,7 @@ rows tagged `rls-test-…`, so point it at a test project.
 | Piece | Where | Notes |
 |---|---|---|
 | Schema, RLS, RPCs | `supabase/migrations/` (run in order) | Column-level grants plus RLS. The admin is whoever is in `private.admins`. |
-| Feed | `app/page.tsx`, `lib/feed.ts` | Reads as anon. "All" never looks empty (`mixPile`): with 0 community and long-view stories, the empty-state strip and 8 clippings; with 1 to 9, those then clippings up to 8 strips; from 10, 1 famous story after every 4 others. Fill-in clippings change with the issue week. |
+| Feed | `app/page.tsx`, `lib/feed.ts` | Reads as anon. "All" never looks empty (`mixPile`): with 0 community and long-view stories, the empty-state strip and 8 clippings; with 1 to 9, those then clippings up to 8 strips (at least 2); from 10, 1 famous story after every 4 others. Fill-in clippings change with the issue week and include at least 2 `went_nowhere` stories, one in the first 3; from 10, at least one clipping shown went nowhere. |
 | Submit | `app/submit/*` | Turnstile → 3/day per IP hash → insert **as anon**, so RLS is the final gate. |
 | I tried something too | `components/TriedTooButton.tsx`, `app/api/tried-too/route.ts` | localStorage plus a server cap through the `record_tried_too` RPC. |
 | Admin | `app/admin/*`, `proxy.ts` | Supabase password auth. The proxy only runs on `/admin`. |

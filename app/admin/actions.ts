@@ -105,6 +105,8 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
     }
     if (!patch.person) return { error: "Famous stories need a person." };
     patch.sources = sources;
+    // Famous stories only (the database enforces it too). Unticked is empty.
+    patch.went_nowhere = formData.get("went_nowhere") === "on" ? true : null;
   }
 
   if (intent === "approve") {
@@ -143,6 +145,7 @@ export async function createFamousStory(_prev: ActionState, formData: FormData):
     what_happened: optional(formData, "what_happened"),
     sources,
     tag: oneOf(optional(formData, "tag"), TAGS),
+    went_nowhere: formData.get("went_nowhere") === "on" ? true : null,
     status: publish ? "approved" : "pending",
     approved_at: publish ? new Date().toISOString() : null,
   });

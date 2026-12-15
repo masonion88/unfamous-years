@@ -23,6 +23,8 @@ export type Story = {
   catalog_no: number | null;
   /** Community stories only. Null is plain paper. */
   paper: Paper | null;
+  /** Famous stories only: true when the effort didn't end in success. */
+  went_nowhere: boolean | null;
 };
 
 /** The papers a community scrap can be on (stories.paper). Null is plain. */
@@ -116,16 +118,24 @@ export function mixFeed<T>(others: T[], famous: T[], every = 5): T[] {
 
 /** The All view always holds at least this many strips. */
 export const PILE_MIN_STRIPS = 8;
+/** With 1 to 9 stories, at least this many clippings fill in. */
+export const PILE_MIN_FILL = 2;
 /** From this many community and long-view stories, the normal mix applies. */
 export const PILE_FULL_AT = 10;
+/** Fill-in clippings include at least this many went_nowhere stories… */
+export const WENT_NOWHERE_MIN = 2;
+/** …and one of them within the first this-many clippings. */
+export const WENT_NOWHERE_WITHIN = 3;
 
 /** What the All view's mix needs to know about a story. */
 type Mixable = {
   id: string;
-  what_happened: string | null;
+  went_nowhere: boolean | null;
   approved_at: string | null;
   created_at: string;
 };
+
+const wentNowhere = (story: Mixable) => story.went_nowhere === true;
 
 export type Pile<T> = {
   /** Nobody has slipped one in: lead with the empty-state strip. */
@@ -147,20 +157,24 @@ function newestFirst(a: Mixable, b: Mixable): number {
 
 /**
  * The "All" view, which must never look empty. `others` are the community
- * and long-view stories, `famous` the clippings, `week` the issue number.
+ * and long-view stories, `famous` the clippings (newest first), `week` the
+ * issue number.
  * - None: the empty-state strip, then 8 clippings.
- * - 1 to 9: those stories, newest first, then enough clippings to make 8
- *   strips (none at 8 or 9).
- * - 10 or more: the normal mix (`mixFeed`).
+ * - 1 to 9: those stories, newest first, then clippings up to 8 strips, and
+ *   always at least 2.
+ * - 10 or more: the normal mix (`mixFeed`), with at least one went_nowhere
+ *   story among the clippings shown.
  * Fill-in clippings are this week's pick (`weeklyClippings`).
  */
 export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number): Pile<T> {
   const sorted = [...others].sort(newestFirst);
   if (sorted.length >= PILE_FULL_AT) {
-    const stories = mixFeed(sorted, famous);
-    return { empty: false, stories, moreFamous: famous.length > stories.length - sorted.length };
+    const shown = Math.min(famous.length, Math.floor(sorted.length / 4));
+    const stories = mixFeed(sorted, withWentNowhere(famous, shown));
+    return { empty: false, stories, moreFamous: famous.length > shown };
   }
-  const fill = weeklyClippings(famous, PILE_MIN_STRIPS - sorted.length, week);
+  const count = Math.max(PILE_MIN_STRIPS - sorted.length, PILE_MIN_FILL);
+  const fill = weeklyClippings(famous, count, week);
   return {
     empty: sorted.length === 0,
     stories: [...sorted, ...fill],
@@ -169,9 +183,23 @@ export function mixPile<T extends Mixable>(others: T[], famous: T[], week: numbe
 }
 
 /**
+ * `famous` in order, except that if none of the first `shown` went nowhere,
+ * the last of them swaps places with the first one later on that did.
+ */
+function withWentNowhere<T extends Mixable>(famous: T[], shown: number): T[] {
+  const out = [...famous];
+  if (shown === 0 || out.slice(0, shown).some(wentNowhere)) return out;
+  const later = out.findIndex((story, i) => i >= shown && wentNowhere(story));
+  if (later !== -1) [out[shown - 1], out[later]] = [out[later], out[shown - 1]];
+  return out;
+}
+
+/**
  * `count` clippings picked by the issue week: the same all week, different
- * the next. At least one has no closing line (when there is one to pick), so
- * the fill never suggests that every story ends in success.
+ * the next. At least 2 are went_nowhere stories, one of them within the first
+ * 3 (as far as the pool allows), so the fill never suggests that every story
+ * ends in success. Only what's needed for that changes; the rest of the
+ * week's pick stays as shuffled.
  */
 export function weeklyClippings<T extends Mixable>(famous: T[], count: number, week: number): T[] {
   if (count <= 0) return [];
@@ -184,10 +212,19 @@ export function weeklyClippings<T extends Mixable>(famous: T[], count: number, w
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const picked = pool.slice(0, count);
-  const noClosingLine = (story: T) => !story.what_happened?.trim();
-  if (picked.length > 0 && !picked.some(noClosingLine)) {
-    const spare = pool.slice(count).find(noClosingLine);
-    if (spare) picked[picked.length - 1] = spare;
+  const spares = pool.slice(count).filter(wentNowhere);
+
+  // Too few went nowhere: swap them in for the last picks that didn't.
+  for (let i = picked.length - 1; i >= 0 && spares.length > 0; i--) {
+    if (picked.filter(wentNowhere).length >= WENT_NOWHERE_MIN) break;
+    if (!wentNowhere(picked[i])) picked[i] = spares.shift()!;
+  }
+
+  // None near the top: move the first one up to the last early slot.
+  const within = Math.min(WENT_NOWHERE_WITHIN, picked.length);
+  if (!picked.slice(0, within).some(wentNowhere)) {
+    const first = picked.findIndex(wentNowhere);
+    if (first !== -1) [picked[within - 1], picked[first]] = [picked[first], picked[within - 1]];
   }
   return picked;
 }

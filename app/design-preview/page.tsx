@@ -79,7 +79,7 @@ export default async function DesignPreviewPage() {
         <StoryPile id="pile-at-zero" title="The pile at 0" note="">
           <PileNote>
             Preview: the All view with no community stories. The empty-state strip, then this
-            week&apos;s 8 clippings, at least one with no closing line.
+            week&apos;s 8 clippings: at least 2 went nowhere, one of them within the first 3.
           </PileNote>
           <StoryGrid stories={preview("zero", atZero.stories)} lead={<EmptyCard week={week} />} />
         </StoryPile>
@@ -87,7 +87,7 @@ export default async function DesignPreviewPage() {
         <StoryPile id="pile-at-three" title="The pile at 3" note="">
           <PileNote>
             Preview: the All view with 3 community stories, newest first, then 5 of this
-            week&apos;s clippings to make 8 strips.
+            week&apos;s clippings to make 8 strips, at least 2 of which went nowhere.
           </PileNote>
           <StoryGrid stories={preview("three", atThree.stories)} />
         </StoryPile>

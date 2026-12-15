@@ -855,9 +855,12 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - The All view never looks empty. With no community or long-view stories it
     shows the empty-state strip first ("Nobody's slipped one in this week yet.
     Yours could be the first small thing." plus the button), then 8 clippings.
-    With 1 to 9 it shows those, newest first, then clippings up to 8 strips.
-    The fill-in clippings change each issue week, and at least one has no
-    closing line, so the pile never suggests every story ends in success.
+    With 1 to 9 it shows those, newest first, then clippings up to 8 strips,
+    and always at least 2. The fill-in clippings change each issue week.
+  - The pile never suggests every story ends in success. At least 2 fill-in
+    clippings are stories that went nowhere (marked `went_nowhere` in the
+    admin), one of them within the first 3. From 10 stories up, at least one
+    of the clippings shown went nowhere.
   - A filter with nothing in it (Community, Long view, Clippings) shows just
     the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."

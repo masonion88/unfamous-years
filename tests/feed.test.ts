@@ -37,7 +37,7 @@ describe("mixFeed", () => {
 
 type Card = {
   id: string;
-  what_happened: string | null;
+  went_nowhere: boolean | null;
   approved_at: string | null;
   created_at: string;
 };
@@ -47,29 +47,38 @@ const at = (hoursAgo: number) => new Date(Date.UTC(2026, 11, 14, 12) - hoursAgo 
 
 /** `n` community or long-view stories, s0 the newest. */
 const scraps = (n: number): Card[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, what_happened: null, approved_at: at(i), created_at: at(i + 1) }));
+  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, went_nowhere: null, approved_at: at(i), created_at: at(i + 1) }));
 
-/** 15 clippings, like the live seed. Only F02, F07 and F11 have no closing line. */
-const OPEN = new Set(["F02", "F07", "F11"]);
-const clippings = (n = 15): Card[] =>
+/**
+ * 15 clippings, like the live seed, newest first. Three went nowhere: F02,
+ * F07 and F11 by default (pass others to move them).
+ */
+const clippings = (n = 15, wentNowhere = ["F02", "F07", "F11"]): Card[] =>
   Array.from({ length: n }, (_, i) => {
     const id = `F${String(i).padStart(2, "0")}`;
-    return { id, what_happened: OPEN.has(id) ? null : "It worked out.", approved_at: at(500), created_at: at(500) };
+    return { id, went_nowhere: wentNowhere.includes(id) ? true : null, approved_at: at(500 + i), created_at: at(500 + i) };
   });
 
 const ids = (cards: Card[]) => cards.map((c) => c.id);
 const isClipping = (c: Card) => c.id.startsWith("F");
-const hasOpenEnding = (cards: Card[]) => cards.some((c) => isClipping(c) && !c.what_happened);
+const wentNowhere = (c: Card) => c.went_nowhere === true;
 const WEEK = 9;
+const WEEKS = Array.from({ length: 60 }, (_, i) => i + 1);
+
+/** The fill-in clippings: at least 2 went nowhere, one within the first 3. */
+function expectFillGuarantee(fill: Card[]) {
+  expect(fill.every(isClipping)).toBe(true);
+  expect(new Set(ids(fill)).size).toBe(fill.length);
+  expect(fill.filter(wentNowhere).length).toBeGreaterThanOrEqual(2);
+  expect(fill.slice(0, 3).some(wentNowhere)).toBe(true);
+}
 
 describe("mixPile (the All view)", () => {
   it("0 stories: the empty-state strip, then 8 clippings", () => {
     const pile = mixPile([], clippings(), WEEK);
     expect(pile.empty).toBe(true);
     expect(pile.stories).toHaveLength(PILE_MIN_STRIPS);
-    expect(pile.stories.every(isClipping)).toBe(true);
-    expect(new Set(ids(pile.stories)).size).toBe(8);
-    expect(hasOpenEnding(pile.stories)).toBe(true);
+    expectFillGuarantee(pile.stories);
     expect(pile.moreFamous).toBe(true);
   });
 
@@ -79,15 +88,28 @@ describe("mixPile (the All view)", () => {
     expect(pile.empty).toBe(false);
     expect(ids(pile.stories).slice(0, 3)).toEqual(["s0", "s1", "s2"]);
     expect(pile.stories.slice(3)).toHaveLength(5);
-    expect(pile.stories.slice(3).every(isClipping)).toBe(true);
-    expect(hasOpenEnding(pile.stories)).toBe(true);
+    expectFillGuarantee(pile.stories.slice(3));
   });
 
-  it("9 stories: all of them, newest first, already 8 or more so no clippings", () => {
+  it("9 stories: all of them, newest first, then at least 2 clippings", () => {
     const pile = mixPile(scraps(9).reverse(), clippings(), WEEK);
     expect(pile.empty).toBe(false);
-    expect(ids(pile.stories)).toEqual(ids(scraps(9)));
-    expect(pile.moreFamous).toBe(true);
+    expect(ids(pile.stories).slice(0, 9)).toEqual(ids(scraps(9)));
+    expect(pile.stories.slice(9)).toHaveLength(2);
+    expectFillGuarantee(pile.stories.slice(9));
+  });
+
+  it("1 to 9 stories: clippings up to 8 strips, and never fewer than 2", () => {
+    const strips = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => mixPile(scraps(n), clippings(), WEEK).stories.length);
+    expect(strips).toEqual([8, 8, 8, 8, 8, 8, 9, 10, 11]);
+  });
+
+  it("0, 3 and 9 stories: the guarantee holds every week for 60 weeks", () => {
+    for (const n of [0, 3, 9]) {
+      for (const week of WEEKS) {
+        expectFillGuarantee(mixPile(scraps(n), clippings(), week).stories.slice(n));
+      }
+    }
   });
 
   it("10 stories: the normal mix, one clipping after every 4 stories", () => {
@@ -106,6 +128,27 @@ describe("mixPile (the All view)", () => {
       expect(pile.stories.slice(i, i + 5).filter(isClipping).length).toBeLessThanOrEqual(1);
     }
     expect(ids(pile.stories.filter((c) => !isClipping(c)))).toEqual(ids(scraps(25)));
+  });
+
+  it("10 or more: whenever clippings show, at least one went nowhere", () => {
+    // The went-nowhere stories are the oldest, so newest-first never reaches them.
+    const pool = clippings(15, ["F12", "F13", "F14"]);
+    for (let n = 10; n <= 80; n++) {
+      const shown = mixPile(scraps(n), pool, WEEK).stories.filter(isClipping);
+      expect(shown).toHaveLength(Math.min(15, Math.floor(n / 4)));
+      expect(shown.some(wentNowhere)).toBe(true);
+      expect(new Set(ids(shown)).size).toBe(shown.length);
+    }
+  });
+
+  it("10 or more: keeps the newest clippings when one already went nowhere", () => {
+    const shown = mixPile(scraps(12), clippings(15, ["F01"]), WEEK).stories.filter(isClipping);
+    expect(ids(shown)).toEqual(["F00", "F01", "F02"]);
+  });
+
+  it("10 or more: swaps only the last clipping shown when none went nowhere", () => {
+    const shown = mixPile(scraps(12), clippings(15, ["F09"]), WEEK).stories.filter(isClipping);
+    expect(ids(shown)).toEqual(["F00", "F01", "F09"]);
   });
 
   it("with no clippings at all, 0 stories is just the empty-state strip", () => {
@@ -127,24 +170,34 @@ describe("weeklyClippings", () => {
   });
 
   it("changes the pick from one week to the next", () => {
-    for (let week = 1; week < 60; week++) {
-      expect(ids(weeklyClippings(clippings(), 5, week + 1))).not.toEqual(
-        ids(weeklyClippings(clippings(), 5, week)),
-      );
+    for (const week of WEEKS) {
+      expect(ids(weeklyClippings(clippings(), 8, week + 1))).not.toEqual(ids(weeklyClippings(clippings(), 8, week)));
     }
   });
 
-  it("always includes a clipping with no closing line", () => {
-    // Only one of 15 has no closing line, so the shuffle alone would often miss it.
-    const pool = clippings().map((c) => ({ ...c, what_happened: c.id === "F14" ? "" : "It worked out." }));
-    for (let week = 1; week <= 60; week++) {
-      for (let count = 1; count <= PILE_MIN_STRIPS; count++) {
-        const pick = weeklyClippings(pool, count, week);
-        expect(pick).toHaveLength(count);
-        expect(ids(pick)).toContain("F14");
-        expect(new Set(ids(pick)).size).toBe(count);
+  it("changes at most 2 clippings of the week's shuffle to meet the guarantee", () => {
+    // With every clipping marked, the guarantee already holds, so nothing is
+    // swapped: that's the week's plain shuffle.
+    const all = clippings().map((c) => ({ ...c, went_nowhere: true }));
+    for (const week of WEEKS) {
+      for (const count of [2, 5, 8]) {
+        const plain = ids(weeklyClippings(all, count, week));
+        const pick = ids(weeklyClippings(clippings(), count, week));
+        expect(pick.filter((id) => !plain.includes(id)).length).toBeLessThanOrEqual(2);
       }
     }
+  });
+
+  it("puts the only went-nowhere clipping within the first 3 when there's just one", () => {
+    for (const week of WEEKS) {
+      const pick = weeklyClippings(clippings(15, ["F14"]), 8, week);
+      expect(ids(pick).indexOf("F14")).toBeGreaterThanOrEqual(0);
+      expect(ids(pick).indexOf("F14")).toBeLessThan(3);
+    }
+  });
+
+  it("still picks when no clipping went nowhere", () => {
+    expect(weeklyClippings(clippings(15, []), 8, WEEK)).toHaveLength(8);
   });
 
   it("picks nothing when no clippings are needed", () => {

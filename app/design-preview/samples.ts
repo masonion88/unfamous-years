@@ -16,6 +16,7 @@ function sample(
     id: `preview-${n}`,
     catalog_no: n,
     paper: null,
+    went_nowhere: null,
     type: "community",
     status: "approved",
     what_happened: null,

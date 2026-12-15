@@ -59,6 +59,19 @@ function PaperSelect({ value }: { value: string | null }) {
   );
 }
 
+/**
+ * Famous stories only: marks one whose effort didn't end in success. The All
+ * view's fill-in clippings always include some.
+ */
+function WentNowhereCheckbox({ checked = false }: { checked?: boolean }) {
+  return (
+    <label className="consent">
+      <input type="checkbox" name="went_nowhere" defaultChecked={checked} />
+      <span>Went nowhere</span>
+    </label>
+  );
+}
+
 function StoryEditor({ story }: { story: Story }) {
   const isPending = story.status === "pending";
   const community = story.type === "community";
@@ -70,6 +83,7 @@ function StoryEditor({ story }: { story: Story }) {
           <span>{story.catalog_no !== null ? catalogLabel(story.catalog_no) : "No number until approved"}</span>
         )}
         {community && <span>· {story.paper ? PAPER_LABELS[story.paper] : "Plain"} paper</span>}
+        {story.type === "famous" && story.went_nowhere && <span>· went nowhere</span>}
         {story.age_range && <span>· {story.age_range}</span>}
         <span>{new Date(story.created_at).toLocaleString("en-US")}</span>
         {!isPending && <span>· {story.tried_too_count} tried too</span>}
@@ -131,6 +145,7 @@ function StoryEditor({ story }: { story: Story }) {
         )}
         <TagSelect value={story.tag} />
         {community && <PaperSelect value={story.paper} />}
+        {story.type === "famous" && <WentNowhereCheckbox checked={story.went_nowhere === true} />}
 
         <div className="admin-actions">
           {isPending ? (
@@ -365,6 +380,7 @@ export default async function AdminPage() {
                   aria-label="Sources"
                 />
                 <TagSelect />
+                <WentNowhereCheckbox />
                 <label className="consent">
                   <input type="checkbox" name="publish" defaultChecked />
                   <span>Publish now</span>
