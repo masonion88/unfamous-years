@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyStrip } from "@/components/EmptyStrip";
+import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
 import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
 import { PageHeader } from "@/components/PageHeader";
@@ -8,7 +8,7 @@ import { PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
 import type { PileStory } from "@/components/StoryStrip";
 import { SubmitIntro } from "@/components/SubmitIntro";
 import { getActivePrompt, getFeed } from "@/lib/feed";
-import { mixFeed, weekOf } from "@/lib/stories";
+import { issueNumber, mixFeed, mixPile, weekOf } from "@/lib/stories";
 import { DemoSubmitForm } from "./DemoSubmitForm";
 import { PressSamples } from "./PressSamples";
 import { paperSamples, sampleStories } from "./samples";
@@ -32,6 +32,18 @@ export default async function DesignPreviewPage() {
   const clippings = (prefix: string): PileStory[] =>
     famous.map((story, i) => ({ ...story, id: `preview-${prefix}-${i}` }));
   const pile = mixFeed(sampleStories(promptText), clippings("famous").slice(0, 3));
+
+  // The All view with few or no community stories, mixed by the live rule
+  // with this week's pick of the real clippings (re-ided after the pick, so
+  // it matches the live site's).
+  const week = weekOf(new Date().toISOString());
+  const preview = (prefix: string, stories: PileStory[]): PileStory[] =>
+    stories.map((story, i) => ({ ...story, id: `preview-${prefix}-${i}` }));
+  const atZero = mixPile([], famous, issueNumber());
+  const three = sampleStories(promptText)
+    .filter((story) => story.type === "community")
+    .slice(0, 3);
+  const atThree = mixPile(three, famous, issueNumber());
 
   return (
     <>
@@ -64,9 +76,25 @@ export default async function DesignPreviewPage() {
           <StoryGrid stories={paperSamples()} />
         </StoryPile>
 
+        <StoryPile id="pile-at-zero" title="The pile at 0" note="">
+          <PileNote>
+            Preview: the All view with no community stories. The empty-state strip, then this
+            week&apos;s 8 clippings, at least one with no closing line.
+          </PileNote>
+          <StoryGrid stories={preview("zero", atZero.stories)} lead={<EmptyCard week={week} />} />
+        </StoryPile>
+
+        <StoryPile id="pile-at-three" title="The pile at 3" note="">
+          <PileNote>
+            Preview: the All view with 3 community stories, newest first, then 5 of this
+            week&apos;s clippings to make 8 strips.
+          </PileNote>
+          <StoryGrid stories={preview("three", atThree.stories)} />
+        </StoryPile>
+
         <StoryPile id="pile-empty" note="">
-          <PileNote>Preview: the pile with nothing in it this week.</PileNote>
-          <EmptyStrip week={weekOf(new Date().toISOString())} />
+          <PileNote>Preview: the Community or Long view filter with nothing in it.</PileNote>
+          <EmptyStrip week={week} />
         </StoryPile>
 
         <div className="submit-layout">

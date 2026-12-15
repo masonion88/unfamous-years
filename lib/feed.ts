@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
-import { mixFeed, type Prompt, type Story, type StoryType } from "@/lib/stories";
+import { issueNumber, mixPile, type Prompt, type Story, type StoryType } from "@/lib/stories";
 
 export type FeedStory = Story & { prompt: { text: string } | null };
 
@@ -43,17 +43,23 @@ async function approved(types: StoryType[], limit: number): Promise<FeedStory[]>
 
 export type Feed = {
   stories: FeedStory[];
-  /** The "All" feed left some famous stories out (at most 1 per 5 cards). */
+  /** The "All" feed left some famous stories out. */
   moreFamous: boolean;
+  /** The "All" feed has no community or long-view stories: lead with the empty-state strip. */
+  empty: boolean;
 };
 
 export async function getFeed(filter: StoryType | "all"): Promise<Feed> {
-  if (!isConfigured()) return { stories: [], moreFamous: false };
-  if (filter !== "all") return { stories: await approved([filter], PAGE_SIZE), moreFamous: false };
+  if (!isConfigured()) return { stories: [], moreFamous: false, empty: false };
+  if (filter !== "all") {
+    return { stories: await approved([filter], PAGE_SIZE), moreFamous: false, empty: false };
+  }
+  // The fill-in clippings are picked by the issue week, so read today's date
+  // at request time.
+  await connection();
   const [others, famous] = await Promise.all([
     approved(["community", "long_view"], PAGE_SIZE),
     approved(["famous"], Math.ceil(PAGE_SIZE / 4)),
   ]);
-  const stories = mixFeed(others, famous);
-  return { stories, moreFamous: famous.length > stories.length - others.length };
+  return mixPile(others, famous, issueNumber());
 }

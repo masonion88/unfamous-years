@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EmptyStrip } from "@/components/EmptyStrip";
+import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
 import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
 import { PageHeader } from "@/components/PageHeader";
@@ -42,7 +42,11 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
   const { type } = await searchParams;
   const filter: PileFilter = STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
 
-  const [prompt, { stories, moreFamous }] = await Promise.all([getActivePrompt(), getFeed(filter)]);
+  const [prompt, { stories, moreFamous, empty }] = await Promise.all([
+    getActivePrompt(),
+    getFeed(filter),
+  ]);
+  const week = weekOf(new Date().toISOString());
   // The me-too hint only makes sense once there's something to tap.
   const note = filter === "all" && stories.length === 0 ? null : NOTES[filter];
 
@@ -69,9 +73,14 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
             {note && <PileNote>{note}</PileNote>}
           </div>
           {stories.length === 0 ? (
-            <EmptyStrip week={weekOf(new Date().toISOString())} {...EMPTY[filter]} />
+            <EmptyStrip week={week} {...EMPTY[filter]} />
           ) : (
-            <StoryGrid stories={stories} />
+            // The All view never looks empty: with no community stories it
+            // leads with the empty-state strip, then this week's clippings.
+            <StoryGrid
+              stories={stories}
+              lead={empty && <EmptyCard week={week} {...EMPTY[filter]} />}
+            />
           )}
           {moreFamous && (
             <p className="pile-more">

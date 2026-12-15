@@ -113,3 +113,93 @@ export function mixFeed<T>(others: T[], famous: T[], every = 5): T[] {
   });
   return out;
 }
+
+/** The All view always holds at least this many strips. */
+export const PILE_MIN_STRIPS = 8;
+/** From this many community and long-view stories, the normal mix applies. */
+export const PILE_FULL_AT = 10;
+
+/** What the All view's mix needs to know about a story. */
+type Mixable = {
+  id: string;
+  what_happened: string | null;
+  approved_at: string | null;
+  created_at: string;
+};
+
+export type Pile<T> = {
+  /** Nobody has slipped one in: lead with the empty-state strip. */
+  empty: boolean;
+  stories: T[];
+  /** Some clippings were left out, so link to the Clippings filter. */
+  moreFamous: boolean;
+};
+
+/** Newest approval first (never-approved last), then newest created. */
+function newestFirst(a: Mixable, b: Mixable): number {
+  if (a.approved_at !== b.approved_at) {
+    if (a.approved_at === null) return 1;
+    if (b.approved_at === null) return -1;
+    return a.approved_at < b.approved_at ? 1 : -1;
+  }
+  return a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0;
+}
+
+/**
+ * The "All" view, which must never look empty. `others` are the community
+ * and long-view stories, `famous` the clippings, `week` the issue number.
+ * - None: the empty-state strip, then 8 clippings.
+ * - 1 to 9: those stories, newest first, then enough clippings to make 8
+ *   strips (none at 8 or 9).
+ * - 10 or more: the normal mix (`mixFeed`).
+ * Fill-in clippings are this week's pick (`weeklyClippings`).
+ */
+export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number): Pile<T> {
+  const sorted = [...others].sort(newestFirst);
+  if (sorted.length >= PILE_FULL_AT) {
+    const stories = mixFeed(sorted, famous);
+    return { empty: false, stories, moreFamous: famous.length > stories.length - sorted.length };
+  }
+  const fill = weeklyClippings(famous, PILE_MIN_STRIPS - sorted.length, week);
+  return {
+    empty: sorted.length === 0,
+    stories: [...sorted, ...fill],
+    moreFamous: famous.length > fill.length,
+  };
+}
+
+/**
+ * `count` clippings picked by the issue week: the same all week, different
+ * the next. At least one has no closing line (when there is one to pick), so
+ * the fill never suggests that every story ends in success.
+ */
+export function weeklyClippings<T extends Mixable>(famous: T[], count: number, week: number): T[] {
+  if (count <= 0) return [];
+  // Sort by id first: the query's order can tie (the seeded stories share a
+  // timestamp), and the pick must not depend on how a tie falls.
+  const pool = [...famous].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const random = seededRandom(week);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picked = pool.slice(0, count);
+  const noClosingLine = (story: T) => !story.what_happened?.trim();
+  if (picked.length > 0 && !picked.some(noClosingLine)) {
+    const spare = pool.slice(count).find(noClosingLine);
+    if (spare) picked[picked.length - 1] = spare;
+  }
+  return picked;
+}
+
+/** A small seeded random number generator (mulberry32): same seed, same run. */
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

@@ -71,7 +71,7 @@ rows tagged `rls-test-…`, so point it at a test project.
 | Piece | Where | Notes |
 |---|---|---|
 | Schema, RLS, RPCs | `supabase/migrations/` (run in order) | Column-level grants plus RLS. The admin is whoever is in `private.admins`. |
-| Feed | `app/page.tsx`, `lib/feed.ts` | Reads as anon. "All" puts 1 famous story after every 4 others (`mixFeed`). |
+| Feed | `app/page.tsx`, `lib/feed.ts` | Reads as anon. "All" never looks empty (`mixPile`): with 0 community and long-view stories, the empty-state strip and 8 clippings; with 1 to 9, those then clippings up to 8 strips; from 10, 1 famous story after every 4 others. Fill-in clippings change with the issue week. |
 | Submit | `app/submit/*` | Turnstile → 3/day per IP hash → insert **as anon**, so RLS is the final gate. |
 | I tried something too | `components/TriedTooButton.tsx`, `app/api/tried-too/route.ts` | localStorage plus a server cap through the `record_tried_too` RPC. |
 | Admin | `app/admin/*`, `proxy.ts` | Supabase password auth. The proxy only runs on `/admin`. |

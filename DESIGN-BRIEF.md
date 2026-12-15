@@ -167,7 +167,8 @@ Variants:
 - **After submitting:** a big "RECEIVED" stamp (6px double `red-bright` border), then: "Your scrap is in the box. A real person reads it before it goes on the pile."
 
 ### Empty states
-- **Feed with no community posts:** a single strip reading "Nobody's slipped one in this week yet. Yours could be the first small thing.", with the button.
+- **All view with no community posts:** the strip reading "Nobody's slipped one in this week yet. Yours could be the first small thing.", with the button, then 8 clippings (this week's pick, at least one with no closing line). With 1 to 9 posts, they come first, then clippings up to 8 strips.
+- **A filter with nothing in it:** just that strip, with the filter's own line.
 - **Never** a blank space or "No results."
 
 ### About page

@@ -6,16 +6,21 @@ import { type PileStory, StoryStrip } from "./StoryStrip";
 /**
  * The pile's grid. Stories stay in the order given; this only decides the
  * render-order variants: every 5th community story is inverse, and about 1
- * strip in 4 gets tape. Rotation (1 strip in 3) is done in CSS.
+ * strip in 4 gets tape. Rotation (1 strip in 3) is done in CSS. `lead` is a
+ * strip that goes first (the All view's empty-state strip).
  */
-export function StoryGrid({ stories }: { stories: PileStory[] }) {
+export function StoryGrid({ stories, lead }: { stories: PileStory[]; lead?: React.ReactNode }) {
+  const offset = lead ? 1 : 0;
   let community = 0;
   return (
     <div className="pile-grid">
+      {lead}
       {stories.map((story, i) => {
         if (story.type === "community") community++;
         const inverse = story.type === "community" && community % 5 === 0;
-        return <StoryStrip key={story.id} story={story} inverse={inverse} tape={i % 4 === 1} />;
+        return (
+          <StoryStrip key={story.id} story={story} inverse={inverse} tape={(i + offset) % 4 === 1} />
+        );
       })}
     </div>
   );
