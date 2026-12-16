@@ -24,7 +24,7 @@ export function ReceivedPanel({ onAgain }: { onAgain: () => void }) {
       </p>
       <p className="received-text">
         <span className="visually-hidden">Received. </span>
-        Your scrap is in the box. A real person reads it before it goes on the pile.
+        Filed. A real person reads it before it goes on the pile.
       </p>
       <button type="button" className="button-secondary" onClick={onAgain}>
         Slip in another

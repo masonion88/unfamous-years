@@ -644,7 +644,7 @@
 
 /* ---------- Stamp button and the SAME HERE mark ---------- */
 
-/* The gap stands in for the spaces in "+ me too (12)", which flex drops. */
+/* The gap stands in for the spaces in "+ same here (12)", which flex drops. */
 .stamp-button {
   display: inline-flex;
   align-items: center;
@@ -1384,6 +1384,12 @@ textarea.input {
   .button-primary,
   .prompt-button {
     --shadow-base: var(--space-shadow-phone);
+  }
+
+  /* 16px sides instead of 24px, so "Add it to the pile." stays on one line
+     in the form box at 375px. */
+  .button-primary {
+    padding: 0 var(--space-lg);
   }
 
   .pile-grid > :nth-child(6n + 2) {

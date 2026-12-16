@@ -30,7 +30,7 @@ People who feel stuck, from 18-year-olds to people in their 70s, deciding whethe
 
 ## Borrowed from the archive concept
 - **Catalog numbers** on community stories: `No. 0412`.
-- **"On the record" wording**: "filed," "the pile," "slip one in."
+- **"On the record" wording**: "filed," "the pile," "add yours."
 
 ---
 
@@ -100,7 +100,7 @@ Type scale (ratio 1.25): 14 / 16 / 18 / 22 / 28 / 36 / 44 / 56.
 
 ### Issue bar (top nav)
 - On the left, an `ink` chip reading "No. 07 / week of Dec 14, 2026."
-- On the right, links: The pile · Slip one in · About.
+- On the right, links: The pile · Add yours · About.
 - Courier Prime 700, uppercase. Wraps on phones.
 
 ### Prompt band
@@ -143,7 +143,7 @@ Variants:
 - Lines and the torn edge are tiny tiled shapes tinted with the color tokens, never gradients.
 
 ### Stamp button ("I tried something too")
-- **Label:** `+ me too (12)`.
+- **Label:** `+ same here (12)`, matching the SAME HERE mark.
 - **Style:** Courier Prime 700, uppercase, 3px `red` border, `red` text, square corners, at least 44px tall.
 - **Pressed:** `red` fill, `paper-light` text, `aria-pressed="true"`.
 - **Stamp mark:** when pressed, the strip also shows a "SAME HERE" mark in the top-right corner:
@@ -152,9 +152,9 @@ Variants:
   - Marked `aria-hidden`.
 - **Motion:** a 2px press on click, only under `prefers-reduced-motion: no-preference`.
 
-### Submit page ("Slip one in")
+### Submit page ("Add yours")
 - **Left column:**
-  - The heading "Slip one in.", with "in." on a red box.
+  - The heading "Add yours.", with "yours." on a red box.
   - The line "Anonymous. No account. A real person reads every scrap before it goes on the pile."
   - One marker note: "tiny counts. nothing happening counts."
   - The **988 line in an `ink` box with `paper-light` text**, always visible.
@@ -163,11 +163,11 @@ Variants:
   - Inputs have a 3px border, square corners and 16px text.
   - Optional fields are labeled "(optional)."
   - **Pick your paper:** five real radio buttons (Plain, picked to start, then Receipt, Notebook, Index card, Sticky note), each with a small swatch and a 44px tap target.
-  - Primary button: `ink` fill, `paper-light` text, red shadow. Label: "Slip it in."
-- **After submitting:** a big "RECEIVED" stamp (6px double `red-bright` border), then: "Your scrap is in the box. A real person reads it before it goes on the pile."
+  - Primary button: `ink` fill, `paper-light` text, red shadow. Label: "Add it to the pile."
+- **After submitting:** a big "RECEIVED" stamp (6px double `red-bright` border), then: "Filed. A real person reads it before it goes on the pile."
 
 ### Empty states
-- **All view with no community posts:** the strip reading "Nobody's slipped one in this week yet. Yours could be the first small thing.", with the button, then 8 clippings (this week's pick). With 1 to 9 posts, they come first, then clippings up to 8 strips, and at least 2.
+- **All view with no community posts:** the strip reading "Nothing on the pile this week yet. Yours could be the first small thing.", with the button, then 8 clippings (this week's pick). With 1 to 9 posts, they come first, then clippings up to 8 strips, and at least 2.
 - **Not every story ends in success:** at least 2 of those clippings are stories that went nowhere, one within the first 3. Once the pile is full (10+ posts), at least one clipping shown went nowhere.
 - **A filter with nothing in it:** just that strip, with the filter's own line.
 - **Never** a blank space or "No results."
@@ -199,7 +199,7 @@ Variants:
 
 ## Voice
 - Short and plain, in the second person.
-- Archive words: filed, the pile, slip one in, on the record.
+- Archive words: filed, the pile, add yours, on the record.
 - Marker notes are lowercase.
 - No "please," "successfully," "empower," "journey," "unlock," or exclamation marks.
 

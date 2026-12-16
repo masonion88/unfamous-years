@@ -25,15 +25,15 @@ function DemoForm({ again, onSent }: { again: boolean; onSent: () => void }) {
         autoFocus={again}
       />
       <button type="submit" className="button-primary" disabled={isTooLong(whatTried, whatHappened)}>
-        Slip it in.
+        Add it to the pile.
       </button>
     </form>
   );
 }
 
 /**
- * The submit form box for /design-preview only: the real fields, but "Slip
- * it in." never sends anything. It just swaps in the RECEIVED panel.
+ * The submit form box for /design-preview only: the real fields, but "Add it
+ * to the pile." never sends anything. It just swaps in the RECEIVED panel.
  */
 export function DemoSubmitForm() {
   const [round, setRound] = useState(0);

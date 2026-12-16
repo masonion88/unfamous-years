@@ -4,17 +4,17 @@ type EmptyProps = {
   /** The Monday it covers, e.g. "Dec 14". */
   week: string;
   message?: string;
-  /** Show the "Slip one in" button. */
+  /** Show the "Add yours" button. */
   invite?: boolean;
 };
 
 /**
  * The empty-state strip on its own, for leading a pile: the All view puts it
- * first when nobody has slipped one in, with clippings after it.
+ * first when nothing is on the pile yet, with clippings after it.
  */
 export function EmptyCard({
   week,
-  message = "Nobody's slipped one in this week yet. Yours could be the first small thing.",
+  message = "Nothing on the pile this week yet. Yours could be the first small thing.",
   invite = true,
 }: EmptyProps) {
   return (
@@ -23,7 +23,7 @@ export function EmptyCard({
       <p className="strip-story">{message}</p>
       {invite && (
         <Link href="/submit" className="button-primary">
-          Slip one in
+          Add yours
         </Link>
       )}
     </article>

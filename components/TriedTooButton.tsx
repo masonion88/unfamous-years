@@ -54,8 +54,8 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
     }
   }
 
-  // The stamp button from DESIGN.md: "+ me too (12)". Pressing it also shows
-  // the strip's SAME HERE mark (CSS, via :has on aria-pressed).
+  // The stamp button from DESIGN.md: "+ same here (12)", matching the strip's SAME
+  // HERE mark, which pressing it shows (CSS, via :has on aria-pressed).
   return (
     <button
       type="button"
@@ -66,7 +66,7 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
       // focus to the top of the page. tap() ignores presses while busy.
       aria-disabled={busy || undefined}
     >
-      <span aria-hidden="true">+ </span>me too
+      <span aria-hidden="true">+ </span>same here
       {/* A zero reads as "nobody cared", so the count only shows once it's real. */}
       {count > 0 && (
         <span className="stamp-button-count">

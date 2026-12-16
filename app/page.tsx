@@ -9,11 +9,11 @@ import { type PileFilter, PileFilters, PileNote, StoryGrid, StoryPile } from "@/
 import { getActivePrompt, getFeed, isConfigured } from "@/lib/feed";
 import { STORY_TYPES, type StoryType, weekOf } from "@/lib/stories";
 
-const ME_TOO_HINT = "Tried something like it? Tap “me too.”";
+const SAME_HERE_HINT = "Tried something like it? Tap “same here.”";
 
 /** What each filter shows, under the filters. */
 const NOTES: Record<PileFilter, string> = {
-  all: ME_TOO_HINT,
+  all: SAME_HERE_HINT,
   community: "Anonymous scraps from anyone.",
   long_view: "People over 60 looking back on things they tried.",
   famous: "The unglamorous years of well-known people, with sources. Context, not proof.",
@@ -22,11 +22,11 @@ const NOTES: Record<PileFilter, string> = {
 /** What an empty pile says, per filter. */
 const EMPTY: Record<PileFilter, { message: string; invite: boolean }> = {
   all: {
-    message: "Nobody's slipped one in this week yet. Yours could be the first small thing.",
+    message: "Nothing on the pile this week yet. Yours could be the first small thing.",
     invite: true,
   },
   community: {
-    message: "Nobody's slipped one in this week yet. Yours could be the first small thing.",
+    message: "Nothing on the pile this week yet. Yours could be the first small thing.",
     invite: true,
   },
   long_view: {
@@ -76,7 +76,7 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
     getFeed(filter),
   ]);
   const week = weekOf(new Date().toISOString());
-  // The me-too hint only makes sense once there's something to tap.
+  // The same-here hint only makes sense once there's something to tap.
   const note = filter === "all" && stories.length === 0 ? null : NOTES[filter];
 
   return (

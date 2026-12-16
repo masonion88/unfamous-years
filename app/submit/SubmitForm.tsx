@@ -53,7 +53,7 @@ function SubmitForm({ siteKey, hasPrompt, answeringPrompt, again, onAgain }: Pro
       {/* Turnstile is usually invisible; it only takes space when it needs a click. */}
       <Turnstile siteKey={siteKey} resetKey={attempts} />
       <button type="submit" className="button-primary" disabled={pending || isTooLong(whatTried, whatHappened)}>
-        {pending ? "Sending…" : "Slip it in."}
+        {pending ? "Sending…" : "Add it to the pile."}
       </button>
     </form>
   );

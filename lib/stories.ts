@@ -138,7 +138,7 @@ type Mixable = {
 const wentNowhere = (story: Mixable) => story.went_nowhere === true;
 
 export type Pile<T> = {
-  /** Nobody has slipped one in: lead with the empty-state strip. */
+  /** Nothing on the pile yet: lead with the empty-state strip. */
   empty: boolean;
   stories: T[];
   /** Some clippings were left out, so link to the Clippings filter. */

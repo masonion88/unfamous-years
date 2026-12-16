@@ -759,6 +759,8 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 - Wide strips become normal width, and their story drops to `story-wide`'s
   24px floor.
 - Shadows shrink to 5px.
+- Primary buttons keep 16px sides instead of 24px, so "Add it to the pile."
+  stays on one line.
 - No horizontal scrolling anywhere.
 
 ## Elevation & Depth
@@ -831,22 +833,22 @@ Almost nothing moves, which is what keeps a loud layout calm.
 ## Voice & Content Strategy
 
 - **Tone of voice:** short, plain and kind, in the second person. Archive
-  words give it its character: *filed, the pile, slip one in, on the record*.
+  words give it its character: *filed, the pile, add yours, on the record*.
   No "please", "successfully", "empower", "journey" or "unlock", and no
   exclamation marks.
 - **Capitalization:** sentence case in headings and copy. Labels, metadata,
   nav and buttons display in capitals through CSS only. Marker notes are all
   lowercase.
 - **Terminology:**
-  - The feed is **the pile**. Sharing is **slip one in**.
+  - The feed is **the pile**. Sharing is **add yours**.
   - A post being written or reviewed is a **scrap**; once published it is
     **filed** and **on the record**.
   - A famous story is a **clipping**, always with its source.
   - Avoid "content", "submission", "user" and "engagement".
 - **Button and action labels:**
-  - Primary submit: "Slip it in."
-  - Stamp button: "+ me too (12)", where the number is the count. The "+" is
-    `aria-hidden`.
+  - Primary submit: "Add it to the pile."
+  - Stamp button: "+ same here (12)", where the number is the count. It
+    matches the SAME HERE mark a press shows. The "+" is `aria-hidden`.
   - Prompt band button: "Slip yours in".
   - After submitting: "Slip in another".
 - **Standing copy from the concept:**
@@ -861,8 +863,8 @@ Almost nothing moves, which is what keeps a loud layout calm.
     size.
 - **Empty states:**
   - The All view never looks empty. With no community or long-view stories it
-    shows the empty-state strip first ("Nobody's slipped one in this week yet.
-    Yours could be the first small thing." plus the button), then 8 clippings.
+    shows the empty-state strip first ("Nothing on the pile this week yet. Yours
+    could be the first small thing." plus the button), then 8 clippings.
     With 1 to 9 it shows those, newest first, then clippings up to 8 strips,
     and always at least 2. The fill-in clippings change each issue week.
   - The pile never suggests every story ends in success. At least 2 fill-in
@@ -873,8 +875,8 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - A filter with nothing in it (Community, Long view, Clippings) shows just
     the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."
-- **After submitting:** the RECEIVED stamp, then "Your scrap is in the box. A
-  real person reads it before it goes on the pile."
+- **After submitting:** the RECEIVED stamp, then "Filed. A real person reads
+  it before it goes on the pile."
 - **Numbers, dates and units:**
   - Catalog numbers are four digits, zero-padded: `No. 0412`.
   - The issue chip reads `No. 07 / week of Dec 14, 2026`: two-digit issue
@@ -898,7 +900,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
 
 **Issue bar** (top of every page).
 - Left: `issue-chip`, reading "No. 07 / week of Dec 14, 2026".
-- Right: `nav-link`s for The pile · Slip one in · About, 16px apart and
+- Right: `nav-link`s for The pile · Add yours · About, 16px apart and
   underlined.
 - The two ends spread apart and wrap on phones, with a 12px gap.
 - Courier Prime 700, in capitals through CSS. Every link is at least 44px
@@ -990,7 +992,7 @@ Strip variants:
 
 **Stamp button** ("I tried something too").
 - `stamp-button`: paper-light fill, 3px `red` border, `red` text, square, at
-  least 44px tall. Label "+ me too (12)".
+  least 44px tall. Label "+ same here (12)".
 - Pressed (`stamp-button-pressed`, `aria-pressed="true"`): red fill,
   paper-light text.
 - On inverse strips (`stamp-button-inverse`): no fill, a 3px paper-light
@@ -1005,9 +1007,9 @@ Strip variants:
   - On inverse strips use `stamp-mark-inverse` (paper-light, no blend mode),
     because multiply makes red vanish on black.
 
-**Submit page** ("Slip one in").
+**Submit page** ("Add yours").
 - Left column:
-  - `submit-heading` "Slip one in.", with "in." on a `submit-heading-box`.
+  - `submit-heading` "Add yours.", with "yours." on a `submit-heading-box`.
   - The line "Anonymous. No account. A real person reads every scrap before
     it goes on the pile."
   - One `marker-note`: "tiny counts. nothing happening counts."
@@ -1027,7 +1029,7 @@ Strip variants:
     view, on plain paper;
   - the `consent` line, a checkbox with the fixed consent sentence beside it,
     at least 44px tall;
-  - the `button-primary` "Slip it in.": `button-lg` type, at least 56px
+  - the `button-primary` "Add it to the pile.": `button-lg` type, at least 56px
     tall, a 6px red offset shadow, keeping its own width;
   - errors in `notice-error`.
 - After submitting, the form is replaced in the same box by the RECEIVED
