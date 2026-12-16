@@ -110,8 +110,8 @@ export function weekOf(iso: string, now: Date = new Date(), withYear = false): s
   });
 }
 
-/** The Monday of the first issue: the week Unfamous Years went live. */
-export const FIRST_ISSUE_WEEK = "2026-10-19";
+/** The Monday of issue No. 1: the week of Dec 14, 2026, when the redesign went live. */
+export const FIRST_ISSUE_WEEK = "2026-12-14";
 
 /**
  * The issue chip's number: one issue per week (weeks start on Monday, US

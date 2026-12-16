@@ -879,7 +879,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
   it before it goes on the pile."
 - **Numbers, dates and units:**
   - Catalog numbers are four digits, zero-padded: `No. 0412`.
-  - The issue chip reads `No. 07 / week of Dec 14, 2026`: two-digit issue
+  - The issue chip reads `No. 01 / week of Dec 14, 2026`: two-digit issue
     number, weeks starting on Monday (US Eastern), short month name.
   - Counts sit in parentheses after the label.
 
@@ -899,7 +899,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
   are `aria-hidden`.
 
 **Issue bar** (top of every page).
-- Left: `issue-chip`, reading "No. 07 / week of Dec 14, 2026".
+- Left: `issue-chip`, reading "No. 01 / week of Dec 14, 2026".
 - Right: `nav-link`s for The pile · Add yours · About, 16px apart and
   underlined.
 - The two ends spread apart and wrap on phones, with a 12px gap.

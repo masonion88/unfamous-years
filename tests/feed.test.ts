@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   catalogLabel,
+  FIRST_ISSUE_WEEK,
   issueNumber,
   mixFeed,
   mixPile,
@@ -227,14 +228,20 @@ describe("catalogLabel", () => {
 });
 
 describe("issueNumber", () => {
-  it("counts the launch week as No. 1", () => {
-    expect(issueNumber(new Date("2026-10-19T16:00:00Z"))).toBe(1);
-    expect(issueNumber(new Date("2026-10-25T16:00:00Z"))).toBe(1);
+  it("counts the week of Dec 14, 2026 as No. 1", () => {
+    expect(FIRST_ISSUE_WEEK).toBe("2026-12-14");
+    expect(issueNumber(new Date("2026-12-14T16:00:00Z"))).toBe(1);
+    expect(issueNumber(new Date("2026-12-20T16:00:00Z"))).toBe(1);
   });
 
   it("goes up each Monday, US Eastern", () => {
-    expect(issueNumber(new Date("2026-12-14T16:00:00Z"))).toBe(9);
+    expect(issueNumber(new Date("2026-12-21T16:00:00Z"))).toBe(2);
     // 03:00 UTC Monday is still Sunday evening in New York.
-    expect(issueNumber(new Date("2026-12-14T03:00:00Z"))).toBe(8);
+    expect(issueNumber(new Date("2026-12-21T03:00:00Z"))).toBe(1);
+    expect(issueNumber(new Date("2027-01-04T16:00:00Z"))).toBe(4);
+  });
+
+  it("never goes below No. 1", () => {
+    expect(issueNumber(new Date("2026-12-01T16:00:00Z"))).toBe(1);
   });
 });
