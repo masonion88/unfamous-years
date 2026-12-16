@@ -9,8 +9,10 @@
  * Batch 2, from content/famous-stories-batch-2.md (added 2026-12-15), all
  * went nowhere. Each is that file's story paragraph exactly as written, minus
  * the markdown italics (*New Life* becomes New Life), with the heading's years
- * and only the first listed source as the visible one. The file's notes and
- * other sources stay in the file. "Michael Jordan (baseball)" is shown as
+ * and only the first listed source as the visible one. Mendel's and Ray's
+ * first links (villanova.edu, rubinmuseum.org) were 404 pages on 2026-12-15,
+ * so they use the next link listed instead. The file's notes and other
+ * sources stay in the file. "Michael Jordan (baseball)" is shown as
  * "Michael Jordan". Not yet checked sentence by sentence against the sources,
  * as batch 1 was. tests/famous-stories.test.ts checks them against the file.
  */
@@ -33,7 +35,7 @@ export const BATCH_2 = [
     what_tried:
       "He wanted to be a teacher. He failed the certification exam in 1850, and when he tried again in 1856 he withdrew, probably from test anxiety. He stayed an uncertified substitute teacher. From 1856 to 1863 he bred about 28,000 pea plants in his monastery's garden and counted what each generation looked like. He presented the results in 1865 and published them in 1866 in a local society's journal. Over the next 34 years the paper was mentioned about a dozen times. After he became abbot, his experiments mostly stopped. He died in 1884.",
     what_happened: null,
-    sources: ["https://www1.villanova.edu/villanova/president/university_events/mendelmedal/aboutmendel.html"],
+    sources: ["https://embryo.asu.edu/pages/johann-gregor-mendel-1822-1884"],
   },
   {
     person: "Vivian Maier",
@@ -83,7 +85,7 @@ export const BATCH_2 = [
     what_tried:
       "In 1967 he wrote a science fiction script called The Alien, about a friendly visitor whose spaceship lands in a village pond in Bengal. Columbia Pictures got interested, Peter Sellers agreed to a part, and Ray flew to Hollywood to make the deal. Then it fell apart. The go-between who had pitched the film had copyrighted the script under his own name too, and took studio money that never reached Ray. Sellers backed out, calling his part incomplete. Ray answered him with a letter in rhyme. Columbia tried to revive the project for years. It was never made.",
     what_happened: null,
-    sources: ["https://rubinmuseum.org/?p=36979"],
+    sources: ["https://www.filmcompanion.in/satyajit-ray-science-fiction-book-alien-trivia"],
   },
   {
     person: "Michael Jordan",

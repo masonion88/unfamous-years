@@ -8,7 +8,13 @@ import { TAGS } from "@/lib/stories";
 import { BATCH_1, BATCH_2, FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 
 /** One story as content/famous-stories-batch-2.md tells it. */
-type Written = { heading: string; years: string; paragraph: string; firstSource: string };
+type Written = { heading: string; years: string; paragraph: string; sources: string[] };
+
+/** Listed first in the file, but 404 pages when checked on 2026-12-15. */
+const DEAD = [
+  "https://www1.villanova.edu/villanova/president/university_events/mendelmedal/aboutmendel.html",
+  "https://rubinmuseum.org/?p=36979",
+];
 
 function batch2File(): Written[] {
   const md = readFileSync("content/famous-stories-batch-2.md", "utf8").replace(/\r\n/g, "\n");
@@ -18,13 +24,12 @@ function batch2File(): Written[] {
     .map((section) => {
       const [first, ...rest] = section.split("\n");
       const [, heading, years] = first.match(/^## \d+\. (.+?): (.+?) · /)!;
-      const sources = section.split("**Sources**\n")[1].split("\n");
-      return {
-        heading,
-        years,
-        paragraph: rest.find((line) => line.trim())!,
-        firstSource: sources.find((line) => line.startsWith("- https://"))!.slice(2).split(" ")[0],
-      };
+      const sources = section
+        .split("**Sources**\n")[1]
+        .split("\n")
+        .filter((line) => line.startsWith("- https://"))
+        .map((line) => line.slice(2).split(" ")[0]);
+      return { heading, years, paragraph: rest.find((line) => line.trim())!, sources };
     });
 }
 
@@ -46,10 +51,18 @@ describe("batch 2", () => {
     }
   });
 
-  it("uses the heading's years and only the first source", () => {
+  it("uses the heading's years and only the first source that isn't dead", () => {
     for (const [i, w] of written.entries()) {
       expect(BATCH_2[i].period).toBe(w.years);
-      expect(BATCH_2[i].sources).toEqual([w.firstSource]);
+      expect(BATCH_2[i].sources).toEqual([w.sources.find((url) => !DEAD.includes(url))]);
+    }
+  });
+
+  it("swaps only Mendel's and Ray's dead first links, for the next one listed", () => {
+    const swapped = written.filter((w) => DEAD.includes(w.sources[0]));
+    expect(swapped.map((w) => w.heading)).toEqual(["Gregor Mendel", "Satyajit Ray"]);
+    for (const w of swapped) {
+      expect(BATCH_2.find((s) => s.person === w.heading)!.sources).toEqual([w.sources[1]]);
     }
   });
 
