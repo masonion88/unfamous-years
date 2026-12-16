@@ -202,6 +202,12 @@ export const WENT_NOWHERE_MIN = 2;
 /** …and one of them within the first this-many clippings. */
 export const WENT_NOWHERE_WITHIN = 3;
 
+/**
+ * Where the week's letter goes in the All view: 3rd, after two other stories,
+ * so it's near the top but never first. In a shorter pile it goes last.
+ */
+export const LETTER_AT = 2;
+
 /** What the All view's mix needs to know about a story. */
 type Mixable = {
   id: string;
@@ -245,7 +251,7 @@ function newestFirst(a: Mixable, b: Mixable): number {
 /**
  * The "All" view, which must never look empty. `others` are the community
  * and long-view stories, `famous` the clippings (newest first), `week` the
- * issue number.
+ * issue number, `letters` every approved letter.
  * - None: the empty-state strip, then 8 clippings.
  * - 1 to 9: those stories, newest first, then clippings up to 8 strips, and
  *   always at least 2.
@@ -253,23 +259,34 @@ function newestFirst(a: Mixable, b: Mixable): number {
  *   shuffle too, not the newest, with at least one went_nowhere story among
  *   those shown.
  * Fill-in clippings are this week's pick (`weeklyClippings`). Either way,
- * clippings kept apart (`KEPT_APART`) never share the pile.
+ * clippings kept apart (`KEPT_APART`) never share the pile, and at most one
+ * letter joins it (`withLetter`), on top of the counts above.
  */
-export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number): Pile<T> {
+export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number, letters: T[] = []): Pile<T> {
   const sorted = [...others].sort(newestFirst);
   if (sorted.length >= PILE_FULL_AT) {
     const pool = weeklyPool(famous, week);
     const shown = Math.min(pool.length, Math.floor(sorted.length / 4));
     const stories = mixFeed(sorted, withWentNowhere(pool, shown));
-    return { empty: false, stories, moreFamous: famous.length > shown };
+    return { empty: false, stories: withLetter(stories, letters, week), moreFamous: famous.length > shown };
   }
   const count = Math.max(PILE_MIN_STRIPS - sorted.length, PILE_MIN_FILL);
   const fill = weeklyClippings(famous, count, week);
   return {
     empty: sorted.length === 0,
-    stories: [...sorted, ...fill],
+    stories: withLetter([...sorted, ...fill], letters, week),
     moreFamous: famous.length > fill.length,
   };
+}
+
+/**
+ * `stories` with this week's letter added: the first of the letters' weekly
+ * shuffle, so the same one all week. Never more than one, however many there
+ * are; the Letters filter lists them all.
+ */
+function withLetter<T extends Mixable>(stories: T[], letters: T[], week: number): T[] {
+  const [letter] = weeklyShuffle(letters, week);
+  return letter ? [...stories.slice(0, LETTER_AT), letter, ...stories.slice(LETTER_AT)] : stories;
 }
 
 /**

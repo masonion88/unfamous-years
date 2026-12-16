@@ -18,6 +18,7 @@ const NOTES: Record<PileFilter, string> = {
   community: "Anonymous scraps from anyone.",
   long_view: "People over 60 looking back on things they tried.",
   famous: "The unglamorous years of well-known people, with sources. Context, not proof.",
+  letter: "I emailed them one question. This is what they wrote back, shared with permission.",
 };
 
 /** What an empty pile says, per filter. */
@@ -36,6 +37,7 @@ const EMPTY: Record<PileFilter, { message: string; invite: boolean }> = {
     invite: true,
   },
   famous: { message: "No clippings yet.", invite: false },
+  letter: { message: "No letters yet.", invite: false },
 };
 
 const MORE_FAMOUS = "Read the unglamorous years of well-known people →";
@@ -58,6 +60,10 @@ const META: Record<PileFilter, { title: string; description: string }> = {
   famous: {
     title: "Clippings · Unfamous Years",
     description: "The unglamorous years of well-known people, with sources. Context, not proof.",
+  },
+  letter: {
+    title: "Letters · Unfamous Years",
+    description: "One emailed question about the years before anything worked out, and what people wrote back.",
   },
 };
 

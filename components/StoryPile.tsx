@@ -26,14 +26,15 @@ export function StoryGrid({ stories, lead }: { stories: PileStory[]; lead?: Reac
   );
 }
 
-/** The pile's filters: "all", then one per kind of story it offers. */
-export type PileFilter = "all" | Exclude<StoryType, "letter">;
+/** The pile's filters: "all", then one per kind of story. */
+export type PileFilter = "all" | StoryType;
 
 export const PILE_FILTERS: { key: PileFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "community", label: "Community" },
   { key: "long_view", label: "Long view" },
   { key: "famous", label: "Clippings" },
+  { key: "letter", label: "Letters" },
 ];
 
 /** Which part of the pile to show: tag-chip links, the current one filled. */

@@ -50,12 +50,13 @@ export function pageMetadata(title: string, description: string, path: string): 
   };
 }
 
-/** Every public page, for the sitemap: the pile and its three filters, Add yours, About, Privacy. */
+/** Every public page, for the sitemap: the pile and its four filters, Add yours, About, Privacy. */
 export const PUBLIC_PATHS = [
   "/",
   "/?type=community",
   "/?type=long_view",
   "/?type=famous",
+  "/?type=letter",
   "/submit",
   "/about",
   "/privacy",

@@ -57,9 +57,11 @@ export async function getFeed(filter: StoryType | "all"): Promise<Feed> {
   // The fill-in clippings are picked by the issue week, so read today's date
   // at request time.
   await connection();
-  const [others, famous] = await Promise.all([
+  const [others, famous, letters] = await Promise.all([
     approved(["community", "long_view"], PAGE_SIZE),
     approved(["famous"], Math.ceil(PAGE_SIZE / 4)),
+    // All of them: the week's one letter is picked from the whole set.
+    approved(["letter"], PAGE_SIZE),
   ]);
-  return mixPile(others, famous, issueNumber());
+  return mixPile(others, famous, issueNumber(), letters);
 }

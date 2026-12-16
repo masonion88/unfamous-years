@@ -730,7 +730,7 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 **Broken grid.**
 - Wide strips span two columns from 760px. Below 760px they take one column,
   even where the grid has two.
-- Wide strips are long-view stories and community stories over 140
+- Wide strips are long-view stories, letters and community stories over 140
   characters.
 - Stories stay in order. A wide strip that doesn't fit at the end of a row
   starts the next one, and the gap it leaves is part of the broken grid.
@@ -898,8 +898,12 @@ Almost nothing moves, which is what keeps a loud layout calm.
     (`KEPT_APART` in lib/stories.ts): whichever comes first in the week's
     shuffle shows, and the other waits. The Clippings filter still lists
     both.
-  - A filter with nothing in it (Community, Long view, Clippings) shows just
-    the empty-state strip, with that filter's line.
+  - The All view holds at most one letter, on top of the counts above: the
+    first of the letters' weekly shuffle, so the same one all week. It goes
+    in third, near the top but never first. The Letters filter lists every
+    letter.
+  - A filter with nothing in it (Community, Long view, Clippings, Letters)
+    shows just the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."
 - **After submitting:** the RECEIVED stamp, then "Filed. A real person reads
   it before it goes on the pile."

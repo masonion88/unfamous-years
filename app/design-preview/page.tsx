@@ -46,11 +46,13 @@ export default async function DesignPreviewPage() {
   const week = weekOf(new Date().toISOString());
   const preview = (prefix: string, stories: PileStory[]): PileStory[] =>
     stories.map((story, i) => ({ ...story, id: `preview-${prefix}-${i}` }));
-  const atZero = mixPile([], famous, issueNumber());
+  // Letters are the seeded ones; the live pick can differ, because the week's
+  // shuffle starts from the database's ids.
+  const atZero = mixPile([], famous, issueNumber(), seededLetters());
   const three = sampleStories(promptText)
     .filter((story) => story.type === "community")
     .slice(0, 3);
-  const atThree = mixPile(three, famous, issueNumber());
+  const atThree = mixPile(three, famous, issueNumber(), seededLetters());
 
   // Every clipping's sources as the seed lists them (scripts/famous-stories.mjs),
   // which can be ahead of the live rows until they're updated to match.
@@ -93,6 +95,7 @@ export default async function DesignPreviewPage() {
           <PileNote>
             Preview: the All view with no community stories. The empty-state strip, then this
             week&apos;s 8 clippings: at least 2 went nowhere, one of them within the first 3.
+            One letter goes in third.
           </PileNote>
           <StoryGrid stories={preview("zero", atZero.stories)} lead={<EmptyCard week={week} />} />
         </StoryPile>
@@ -100,7 +103,8 @@ export default async function DesignPreviewPage() {
         <StoryPile id="pile-at-three" title="The pile at 3" note="">
           <PileNote>
             Preview: the All view with 3 community stories, newest first, then 5 of this
-            week&apos;s clippings to make 8 strips, at least 2 of which went nowhere.
+            week&apos;s clippings to make 8 strips, at least 2 of which went nowhere. One letter
+            goes in third.
           </PileNote>
           <StoryGrid stories={preview("three", atThree.stories)} />
         </StoryPile>

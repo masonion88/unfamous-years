@@ -5,6 +5,7 @@ import {
   issueNumber,
   mixFeed,
   KEPT_APART,
+  LETTER_AT,
   mixPile,
   PILE_MIN_STRIPS,
   weeklyClippings,
@@ -330,6 +331,60 @@ describe("Harper Lee and Ralph Ellison", () => {
         expect(shown.includes("harper lee") && shown.includes("ralph ellison")).toBe(false);
       }
     }
+  });
+});
+
+describe("letters in the All view", () => {
+  const letters = (n: number): Card[] =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `L${i}`,
+      went_nowhere: null,
+      approved_at: at(i),
+      created_at: at(i),
+      person: `Writer ${i}`,
+    }));
+  const lettersIn = (pile: { stories: Card[] }) => pile.stories.filter((s) => s.id.startsWith("L")).map((s) => s.id);
+  const SIZES = [0, 1, 3, 9, 10, 25, 100];
+  const WEEKS = Array.from({ length: 60 }, (_, i) => i + 1);
+
+  it("shows exactly one when there are any, third, at every size, for 60 weeks", () => {
+    for (const size of SIZES) {
+      for (const n of [1, 3, 12]) {
+        for (const week of WEEKS) {
+          const pile = mixPile(scraps(size), clippings(), week, letters(n));
+          expect(lettersIn(pile)).toHaveLength(1);
+          expect(pile.stories.findIndex((s) => s.id.startsWith("L"))).toBe(LETTER_AT);
+        }
+      }
+    }
+  });
+
+  it("changes nothing else: take the letter out and it's the pile without letters", () => {
+    for (const size of SIZES) {
+      const without = mixPile(scraps(size), clippings(), 7);
+      const pile = mixPile(scraps(size), clippings(), 7, letters(3));
+      expect(pile.stories.filter((s) => !s.id.startsWith("L"))).toEqual(without.stories);
+      expect(pile.empty).toBe(without.empty);
+      expect(pile.moreFamous).toBe(without.moreFamous);
+    }
+  });
+
+  it("is the same pile as before when there are no letters", () => {
+    for (const size of SIZES) {
+      expect(mixPile(scraps(size), clippings(), 7, [])).toEqual(mixPile(scraps(size), clippings(), 7));
+    }
+  });
+
+  it("keeps one letter all week, whatever order they arrive in, and gets to every letter over the weeks", () => {
+    const pick = (week: number, set: Card[]) => lettersIn(mixPile(scraps(3), clippings(), week, set))[0];
+    for (const week of WEEKS) expect(pick(week, letters(3))).toBe(pick(week, letters(3).reverse()));
+    expect(new Set(WEEKS.slice(0, 20).map((week) => pick(week, letters(3)))).size).toBe(3);
+  });
+
+  it("goes last in a pile too short to have a third place", () => {
+    const pile = mixPile(scraps(1), [], 1, letters(2));
+    expect(pile.stories).toHaveLength(2);
+    expect(lettersIn(pile)).toEqual([pile.stories[1].id]);
   });
 });
 
