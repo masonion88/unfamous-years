@@ -1233,6 +1233,19 @@ textarea.input {
   margin-bottom: var(--space-sm);
 }
 
+/* "Scraps.", "The long view.", "Clippings.": run-in labels in the label
+   style, ink boxes like "This week's prompt". */
+.about-label {
+  margin-right: var(--space-xs);
+  padding: 0 var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+  background: var(--color-ink);
+  box-decoration-break: clone;
+}
+
 /* ---------- Privacy (the About styles, plus the date under the title) ---------- */
 
 .privacy-head {

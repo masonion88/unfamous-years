@@ -1042,17 +1042,20 @@ Strip variants:
 
 **About page.**
 - One huge `about-pull` line.
-- The founder's own words in `about-text`, 19px, at most 62 characters a line.
-  This file does not write that text: the page keeps a visible
-  `[MASON WRITES THIS]` placeholder until it does.
-- A short "How the pile works" list of the moderation rules in plain words.
-- "Famous stories are sourced. Corrections: [email]."
+- The pull line is Mason's "There's no score."
+- Mason's own words in `about-text`, 19px, at most 62 characters a line,
+  exactly as he wrote them (this file doesn't edit them). "Scraps.", "The long
+  view." and "Clippings." start their paragraphs as run-in labels: `label`
+  type, paper-light on an ink box, like "This week's prompt". The text names
+  the corrections email and links to /privacy and masonlai.com.
+- After it, a short "How the pile works" list of the moderation rules in plain
+  words, with the 988 line.
 
 **Site footer** (`site-footer`, every page).
-- Left: "Why this exists:" and one line linking to the About page. It keeps
-  the `[MASON WRITES THIS]` placeholder until there's text.
-- Right: "Famous stories are sourced. Corrections: [email].", then a
-  "Privacy" link to /privacy, 8px below.
+- Left: "Why this exists:" and the About page's pull line, "There's no
+  score.", linking to About.
+- Right: "Famous stories are sourced. Corrections: [email].", then, 8px
+  below, "Privacy · Made by Mason Lai" (to /privacy and masonlai.com).
 - Uses `small` type, above a 3px ink rule.
 
 **Privacy page.** The About page's styles: "Privacy" as the `about-pull`

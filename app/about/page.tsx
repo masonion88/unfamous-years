@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { MASON_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About · Unfamous Years",
@@ -10,43 +11,73 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   const corrections = process.env.CORRECTIONS_EMAIL;
+  const mail = corrections ? <a href={`mailto:${corrections}`}>{corrections}</a> : "[email]";
 
   return (
     <>
       <PageHeader />
       <main className="page-main">
-        <h1 className="about-pull">Small attempts count, whether or not they lead anywhere.</h1>
+        <h1 className="about-pull">There&apos;s no score.</h1>
 
-        <div className="about-text">
-          {/* The founder's own words go here; the footer links to #why. */}
-          <h2 id="why">Why this exists</h2>
-          <p>[MASON WRITES THIS]</p>
-
+        {/* Mason's own words, exactly as written. The footer links here. */}
+        <div className="about-text" id="why">
           <p>
-            Unfamous Years is for anyone who feels stuck. It collects small, unglamorous attempts:
-            the class you went to once, the song nobody heard, the thing you started and quit. They
-            count whether or not they lead anywhere. Trying something isn&apos;t worthwhile because
-            it might turn into success. It&apos;s worthwhile because you tried it. Read a few, then
-            close the tab and <Link href="/submit">try something</Link>.
+            I made Unfamous Years because I felt stuck. I didn&apos;t know what I was doing, and I
+            felt like I had to keep moving forward. Always. Toward the next big thing. My dad told
+            me once that some people have just been taught to achieve. That&apos;s me. But
+            that&apos;s not what life is about. There&apos;s no score.
+          </p>
+          <p>
+            I know this. I even wrote an essay about it. But knowing something and feeling it are
+            different, and when I don&apos;t believe something all the way, I go collect evidence.
+            So this is the evidence.
+          </p>
+          <p>
+            It&apos;s a pile of small, unglamorous attempts. Whatever they are. They all count,
+            whether or not they lead anywhere. Honestly, I think things are more connected than
+            they look. But that&apos;s not why they count. Trying something isn&apos;t worth it
+            because it might turn into success. It&apos;s worth it because you tried. Pretty much
+            the opposite of what every movie montage tells you. (Taoism, absurdism, whimsy,
+            funmaxxing. It&apos;s all in here somewhere.)
+          </p>
+          <p>So read a few. Then close the tab and go try something.</p>
+
+          <p>There are three kinds of stories in the pile.</p>
+          <p>
+            <strong className="about-label">Scraps.</strong> Anonymous attempts from anyone. Tiny
+            counts. Nothing happening counts.
+          </p>
+          <p>
+            <strong className="about-label">The long view.</strong> People over 60 looking back on
+            things that went nowhere, and what those things meant anyway. These are the ones
+            I&apos;m most excited about. Imagine your grandpa telling you about the band he quit in
+            1974. That kind of thing.
+          </p>
+          <p>
+            <strong className="about-label">Clippings.</strong> Famous people, told through the
+            years nobody saw. Sometimes the attempt went nowhere even after they were famous.
+            They&apos;re here for context, not proof.
+          </p>
+          <p>
+            And no, this isn&apos;t a wall of success stories in disguise. Some of the clippings
+            are attempts that never went anywhere. That&apos;s on purpose.
           </p>
 
-          <h2>Three kinds of stories</h2>
-          <ul>
-            <li>
-              <strong>Community:</strong> anonymous attempts from anyone.
-            </li>
-            <li>
-              <strong>Long view:</strong> people over 60 looking back on things that went nowhere,
-              and what those things meant anyway. Interviews are published only with the
-              person&apos;s consent, with first name and decade at most.
-            </li>
-            <li>
-              <strong>Clippings:</strong> well-known people, told through the parts nobody saw: day
-              jobs, rejections, years of practice, and attempts that went nowhere, sometimes long
-              after they were famous. They&apos;re here as context, not proof.
-            </li>
-          </ul>
+          <p>
+            I check every source, but if I got something wrong, email {mail} and I&apos;ll fix it.
+          </p>
+          <p>
+            Scraps are anonymous. No accounts, no names, no emails. I read every scrap before it
+            goes on the pile and take out anything that could point to someone. The full details
+            are on the <Link href="/privacy">privacy page</Link>.
+          </p>
+          <p>
+            I&apos;m Mason Lai. The rest of my stuff is at <a href={MASON_URL}>masonlai.com</a>.
+          </p>
+        </div>
 
+        {/* The moderation rules DESIGN.md asks for on this page. */}
+        <div className="about-text">
           <h2>How the pile works</h2>
           <p>A person reads every scrap before it goes on the pile. We don&apos;t publish scraps that:</p>
           <ul>
@@ -60,20 +91,6 @@ export default function AboutPage() {
             about ending your life, call or text <a href="tel:988">988</a> (US).
           </p>
           <p>We only edit to remove identifying details. We never rewrite what you meant.</p>
-
-          <h2>Sources and corrections</h2>
-          <p>
-            Famous stories are sourced: every claim in a clipping comes from a source listed on it.
-            There are no unsourced anecdotes or quotes. Corrections:{" "}
-            {corrections ? <a href={`mailto:${corrections}`}>{corrections}</a> : "[email]"}.
-          </p>
-
-          <h2>Privacy</h2>
-          <p>
-            No accounts, no tracking cookies, no analytics. To limit spam we keep a one-way hash of
-            your IP address, never the address itself. The full details are on the{" "}
-            <Link href="/privacy">privacy page</Link>.
-          </p>
         </div>
       </main>
     </>
