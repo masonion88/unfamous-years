@@ -71,7 +71,8 @@ export default function AboutPage() {
           <h2>Privacy</h2>
           <p>
             No accounts, no tracking cookies, no analytics. To limit spam we keep a one-way hash of
-            your IP address, never the address itself.
+            your IP address, never the address itself. The full details are on the{" "}
+            <Link href="/privacy">privacy page</Link>.
           </p>
         </div>
       </main>

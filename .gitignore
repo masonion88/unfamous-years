@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local admin tool: resets a Supabase Auth password using the secret key in .env.local
 /scripts/set-admin-password.mjs
+
+# running reports from Claude (local only)
+/notes/

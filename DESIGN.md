@@ -737,7 +737,7 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 - A 3px ink rule across the top, with 24px above the text.
 - Two items, spread to the edges and wrapping: on the left, why the site
   exists (at most 520px), linking to About; on the right, the sources and
-  corrections line.
+  corrections line, with the Privacy link under it.
 
 **Line lengths.**
 - About text: at most 62 characters a line (`spacing.reading-measure`, in
@@ -1051,8 +1051,14 @@ Strip variants:
 **Site footer** (`site-footer`, every page).
 - Left: "Why this exists:" and one line linking to the About page. It keeps
   the `[MASON WRITES THIS]` placeholder until there's text.
-- Right: "Famous stories are sourced. Corrections: [email]."
+- Right: "Famous stories are sourced. Corrections: [email].", then a
+  "Privacy" link to /privacy, 8px below.
 - Uses `small` type, above a 3px ink rule.
+
+**Privacy page.** The About page's styles: "Privacy" as the `about-pull`
+line with "Last updated …" in `small` muted type 12px under it, then the
+text in `about-text` with a `title` heading per section. The email is
+CORRECTIONS_EMAIL, as in the footer.
 
 **Links** (`text-link`) are ink and underlined. Red is not a link colour: on
 hover the underline thickens instead.

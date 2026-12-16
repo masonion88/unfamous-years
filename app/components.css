@@ -1193,6 +1193,13 @@ textarea.input {
   max-width: var(--space-measure-footer);
 }
 
+/* The right-hand item: the corrections line, then the privacy link. */
+.site-footer-meta {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
 /* ---------- About ---------- */
 
 .about-pull {
@@ -1224,6 +1231,17 @@ textarea.input {
 
 .about-text li {
   margin-bottom: var(--space-sm);
+}
+
+/* ---------- Privacy (the About styles, plus the date under the title) ---------- */
+
+.privacy-head {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.privacy-head > * {
+  margin: 0;
 }
 
 /* ---------- One-message pages: error, admin sign-in ---------- */
