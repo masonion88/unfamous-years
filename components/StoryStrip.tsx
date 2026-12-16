@@ -68,17 +68,7 @@ function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
       <p className="strip-story">{story.what_tried}</p>
       {/* The payoff stays a quiet aside, never the punchline. */}
       {story.what_happened && <p className="strip-later">Later: {story.what_happened}</p>}
-      {story.sources && story.sources.length > 0 && (
-        <ul className="clipping-sources">
-          {story.sources.map((url) => (
-            <li key={url}>
-              <a href={url} className="source-link" target="_blank" rel="noopener noreferrer nofollow">
-                Source: {hostname(url)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      {story.sources && story.sources.length > 0 && <Sources urls={story.sources} />}
       <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
     </article>
   );
@@ -130,6 +120,40 @@ export function StoryStrip({ story, inverse, tape }: { story: PileStory } & Stri
       )}
       <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
     </article>
+  );
+}
+
+/**
+ * Every source, numbered in the order given: "Sources: 1 · 2 · 3". Each
+ * number is a 44px tap target; its accessible name and tooltip say which site
+ * it opens.
+ */
+function Sources({ urls }: { urls: string[] }) {
+  return (
+    <p className="clipping-sources">
+      <span className="clipping-sources-label">{urls.length === 1 ? "Source:" : "Sources:"}</span>
+      {urls.map((url, i) => (
+        // The dot stays with the number before it, so a line can end on a
+        // dot (like a comma) but never start with one.
+        <span key={url} className="source-item">
+          <a
+            href={url}
+            className="source-link"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={`Source ${i + 1}: ${hostname(url)}`}
+            title={hostname(url)}
+          >
+            {i + 1}
+          </a>
+          {i < urls.length - 1 && (
+            <span className="source-dot" aria-hidden="true">
+              ·
+            </span>
+          )}
+        </span>
+      ))}
+    </p>
   );
 }
 

@@ -380,6 +380,7 @@ components:
     backgroundColor: "{colors.newsprint}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
+    width: "{spacing.tap}"
     height: "{spacing.tap}"
   tape:
     backgroundColor: "{colors.tape}"
@@ -956,7 +957,11 @@ Strip variants:
   - Newsprint with halftone.
   - A `clipping-chip` reading "Clipping / sourced".
   - Name in `clipping-name` and years in `clipping-meta`.
-  - The story, and a **visible** `source-link`, underlined and 44px tall.
+  - The story, then **every** source on one line: "Sources: 1 · 2 · 3" (or
+    "Source: 1"), in the order the clipping lists them. Each number is a
+    `source-link`, underlined, a 44px square tap target, whose accessible
+    name and tooltip give the site ("Source 2: nybooks.com"). The line wraps
+    between numbers, never inside one.
 - **Long view** (`strip-long-view`): spans two columns like a wide strip.
   - A `long-view-label` reads "The long view / age 70+", with the poster's
     actual age band. A story from an interview with a first name or decade

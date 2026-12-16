@@ -10,6 +10,7 @@ import type { PileStory } from "@/components/StoryStrip";
 import { SubmitIntro } from "@/components/SubmitIntro";
 import { getActivePrompt, getFeed } from "@/lib/feed";
 import { issueNumber, mixFeed, mixPile, weekOf } from "@/lib/stories";
+import { FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 import { DemoDelete } from "./DemoDelete";
 import { DemoSubmitForm } from "./DemoSubmitForm";
 import { PressSamples } from "./PressSamples";
@@ -50,6 +51,12 @@ export default async function DesignPreviewPage() {
     .filter((story) => story.type === "community")
     .slice(0, 3);
   const atThree = mixPile(three, famous, issueNumber());
+
+  // Every clipping's sources as the seed lists them (scripts/famous-stories.mjs),
+  // which can be ahead of the live rows until they're updated to match.
+  const seededSources = new Map(FAMOUS_STORIES.map((s) => [s.person, s.sources]));
+  const withSeedSources = (stories: PileStory[]): PileStory[] =>
+    stories.map((story) => ({ ...story, sources: (story.person && seededSources.get(story.person)) || story.sources }));
 
   return (
     <>
@@ -120,8 +127,10 @@ export default async function DesignPreviewPage() {
         </section>
 
         <StoryPile id="pile-clippings" title="Every clipping" note="">
-          <PileNote>Preview: all {famous.length} seeded famous stories.</PileNote>
-          <StoryGrid stories={clippings("clip")} />
+          <PileNote>
+            Preview: all {famous.length} seeded famous stories, with every source the seed lists.
+          </PileNote>
+          <StoryGrid stories={withSeedSources(clippings("clip"))} />
         </StoryPile>
       </main>
     </>

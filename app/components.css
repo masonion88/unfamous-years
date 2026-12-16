@@ -456,25 +456,47 @@
   font-style: italic;
 }
 
+/* "Sources: 1 · 2 · 3": one line of label type that wraps between numbers.
+   Each piece sits on newsprint so the halftone never runs behind the text. */
 .clipping-sources {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-lg);
+  align-items: center;
   margin: 0 0 var(--space-md);
-  padding: 0;
-  list-style: none;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
 }
 
-.clipping-sources li {
+.clipping-sources > * {
   background: var(--color-newsprint);
 }
 
+.clipping-sources-label {
+  padding-right: var(--space-xs);
+}
+
+.source-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The dot sits in the empty edges of the squares beside it, drawn on top and
+   never catching a tap, so four sources still fit one line at 375. */
+.source-dot {
+  position: relative;
+  z-index: 1;
+  margin-inline: calc(-1 * var(--space-xs));
+  pointer-events: none;
+}
+
+/* A 44px square per number, so each is easy to tap. */
 .source-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--space-tap);
   min-height: var(--space-tap);
-  font: var(--type-label);
-  letter-spacing: var(--type-label-tracking);
 }
 
 /* Tape straddles the top edge, off-centre, and always left of the SAME HERE
