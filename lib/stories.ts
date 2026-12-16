@@ -182,9 +182,21 @@ type Mixable = {
   went_nowhere: boolean | null;
   approved_at: string | null;
   created_at: string;
+  /** For a clipping, who it's about. */
+  person?: string | null;
 };
 
 const wentNowhere = (story: Mixable) => story.went_nowhere === true;
+
+/**
+ * People whose clippings never share a week's pile. Each week the one that
+ * comes first in the week's shuffle shows and the other is left out, so
+ * which of them shows changes with the week. Matched by the whole name,
+ * ignoring case and outer spaces ("Ang Lee" is not "Harper Lee").
+ */
+export const KEPT_APART: readonly (readonly [string, string])[] = [["Harper Lee", "Ralph Ellison"]];
+
+const personKey = (story: Mixable) => story.person?.trim().toLowerCase() ?? "";
 
 export type Pile<T> = {
   /** Nothing on the pile yet: lead with the empty-state strip. */
@@ -214,13 +226,15 @@ function newestFirst(a: Mixable, b: Mixable): number {
  * - 10 or more: the normal mix (`mixFeed`). Its clippings are this week's
  *   shuffle too, not the newest, with at least one went_nowhere story among
  *   those shown.
- * Fill-in clippings are this week's pick (`weeklyClippings`).
+ * Fill-in clippings are this week's pick (`weeklyClippings`). Either way,
+ * clippings kept apart (`KEPT_APART`) never share the pile.
  */
 export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number): Pile<T> {
   const sorted = [...others].sort(newestFirst);
   if (sorted.length >= PILE_FULL_AT) {
-    const shown = Math.min(famous.length, Math.floor(sorted.length / 4));
-    const stories = mixFeed(sorted, withWentNowhere(weeklyShuffle(famous, week), shown));
+    const pool = weeklyPool(famous, week);
+    const shown = Math.min(pool.length, Math.floor(sorted.length / 4));
+    const stories = mixFeed(sorted, withWentNowhere(pool, shown));
     return { empty: false, stories, moreFamous: famous.length > shown };
   }
   const count = Math.max(PILE_MIN_STRIPS - sorted.length, PILE_MIN_FILL);
@@ -262,15 +276,32 @@ function weeklyShuffle<T extends Mixable>(stories: T[], week: number): T[] {
 }
 
 /**
+ * This week's shuffle, less any clipping kept apart (`KEPT_APART`) from one
+ * that comes earlier in it.
+ */
+function weeklyPool<T extends Mixable>(famous: T[], week: number): T[] {
+  const kept = new Set<string>();
+  return weeklyShuffle(famous, week).filter((story) => {
+    const person = personKey(story);
+    const clash = KEPT_APART.some(([a, b]) => {
+      const [x, y] = [a.toLowerCase(), b.toLowerCase()];
+      return (person === x && kept.has(y)) || (person === y && kept.has(x));
+    });
+    if (!clash && person) kept.add(person);
+    return !clash;
+  });
+}
+
+/**
  * `count` clippings picked by the issue week: the same all week, different
- * the next. At least 2 are went_nowhere stories, one of them within the first
+ * the next, and never two kept apart (`KEPT_APART`). At least 2 are went_nowhere stories, one of them within the first
  * 3 (as far as the pool allows), so the fill never suggests that every story
  * ends in success. Only what's needed for that changes; the rest of the
  * week's pick stays as shuffled.
  */
 export function weeklyClippings<T extends Mixable>(famous: T[], count: number, week: number): T[] {
   if (count <= 0) return [];
-  const pool = weeklyShuffle(famous, week);
+  const pool = weeklyPool(famous, week);
   const picked = pool.slice(0, count);
   const spares = pool.slice(count).filter(wentNowhere);
 

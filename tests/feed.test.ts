@@ -4,6 +4,7 @@ import {
   FIRST_ISSUE_WEEK,
   issueNumber,
   mixFeed,
+  KEPT_APART,
   mixPile,
   PILE_MIN_STRIPS,
   weeklyClippings,
@@ -42,6 +43,7 @@ type Card = {
   went_nowhere: boolean | null;
   approved_at: string | null;
   created_at: string;
+  person?: string | null;
 };
 
 const HOUR = 60 * 60 * 1000;
@@ -57,15 +59,31 @@ const fid = (i: number) => `F${String(i).padStart(2, "0")}`;
 const SEEDED_WENT_NOWHERE = FAMOUS_STORIES.flatMap((s, i) => (s.went_nowhere === true ? [fid(i)] : []));
 
 /**
- * Clippings, newest first (F00 the newest). By default, the seed in
+ * Clippings, newest first (F00 the newest), each about the seed's person in
+ * the same place (F04 Harper Lee, F05 Ralph Ellison). By default, the seed in
  * scripts/famous-stories.mjs: 23, of which 11 went nowhere. Pass a count and
  * the ids that went nowhere to try other piles.
  */
 const clippings = (n = FAMOUS_STORIES.length, wentNowhere = SEEDED_WENT_NOWHERE): Card[] =>
   Array.from({ length: n }, (_, i) => {
     const id = fid(i);
-    return { id, went_nowhere: wentNowhere.includes(id) ? true : null, approved_at: at(500 + i), created_at: at(500 + i) };
+    return {
+      id,
+      went_nowhere: wentNowhere.includes(id) ? true : null,
+      approved_at: at(500 + i),
+      created_at: at(500 + i),
+      person: FAMOUS_STORIES[i]?.person ?? null,
+    };
   });
+
+/** A week's pile holds at most 22 of the 23: Lee's and Ellison's never share one. */
+const MOST_SHOWN = FAMOUS_STORIES.length - KEPT_APART.length;
+
+/** The seed under its own ids and four others: live ids are random UUIDs, and the weekly shuffle starts from id order. */
+const seededPools = (): Card[][] => [
+  clippings(),
+  ...[1, 2, 3, 4].map((k) => clippings().map((c, i) => ({ ...c, id: fid((i * 7 + k * 5) % 23) }))),
+];
 
 /** 23 clippings whose 11 oldest went nowhere, so newest-first never reaches them. */
 const OLDEST_11 = Array.from({ length: 11 }, (_, i) => fid(12 + i));
@@ -152,7 +170,7 @@ describe("mixPile (the All view)", () => {
     const pool = clippings(23, OLDEST_11);
     for (let n = 10; n <= 100; n++) {
       const shown = mixPile(scraps(n), pool, WEEK).stories.filter(isClipping);
-      expect(shown).toHaveLength(Math.min(23, Math.floor(n / 4)));
+      expect(shown).toHaveLength(Math.min(MOST_SHOWN, Math.floor(n / 4)));
       expect(shown.some(wentNowhere)).toBe(true);
       expect(new Set(ids(shown)).size).toBe(shown.length);
     }
@@ -215,9 +233,7 @@ describe("mixPile (the All view)", () => {
 
 describe("the seeded clippings' weekly rotation", () => {
   const YEAR = WEEKS.slice(0, 52);
-  // Live ids are random UUIDs, and the weekly shuffle starts from id order, so
-  // try the seed under other ids too.
-  const pools = [clippings(), ...[1, 2, 3, 4].map((k) => clippings().map((c, i) => ({ ...c, id: fid((i * 7 + k * 5) % 23) })))];
+  const pools = seededPools();
   const shownWentNowhere = (stories: number, pool: Card[], weeks: number[]) =>
     new Set(weeks.flatMap((week) => ids(mixPile(scraps(stories), pool, week).stories.filter((c) => isClipping(c) && wentNowhere(c)))));
 
@@ -254,6 +270,64 @@ describe("the seeded clippings' weekly rotation", () => {
         expect(mixed.length).toBeGreaterThan(YEAR.length / 2);
         // From 12 stories (3 clippings) up, every clipping shows within a year.
         if (n >= 12) expect(new Set(weekly.flat()).size).toBe(23);
+      }
+    }
+  });
+});
+
+describe("Harper Lee and Ralph Ellison", () => {
+  const LEE = "Harper Lee";
+  const ELLISON = "Ralph Ellison";
+  // One size for each way the pile is built: the fill of 8, 5 and 2
+  // clippings, then 2, 3, 5, 10, 15 and 22 mixed in.
+  const SIZES = [0, 3, 9, 10, 12, 20, 40, 60, 92];
+  const TEN_YEARS = Array.from({ length: 520 }, (_, i) => i + 1);
+  const persons = (n: number, pool: Card[], week: number) =>
+    mixPile(scraps(n), pool, week).stories.filter(isClipping).map((c) => c.person);
+
+  it("are kept apart, and both are seeded", () => {
+    expect(KEPT_APART).toContainEqual([LEE, ELLISON]);
+    const seeded = FAMOUS_STORIES.map((s) => s.person);
+    expect(seeded).toContain(LEE);
+    expect(seeded).toContain(ELLISON);
+  });
+
+  it("never share a week's pile, at any size, for ten years, whatever the ids", () => {
+    const together: string[] = [];
+    for (const [k, pool] of seededPools().entries()) {
+      for (const week of TEN_YEARS) {
+        for (const n of SIZES) {
+          const shown = persons(n, pool, week);
+          if (shown.includes(LEE) && shown.includes(ELLISON)) together.push(`ids ${k}, week ${week}, ${n} stories`);
+        }
+      }
+    }
+    expect(together).toEqual([]);
+  });
+
+  it("each week one of them is left out, and which one changes with the week", () => {
+    for (const pool of seededPools()) {
+      // 100 stories shows as many clippings as the week allows.
+      const weekly = TEN_YEARS.map((week) => persons(100, pool, week));
+      for (const shown of weekly) {
+        expect(shown).toHaveLength(MOST_SHOWN);
+        expect(shown.filter((p) => p === LEE || p === ELLISON)).toHaveLength(1);
+        expect(shown).toContain("Ang Lee");
+      }
+      const leeWeeks = weekly.filter((shown) => shown.includes(LEE)).length;
+      expect(leeWeeks).toBeGreaterThan(TEN_YEARS.length / 4);
+      expect(leeWeeks).toBeLessThan((TEN_YEARS.length * 3) / 4);
+    }
+  });
+
+  it("are matched whatever the case or outer spaces", () => {
+    const pool = clippings().map((c) =>
+      c.person === LEE ? { ...c, person: " harper lee " } : c.person === ELLISON ? { ...c, person: "RALPH ELLISON" } : c,
+    );
+    for (const week of WEEKS) {
+      for (const n of SIZES) {
+        const shown = persons(n, pool, week).map((p) => p?.trim().toLowerCase());
+        expect(shown.includes("harper lee") && shown.includes("ralph ellison")).toBe(false);
       }
     }
   });

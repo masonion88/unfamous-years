@@ -874,6 +874,10 @@ Almost nothing moves, which is what keeps a loud layout calm.
     clippings mixed in are the week's shuffle too, not the newest, so older
     and newer clippings both show; at least one of them went nowhere (if
     none does, the last is swapped for the next in the shuffle that did).
+    Harper Lee's and Ralph Ellison's clippings never share a week's pile
+    (`KEPT_APART` in lib/stories.ts): whichever comes first in the week's
+    shuffle shows, and the other waits. The Clippings filter still lists
+    both.
   - A filter with nothing in it (Community, Long view, Clippings) shows just
     the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."
