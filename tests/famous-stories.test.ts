@@ -16,8 +16,6 @@ const BATCH_2_FILE = "content/famous-stories-batch-2.md";
 const DEAD = [
   "https://dbpia.nl.go.kr/jah/article/111/3/497/7921818", // Julia Child: 403
   "https://www.csmonitor.com/Books/Book-Reviews/2022/0106/Vivian-Maier-practiced-street-photography-on-her-own-terms", // 404
-  "https://www1.villanova.edu/villanova/president/university_events/mendelmedal/aboutmendel.html", // Mendel: 404
-  "https://rubinmuseum.org/?p=36979", // Satyajit Ray: 404
 ];
 
 /** Listed in batch 1's file at an old address; the card uses where it moved. */

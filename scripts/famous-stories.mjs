@@ -42,6 +42,7 @@ export const BATCH_2 = [
       "He wanted to be a teacher. He failed the certification exam in 1850, and when he tried again in 1856 he withdrew, probably from test anxiety. He stayed an uncertified substitute teacher. From 1856 to 1863 he bred about 28,000 pea plants in his monastery's garden and counted what each generation looked like. He presented the results in 1865 and published them in 1866 in a local society's journal. Over the next 34 years the paper was mentioned about a dozen times. After he became abbot, his experiments mostly stopped. He died in 1884.",
     what_happened: null,
     sources: [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9335201",
       "https://embryo.asu.edu/pages/johann-gregor-mendel-1822-1884",
       "https://www.jic.ac.uk/research-impact/molecules-from-nature/impact/peas/the-history-of-pea-research-at-the-john-innes-centre/gregor-mendel-the-father-of-genetics/",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC1279276/",
@@ -68,7 +69,7 @@ export const BATCH_2 = [
     went_nowhere: true,
     tag: "creative",
     what_tried:
-      "Between November 1906 and April 1908 she painted 111 works for a series she called The Paintings for the Temple, about one every five days. In 1908 she showed them to the spiritual teacher Rudolf Steiner. He told her nobody would understand them for 50 years. She stopped work on the series for four years, partly to care for her blind mother. In 1922 she offered him paintings for his new headquarters, and he turned them down. She left more than 1,000 works and asked that none be shown until 20 years after her death.",
+      "Between November 1906 and April 1908 she painted 111 works for a series she called The Paintings for the Temple, about one every five days. In 1908 she showed them to the spiritual teacher Rudolf Steiner. He didn't understand them, and he said the world wouldn't be ready for them for 50 years. She stopped work on the series for four years, partly to care for her blind mother. In 1922 she offered him paintings for his new headquarters, and he turned them down. She left more than 1,000 works and asked that none be shown until 20 years after her death.",
     what_happened: null,
     sources: [
       "https://www.lenbachhaus.de/blog/hilma-af-klint-painted-for-the-future-and-the-future-is-now",
@@ -117,6 +118,7 @@ export const BATCH_2 = [
       "In 1967 he wrote a science fiction script called The Alien, about a friendly visitor whose spaceship lands in a village pond in Bengal. Columbia Pictures got interested, Peter Sellers agreed to a part, and Ray flew to Hollywood to make the deal. Then it fell apart. The go-between who had pitched the film had copyrighted the script under his own name too, and took studio money that never reached Ray. Sellers backed out, calling his part incomplete. Ray answered him with a letter in rhyme. Columbia tried to revive the project for years. It was never made.",
     what_happened: null,
     sources: [
+      "https://hazlitt.net/node/10616971",
       "https://www.filmcompanion.in/satyajit-ray-science-fiction-book-alien-trivia",
       "https://www.pressreader.com/india/the-free-press-journal/20180429/282626033298708",
       "https://en.wikipedia.org/wiki/The_Alien_(unproduced_film)",
