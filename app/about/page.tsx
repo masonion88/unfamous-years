@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
-import { MASON_URL } from "@/lib/site";
+import { MASON_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About · Unfamous Years",
-  description:
-    "Why Unfamous Years exists, the three kinds of stories on the pile, and how a real person moderates it.",
-};
+export const metadata: Metadata = pageMetadata(
+  "About · Unfamous Years",
+  "Why Unfamous Years exists, the three kinds of stories on the pile, and how a real person moderates it.",
+  "/about",
+);
 
 export default function AboutPage() {
   const corrections = process.env.CORRECTIONS_EMAIL;

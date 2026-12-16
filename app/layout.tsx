@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Courier_Prime, Permanent_Marker } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
+import { pageMetadata, siteUrl } from "@/lib/site";
 import "./tokens.css";
 import "./globals.css";
 import "./components.css";
@@ -38,10 +39,14 @@ const permanentMarker = Permanent_Marker({
   preload: false,
 });
 
+// The defaults; every public page sets its own title, description and cards.
 export const metadata: Metadata = {
-  title: "Unfamous Years",
-  description:
+  metadataBase: siteUrl(),
+  ...pageMetadata(
+    "Unfamous Years",
     "Small, unglamorous attempts count, whether or not they lead anywhere. Read some, then go try something.",
+    "/",
+  ),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

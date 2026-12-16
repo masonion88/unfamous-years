@@ -1,5 +1,11 @@
 export const TAGS = ["creative", "social", "physical", "career", "learning", "other"] as const;
 export const AGE_RANGES = ["under 25", "25–39", "40–59", "60+"] as const;
+/**
+ * Age bands for long view interviews, added by the admin. The public form
+ * only offers 60+; the strip reads "The long view / age 70+". Bands above
+ * 60+ need supabase/migrations/0004_long_view_age_bands.sql.
+ */
+export const LONG_VIEW_BANDS = ["60+", "70+", "80+", "90+"] as const;
 export const STORY_TYPES = ["community", "long_view", "famous"] as const;
 
 export type StoryType = (typeof STORY_TYPES)[number];

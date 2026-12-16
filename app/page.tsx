@@ -8,6 +8,7 @@ import { PromptBand } from "@/components/PromptBand";
 import { type PileFilter, PileFilters, PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
 import { getActivePrompt, getFeed, isConfigured } from "@/lib/feed";
 import { STORY_TYPES, type StoryType, weekOf } from "@/lib/stories";
+import { pageMetadata } from "@/lib/site";
 
 const SAME_HERE_HINT = "Tried something like it? Tap “same here.”";
 
@@ -65,7 +66,9 @@ function toFilter(type: string | string[] | undefined): PileFilter {
 }
 
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
-  return META[toFilter((await searchParams).type)];
+  const filter = toFilter((await searchParams).type);
+  const { title, description } = META[filter];
+  return pageMetadata(title, description, filter === "all" ? "/" : `/?type=${filter}`);
 }
 
 export default async function FeedPage({ searchParams }: PageProps<"/">) {

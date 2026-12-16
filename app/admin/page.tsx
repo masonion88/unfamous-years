@@ -7,6 +7,7 @@ import {
   catalogLabel,
   DELETABLE_TYPES,
   isDeletable,
+  LONG_VIEW_BANDS,
   PAPER_LABELS,
   PAPERS,
   storyName,
@@ -446,7 +447,8 @@ export default async function AdminPage() {
               <h3>Long view interview</h3>
               <p className="muted small">
                 First name and decade at most, and only if they agree. No last
-                names. No location finer than a state or country.
+                names. No location finer than a state or country. It goes to
+                the pending queue, like every story.
               </p>
               <ActionForm action={createLongViewStory}>
                 <div className="admin-split">
@@ -478,18 +480,24 @@ export default async function AdminPage() {
                   placeholder="What happened, and what it meant anyway"
                   aria-label="What happened"
                 />
+                <label className="form-field">
+                  <span className="field-label">Age band</span>
+                  <select className="input" name="age_range" defaultValue={LONG_VIEW_BANDS[0]}>
+                    {LONG_VIEW_BANDS.map((band) => (
+                      <option key={band} value={band}>
+                        {band}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <TagSelect />
                 <label className="consent">
                   <input type="checkbox" name="consent" required />
-                  <span>They agreed to have this published</span>
-                </label>
-                <label className="consent">
-                  <input type="checkbox" name="publish" defaultChecked />
-                  <span>Publish now</span>
+                  <span>I have this person&apos;s consent to publish</span>
                 </label>
                 <div>
                   <button type="submit" className="button-primary">
-                    Add interview
+                    Add to the pending queue
                   </button>
                 </div>
               </ActionForm>

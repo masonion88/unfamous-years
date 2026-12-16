@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { AGE_RANGES, DELETABLE_TYPES, PAPERS, TAGS } from "@/lib/stories";
+import { DELETABLE_TYPES, LONG_VIEW_BANDS, PAPERS, TAGS } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok?: string; error?: string };
@@ -189,31 +189,42 @@ export async function createFamousStory(_prev: ActionState, formData: FormData):
   return { ok: publish ? "Published." : "Saved to the pending queue." };
 }
 
+/**
+ * A long view story from an interview: the text, the person's age band, and
+ * at most a first name and decade. Only with their consent (the box is
+ * required; the consent itself isn't stored). It goes into the pending queue
+ * like every other story, and is published from there.
+ */
 export async function createLongViewStory(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await requireAdmin();
   const whatTried = text(formData, "what_tried");
-  const publish = formData.get("publish") === "on";
+  const ageBand = oneOf(text(formData, "age_range"), LONG_VIEW_BANDS);
 
   if (formData.get("consent") !== "on") {
     return { error: "Only add interviews the person agreed to publish." };
   }
   if (!whatTried) return { error: "Add what they tried." };
+  if (!ageBand) return { error: "Pick their age band." };
 
   const { error } = await supabase.from("stories").insert({
     type: "long_view",
     what_tried: whatTried,
     what_happened: optional(formData, "what_happened"),
     tag: oneOf(optional(formData, "tag"), TAGS),
-    age_range: AGE_RANGES[3],
+    age_range: ageBand,
     person: optional(formData, "person"),
     period: optional(formData, "period"),
-    status: publish ? "approved" : "pending",
-    approved_at: publish ? new Date().toISOString() : null,
+    status: "pending",
+    approved_at: null,
   });
+  // Until 0004_long_view_age_bands.sql runs, the database only knows 60+.
+  if (error?.code === "23514" && error.message.includes("stories_age_range_check")) {
+    return { error: `The database doesn't take "${ageBand}" yet (migration 0004 hasn't run). Pick 60+ for now.` };
+  }
   if (error) return { error: error.message };
 
   refresh();
-  return { ok: publish ? "Published." : "Saved to the pending queue." };
+  return { ok: "Saved to the pending queue. Approve it there to publish it." };
 }
 
 // ---------------------------------------------------------------------------

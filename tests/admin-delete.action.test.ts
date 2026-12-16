@@ -1,8 +1,8 @@
 // Drives the real deleteStory server action, and the real requireAdmin()
 // guard in front of it, against the real migrations in PGlite. Only the edges
-// are swapped: the Supabase server client (its queries run in PGlite as the
-// signed-in user, so RLS applies) and Next's redirect and revalidatePath.
-// Nothing here touches a hosted database.
+// are swapped: the Supabase server client (tests/helpers/fake-supabase.ts: its
+// queries run in PGlite as the signed-in user, so RLS applies) and Next's
+// redirect and revalidatePath. Nothing here touches a hosted database.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { asRole, createTestDb, seedStory } from "./helpers/db";
@@ -13,10 +13,8 @@ const OTHER_USER_ID = "00000000-0000-0000-0000-00000000b0b0";
 
 const state = vi.hoisted(() => ({
   db: null as PGlite | null,
-  /** The signed-in user, or null when signed out. */
   userId: null as string | null,
-  /** How many delete queries reached the database. */
-  deletes: 0,
+  writes: 0,
 }));
 
 const revalidatePath = vi.hoisted(() => vi.fn());
@@ -28,57 +26,10 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT ${url}`);
   },
 }));
-
-// Just enough of the Supabase client for requireAdmin() and deleteStory().
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => {
-    const userId = state.userId;
-    const run = <T,>(sql: string, params: unknown[]) =>
-      asRole(state.db!, userId ? "authenticated" : "anon", (tx) => tx.query<T>(sql, params), userId ?? undefined);
-
-    return {
-      auth: {
-        getClaims: async () => ({ data: userId ? { claims: { sub: userId } } : null, error: null }),
-      },
-      rpc: async (fn: string) => {
-        if (fn !== "is_admin") throw new Error(`unexpected rpc ${fn}`);
-        const { rows } = await run<{ ok: boolean }>(`select public.is_admin() as ok`, []);
-        return { data: rows[0].ok, error: null };
-      },
-      from: (table: string) => {
-        if (table !== "stories") throw new Error(`unexpected table ${table}`);
-        const where: string[] = [];
-        const params: unknown[] = [];
-        const query = {
-          delete: () => query,
-          eq: (column: string, value: unknown) => {
-            params.push(value);
-            where.push(`${column} = $${params.length}`);
-            return query;
-          },
-          in: (column: string, values: unknown[]) => {
-            params.push(values);
-            where.push(`${column} = any($${params.length})`);
-            return query;
-          },
-          select: async (columns: string) => {
-            state.deletes++;
-            try {
-              const { rows } = await run(
-                `delete from public.stories where ${where.join(" and ")} returning ${columns}`,
-                params,
-              );
-              return { data: rows, error: null };
-            } catch (e) {
-              return { data: null, error: { message: (e as Error).message } };
-            }
-          },
-        };
-        return query;
-      },
-    };
-  },
-}));
+vi.mock("@/lib/supabase/server", async () => {
+  const { fakeServerClient } = await import("./helpers/fake-supabase");
+  return { createClient: async () => fakeServerClient(state) };
+});
 
 const { deleteStory } = await import("@/app/admin/actions");
 
@@ -135,7 +86,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   state.userId = null;
-  state.deletes = 0;
+  state.writes = 0;
   revalidatePath.mockClear();
 });
 
@@ -143,7 +94,7 @@ describe("only a signed-in admin can delete", () => {
   it("signed out: sent to the login page, and no delete runs", async () => {
     const id = await seedStory(state.db!, "pending");
     await expect(deleteStory({}, form(id))).rejects.toThrow("NEXT_REDIRECT /admin/login");
-    expect(state.deletes).toBe(0);
+    expect(state.writes).toBe(0);
     expect(await exists(id)).toBe(true);
   });
 
@@ -151,14 +102,14 @@ describe("only a signed-in admin can delete", () => {
     state.userId = OTHER_USER_ID;
     const id = await seedStory(state.db!, "rejected");
     await expect(deleteStory({}, form(id))).rejects.toThrow("NEXT_REDIRECT /admin/login?denied=1");
-    expect(state.deletes).toBe(0);
+    expect(state.writes).toBe(0);
     expect(await exists(id)).toBe(true);
   });
 
   it("a malformed id is refused before any query", async () => {
     state.userId = ADMIN_ID;
     expect(await deleteStory({}, form("not-a-uuid"))).toEqual({ error: "That story wasn't found." });
-    expect(state.deletes).toBe(0);
+    expect(state.writes).toBe(0);
   });
 });
 

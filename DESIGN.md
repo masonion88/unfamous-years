@@ -1063,6 +1063,12 @@ line with "Last updated …" in `small` muted type 12px under it, then the
 text in `about-text` with a `title` heading per section. The email is
 CORRECTIONS_EMAIL, as in the footer.
 
+**Social card** (`/opengraph-image`, 1200x630, every page's Open Graph and
+Twitter image). The masthead's cut-out letters at 116px, with their fixed
+tilts and the red Y, over a paper-light slip with a 3px ink border reading
+"Small attempts. They all count." in Courier Prime bold 46px. On `paper`,
+nothing else: no texture, tape or photo. Only Archivo Black and Courier Prime.
+
 **Links** (`text-link`) are ink and underlined. Red is not a link colour: on
 hover the underline thickens instead.
 

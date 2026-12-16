@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy · Unfamous Years",
-  description:
-    "What Unfamous Years stores when you add a scrap or stamp a story, what it never stores, and how to have a scrap removed.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Privacy · Unfamous Years",
+  "What Unfamous Years stores when you add a scrap or stamp a story, what it never stores, and how to have a scrap removed.",
+  "/privacy",
+);
 
 // Every statement here was checked against the code and the live site in the
 // step 5.6 privacy audit. Change it when the behaviour changes:

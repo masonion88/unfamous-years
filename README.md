@@ -9,7 +9,7 @@ Next.js 16 (App Router) · Supabase (Postgres, RLS, Auth) · Cloudflare Turnstil
 ### 1. Supabase
 
 1. Create a project (use a second, throwaway project for `npm run test:supabase`).
-2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, then `0003_went_nowhere.sql`).
+2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, `0003_went_nowhere.sql`, then `0004_long_view_age_bands.sql`).
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create your admin user with email and password.
 5. Copy that user's id, then in the SQL Editor run:
@@ -30,6 +30,9 @@ cp .env.example .env.local
 ```
 
 Fill it in. `.env.example` ships with Cloudflare's always-pass test keys for local dev.
+`SITE_URL` is optional: social cards, `robots.txt` and the sitemap use it for
+absolute links, and on Vercel they fall back to the production domain Vercel
+sets (`VERCEL_PROJECT_PRODUCTION_URL`). Set it if you add a custom domain.
 Set the same variables in Vercel → Project → Settings → Environment Variables,
 with the **real** Turnstile keys.
 
@@ -92,6 +95,12 @@ stories and the newest 30 rejected ones.
   with it (`on delete cascade`). Its catalog number leaves a gap and is never
   handed out again.
 - Famous clippings can't be deleted, only unpublished.
+- **Long view interview** adds a story from an interview: the text, the
+  person's age band (60+, 70+, 80+ or 90+), and at most a first name and
+  decade. It needs the "I have this person's consent to publish" box, and it
+  goes to the pending queue like every story; approve it there. Bands above 60+
+  need `0004_long_view_age_bands.sql`. Until that runs, the form says so and
+  only 60+ saves.
 
 Every admin action checks the signed-in user on the server with
 `requireAdmin()` (`lib/admin.ts`), and RLS checks again in the database
