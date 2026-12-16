@@ -8,7 +8,7 @@ import {
   PILE_MIN_STRIPS,
   weeklyClippings,
 } from "@/lib/stories";
-import { FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
+import { BATCH_2, FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 
 const others = (n: number) => Array.from({ length: n }, (_, i) => `o${i}`);
 const famous = (n: number) => Array.from({ length: n }, (_, i) => `F${i}`);
@@ -75,6 +75,13 @@ const isClipping = (c: Card) => c.id.startsWith("F");
 const wentNowhere = (c: Card) => c.went_nowhere === true;
 const WEEK = 9;
 const WEEKS = Array.from({ length: 60 }, (_, i) => i + 1);
+
+/** The week's shuffle of `pool`, as ids, before any went-nowhere swap. */
+const weeksShuffle = (pool: Card[], week: number) =>
+  ids(weeklyClippings(pool.map((c) => ({ ...c, went_nowhere: true })), pool.length, week));
+
+/** The ids of the clippings mixed into a pile of `n` stories. */
+const shownAt = (n: number, pool: Card[], week: number) => ids(mixPile(scraps(n), pool, week).stories.filter(isClipping));
 
 /** The fill-in clippings: at least 2 went nowhere, one within the first 3. */
 function expectFillGuarantee(fill: Card[]) {
@@ -151,25 +158,47 @@ describe("mixPile (the All view)", () => {
     }
   });
 
-  it("10 or more: keeps the newest clippings when one already went nowhere", () => {
-    const shown = mixPile(scraps(12), clippings(15, ["F01"]), WEEK).stories.filter(isClipping);
-    expect(ids(shown)).toEqual(["F00", "F01", "F02"]);
+  it("10 or more: the clippings shown are the start of the week's shuffle, not the newest", () => {
+    // Every clipping went nowhere, so nothing needs swapping.
+    const pool = clippings().map((c) => ({ ...c, went_nowhere: true }));
+    for (const n of [10, 12, 20, 32, 40, 100]) {
+      const count = Math.min(23, Math.floor(n / 4));
+      const newest = ids(pool).slice(0, count);
+      for (const week of WEEKS) {
+        expect(shownAt(n, pool, week)).toEqual(weeksShuffle(pool, week).slice(0, count));
+        // The same all week, whatever order the query returns them in.
+        expect(shownAt(n, [...pool].reverse(), week)).toEqual(shownAt(n, pool, week));
+        if (count < 23) expect(shownAt(n, pool, week)).not.toEqual(newest);
+      }
+    }
   });
 
-  it("10 or more: swaps only the last clipping shown when none went nowhere", () => {
-    const shown = mixPile(scraps(12), clippings(15, ["F09"]), WEEK).stories.filter(isClipping);
-    expect(ids(shown)).toEqual(["F00", "F01", "F09"]);
+  it("10 or more: when none of those went nowhere, swaps only the last for the shuffle's next one that did", () => {
+    let swapped = 0;
+    for (const marked of [["F14"], ["F03", "F19"], OLDEST_11]) {
+      const pool = clippings(23, marked);
+      for (const week of WEEKS) {
+        const order = weeksShuffle(pool, week);
+        for (const n of [10, 12, 20, 32]) {
+          const count = Math.floor(n / 4);
+          const start = order.slice(0, count);
+          if (start.some((id) => marked.includes(id))) {
+            expect(shownAt(n, pool, week)).toEqual(start);
+          } else {
+            const next = order.find((id, i) => i >= count && marked.includes(id));
+            expect(shownAt(n, pool, week)).toEqual([...start.slice(0, -1), next]);
+            swapped++;
+          }
+        }
+      }
+    }
+    expect(swapped).toBeGreaterThan(0);
   });
 
-  it("10 or more: picks the swapped-in clipping by the week, so it rotates through all 11", () => {
+  it("10 or more: the went-nowhere clippings shown rotate through all 11 by the week", () => {
     const pool = clippings(23, OLDEST_11);
-    const swappedIn = (week: number) => {
-      const shown = mixPile(scraps(12), pool, week).stories.filter(isClipping);
-      expect(ids(shown).slice(0, 2)).toEqual(["F00", "F01"]);
-      return shown[2].id;
-    };
-    expect(swappedIn(WEEK)).toBe(swappedIn(WEEK));
-    const seen = new Set(WEEKS.map(swappedIn));
+    expect(shownAt(12, pool, WEEK)).toEqual(shownAt(12, pool, WEEK));
+    const seen = new Set(WEEKS.flatMap((week) => shownAt(12, pool, week).filter((id) => OLDEST_11.includes(id))));
     expect([...seen].sort()).toEqual(OLDEST_11);
   });
 
@@ -213,9 +242,20 @@ describe("the seeded clippings' weekly rotation", () => {
     }
   });
 
-  it("10 or more: batch 2 is the newest, so the clippings shown first all went nowhere", () => {
-    const shown = mixPile(scraps(32), clippings(), WEEK).stories.filter(isClipping);
-    expect(ids(shown)).toEqual(SEEDED_WENT_NOWHERE.slice(0, 8));
+  // Batch 2 is the newest 8. Newest first, as before step 6.1, piles of 10
+  // to 35 stories showed only batch 2.
+  it("10 or more: batch 1 and batch 2 both appear, whatever the ids", () => {
+    for (const pool of pools) {
+      const batch2 = ids(pool.slice(0, BATCH_2.length));
+      for (const n of [10, 12, 20, 32, 40, 100]) {
+        const weekly = YEAR.map((week) => shownAt(n, pool, week));
+        const mixed = weekly.filter((shown) => shown.some((id) => batch2.includes(id)) && shown.some((id) => !batch2.includes(id)));
+        // Most weeks, a single pile holds both.
+        expect(mixed.length).toBeGreaterThan(YEAR.length / 2);
+        // From 12 stories (3 clippings) up, every clipping shows within a year.
+        if (n >= 12) expect(new Set(weekly.flat()).size).toBe(23);
+      }
+    }
   });
 });
 

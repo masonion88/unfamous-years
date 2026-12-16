@@ -870,9 +870,10 @@ Almost nothing moves, which is what keeps a loud layout calm.
     and always at least 2. The fill-in clippings change each issue week.
   - The pile never suggests every story ends in success. At least 2 fill-in
     clippings are stories that went nowhere (marked `went_nowhere` in the
-    admin), one of them within the first 3. From 10 stories up, at least one
-    of the clippings shown went nowhere; when one has to be swapped in, the
-    week's shuffle picks which, so it rotates.
+    admin), one of them within the first 3. From 10 stories up, the
+    clippings mixed in are the week's shuffle too, not the newest, so older
+    and newer clippings both show; at least one of them went nowhere (if
+    none does, the last is swapped for the next in the shuffle that did).
   - A filter with nothing in it (Community, Long view, Clippings) shows just
     the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."
