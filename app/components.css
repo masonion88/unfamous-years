@@ -366,6 +366,11 @@
   color: var(--color-red);
 }
 
+/* The plural s of a decade ("THE 1970s") stays lowercase. */
+.long-view-plural {
+  text-transform: none;
+}
+
 .strip-story {
   margin: 0 0 calc(var(--space-sm) + var(--space-md));
   white-space: pre-wrap;

@@ -63,6 +63,27 @@ export function isDeletable(type: StoryType): boolean {
  * What the admin's delete question calls a story: its catalog number if it
  * has one (`No. 0012`), otherwise its first few words in quotes.
  */
+const NBSP = "\u00a0";
+
+/**
+ * A long-view strip's label, in parts: "The long view", then who (a first
+ * name and the age band) and when (the decade), each only if saved:
+ * - ["The long view", "Ruth, age 80+", "the 1970s"]
+ * - ["The long view", "age 60+"] with neither saved, as before.
+ * "age 80+" and "the 1970s" are joined with no-break spaces, so a line can
+ * only break after a name's comma (and between parts, which StoryStrip joins
+ * with " / "). A decade like "1970s" or "'70s" gets "the"; anything else
+ * ("early 1970s", "1972") is shown as saved.
+ */
+export function longViewLabel(story: Pick<Story, "person" | "period" | "age_range">): string[] {
+  const name = story.person?.trim();
+  const age = story.age_range ? `age${NBSP}${story.age_range}` : null;
+  const who = [name, age].filter(Boolean).join(", ");
+  const period = story.period?.trim().replace(/^the\s+/i, "");
+  const when = period ? (/^'?(\d{2}|\d{4})s$/.test(period) ? `the${NBSP}${period}` : period) : null;
+  return ["The long view", who, when].filter((part): part is string => Boolean(part));
+}
+
 export function storyName(story: Pick<Story, "catalog_no" | "what_tried">, words = 5): string {
   if (story.catalog_no !== null) return catalogLabel(story.catalog_no);
   const all = story.what_tried.trim().split(/\s+/).filter(Boolean);

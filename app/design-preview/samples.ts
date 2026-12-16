@@ -69,10 +69,13 @@ export function sampleStories(promptText: string): PileStory[] {
       tried_too_count: 4,
       what_tried: "Baked bread for my roommates. It came out flat. They ate it anyway.",
     }),
-    // Long view: wide, italic. Shown pressed.
+    // Long view: wide, italic. Shown pressed. From an interview, so it has a
+    // first name and decade: "The long view / Ruth, age 80+ / the 1970s".
     sample(417, {
       type: "long_view",
-      age_range: "60+",
+      age_range: "80+",
+      person: "Ruth",
+      period: "1970s",
       tried_too_count: 18,
       what_tried:
         "At 40 I took a pottery class and quit after six weeks. Everything I made leaned. I still drink from the worst one every morning.",

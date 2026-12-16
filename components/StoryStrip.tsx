@@ -1,5 +1,6 @@
+import { Fragment } from "react";
 import type { FeedStory } from "@/lib/feed";
-import { catalogLabel, charCount } from "@/lib/stories";
+import { catalogLabel, charCount, longViewLabel } from "@/lib/stories";
 import { TriedTooButton } from "./TriedTooButton";
 
 /** Community stories longer than this get a wide strip (DESIGN.md, Broken grid). */
@@ -109,7 +110,13 @@ export function StoryStrip({ story, inverse, tape }: { story: PileStory } & Stri
       <Decoration tape={tape} />
       {longView ? (
         <p className="strip-top long-view-label">
-          The long view{story.age_range && ` / age ${story.age_range}`}
+          {longViewLabel(story).map((part, i) => (
+            <Fragment key={i}>
+              {/* The slash stays on the line it ends. */}
+              {i > 0 && "\u00a0/ "}
+              <Decades text={part} />
+            </Fragment>
+          ))}
         </p>
       ) : (
         <p className="strip-top strip-meta">{catalogLine(story)}</p>
@@ -123,5 +130,21 @@ export function StoryStrip({ story, inverse, tape }: { story: PileStory } & Stri
       )}
       <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
     </article>
+  );
+}
+
+/**
+ * Text for the uppercase long-view label, with a decade's plural "s" kept
+ * lowercase: "THE 1970s", not "THE 1970S".
+ */
+function Decades({ text }: { text: string }) {
+  return text.split(/(?<=\d)(s)\b/).map((piece, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="long-view-plural">
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
   );
 }

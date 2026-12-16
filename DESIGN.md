@@ -959,7 +959,10 @@ Strip variants:
   - The story, and a **visible** `source-link`, underlined and 44px tall.
 - **Long view** (`strip-long-view`): spans two columns like a wide strip.
   - A `long-view-label` reads "The long view / age 70+", with the poster's
-    actual age band.
+    actual age band. A story from an interview with a first name or decade
+    saved adds them: "The long view / Ruth, age 80+ / the 1970s". Lines break
+    only after a slash or the name's comma, and a decade keeps its lowercase
+    s ("THE 1970s").
   - The story is in Courier Prime **italic**, `story-long` (fluid 22–28px),
     at most 680px wide.
 - **Tape** (`tape`): on about 1 in 4 strips, purely decorative (see Shapes).
