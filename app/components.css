@@ -1462,6 +1462,12 @@ textarea.input {
   .prompt-band {
     rotate: calc(var(--space-tilt-phone-max) * -1deg);
   }
+
+  /* Admin: Person and Period one per row. Side by side, Period is too narrow
+     for "1993–1999" at 375px. */
+  .admin-split {
+    display: grid;
+  }
 }
 
 /* ---------- /design-preview only (delete with that page) ---------- */

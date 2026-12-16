@@ -326,7 +326,7 @@ export default async function AdminPage() {
                   className="input"
                   type="text"
                   name="text"
-                  placeholder="Something you started and quit."
+                  placeholder="Something you quit."
                   required
                   aria-label="Prompt text"
                 />
@@ -419,7 +419,7 @@ export default async function AdminPage() {
                   className="input"
                   type="text"
                   name="what_happened"
-                  placeholder="Closing line (optional, one short line)"
+                  placeholder="Closing line (optional)"
                   aria-label="Closing line"
                 />
                 <textarea
@@ -451,22 +451,22 @@ export default async function AdminPage() {
                 the pending queue, like every story.
               </p>
               <ActionForm action={createLongViewStory}>
-                <div className="admin-split">
-                  <input
-                    className="input"
-                    type="text"
-                    name="person"
-                    placeholder="First name (optional)"
-                    aria-label="First name"
-                  />
-                  <input
-                    className="input"
-                    type="text"
-                    name="period"
-                    placeholder="Decade, e.g. 1970s"
-                    aria-label="Decade"
-                  />
-                </div>
+                {/* One per row, like the famous form: side by side, the
+                    placeholders are cut off in this narrow card. */}
+                <input
+                  className="input"
+                  type="text"
+                  name="person"
+                  placeholder="First name (optional)"
+                  aria-label="First name"
+                />
+                <input
+                  className="input"
+                  type="text"
+                  name="period"
+                  placeholder="Decade, e.g. 1970s"
+                  aria-label="Decade"
+                />
                 <textarea
                   className="input"
                   name="what_tried"
