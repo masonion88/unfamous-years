@@ -13,5 +13,7 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     exclude: [...configDefaults.exclude, "tests/**/*.supabase.test.ts"],
     testTimeout: 30_000,
+    // Hooks start an in-process Postgres per file, several at once: slow on a busy machine.
+    hookTimeout: 30_000,
   },
 });
