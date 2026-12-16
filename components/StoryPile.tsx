@@ -26,7 +26,8 @@ export function StoryGrid({ stories, lead }: { stories: PileStory[]; lead?: Reac
   );
 }
 
-export type PileFilter = StoryType | "all";
+/** The pile's filters: "all", then one per kind of story it offers. */
+export type PileFilter = "all" | Exclude<StoryType, "letter">;
 
 export const PILE_FILTERS: { key: PileFilter; label: string }[] = [
   { key: "all", label: "All" },

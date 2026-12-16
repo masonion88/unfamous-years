@@ -56,17 +56,23 @@ export async function asRole<T>(
   });
 }
 
-/** Inserts a story as the superuser (bypassing RLS) and returns its id. */
+/**
+ * Inserts a story as the superuser (bypassing RLS) and returns its id. A
+ * famous story gets a person and a source; a letter (migration 0005) a
+ * writer, description, answer and permission date as well.
+ */
 export async function seedStory(db: PGlite, status: string, type = "community"): Promise<string> {
+  const letter = type === "letter";
   const { rows } = await db.query<{ id: string }>(
-    `insert into public.stories (type, status, what_tried, person, sources)
-     values ($1, $2, 'seeded ' || $2, $3, $4) returning id`,
-    [
-      type,
-      status,
-      type === "famous" ? "Someone" : null,
-      type === "famous" ? ["https://example.com"] : null,
-    ],
+    letter
+      ? `insert into public.stories (type, status, what_tried, what_happened, person, description, sources, permission_date)
+         values ($1, $2, 'seeded ' || $2, 'An answer.', 'A Writer', 'Writes things', array['https://example.com'], '2026-12-01')
+         returning id`
+      : `insert into public.stories (type, status, what_tried, person, sources)
+         values ($1, $2, 'seeded ' || $2, $3, $4) returning id`,
+    letter
+      ? [type, status]
+      : [type, status, type === "famous" ? "Someone" : null, type === "famous" ? ["https://example.com"] : null],
   );
   return rows[0].id;
 }

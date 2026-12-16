@@ -9,7 +9,7 @@ Next.js 16 (App Router) · Supabase (Postgres, RLS, Auth) · Cloudflare Turnstil
 ### 1. Supabase
 
 1. Create a project. (`npm run test:supabase` needs a second, separate project: see Tests.)
-2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, `0003_went_nowhere.sql`, then `0004_long_view_age_bands.sql`).
+2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, `0003_went_nowhere.sql`, `0004_long_view_age_bands.sql`, then `0005_letters.sql`).
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create your admin user with email and password.
 5. Copy that user's id, then in the SQL Editor run:

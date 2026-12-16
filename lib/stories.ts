@@ -6,7 +6,11 @@ export const AGE_RANGES = ["under 25", "25–39", "40–59", "60+"] as const;
  * 60+ need supabase/migrations/0004_long_view_age_bands.sql.
  */
 export const LONG_VIEW_BANDS = ["60+", "70+", "80+", "90+"] as const;
-export const STORY_TYPES = ["community", "long_view", "famous"] as const;
+/**
+ * Every kind of story. Letters need supabase/migrations/0005_letters.sql.
+ * The pile's filters are listed separately (components/StoryPile.tsx).
+ */
+export const STORY_TYPES = ["community", "long_view", "famous", "letter"] as const;
 
 export type StoryType = (typeof STORY_TYPES)[number];
 
@@ -31,6 +35,14 @@ export type Story = {
   paper: Paper | null;
   /** Famous stories only: true when the effort didn't end in success. */
   went_nowhere: boolean | null;
+  /**
+   * Letters only: one line about the writer. A letter also uses person (the
+   * writer's name), what_tried (the question), what_happened (their answer,
+   * never edited) and sources (their website, if any).
+   */
+  description: string | null;
+  /** Letters only: when the writer gave written permission (YYYY-MM-DD; only the month and year are shown). */
+  permission_date: string | null;
 };
 
 /** The papers a community scrap can be on (stories.paper). Null is plain. */

@@ -5,9 +5,9 @@ import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
 import { PageHeader } from "@/components/PageHeader";
 import { PromptBand } from "@/components/PromptBand";
-import { type PileFilter, PileFilters, PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
+import { PILE_FILTERS, type PileFilter, PileFilters, PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
 import { getActivePrompt, getFeed, isConfigured } from "@/lib/feed";
-import { STORY_TYPES, type StoryType, weekOf } from "@/lib/stories";
+import { weekOf } from "@/lib/stories";
 import { pageMetadata } from "@/lib/site";
 
 const SAME_HERE_HINT = "Tried something like it? Tap “same here.”";
@@ -61,8 +61,9 @@ const META: Record<PileFilter, { title: string; description: string }> = {
   },
 };
 
+/** The filter a ?type= asks for, if the pile offers it; otherwise All. */
 function toFilter(type: string | string[] | undefined): PileFilter {
-  return STORY_TYPES.includes(type as StoryType) ? (type as StoryType) : "all";
+  return PILE_FILTERS.find((filter) => filter.key !== "all" && filter.key === type)?.key ?? "all";
 }
 
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {

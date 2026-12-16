@@ -17,6 +17,8 @@ function sample(
     catalog_no: n,
     paper: null,
     went_nowhere: null,
+    description: null,
+    permission_date: null,
     type: "community",
     status: "approved",
     what_happened: null,
