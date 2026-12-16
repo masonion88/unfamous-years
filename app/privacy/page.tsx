@@ -86,6 +86,12 @@ export default function PrivacyPage() {
             using at most a first name and decade.
           </p>
 
+          <h2>Letters</h2>
+          <p>
+            Letters are published under the writer&apos;s name, and only with their written
+            permission. To have one taken down, email {mail}.
+          </p>
+
           <h2>Removing a scrap</h2>
           <p>
             Email {mail} with the scrap&apos;s catalog number, or its first few words if it
