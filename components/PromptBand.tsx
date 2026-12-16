@@ -16,7 +16,7 @@ export function PromptBand({ prompt }: { prompt: string }) {
           </h2>
           <p className="prompt-note">Not required. Any attempt counts.</p>
           <Link href="/submit?prompt=1" className="prompt-button">
-            Slip yours in
+            Add yours
           </Link>
         </div>
       </section>

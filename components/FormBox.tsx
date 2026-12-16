@@ -27,7 +27,7 @@ export function ReceivedPanel({ onAgain }: { onAgain: () => void }) {
         Filed. A real person reads it before it goes on the pile.
       </p>
       <button type="button" className="button-secondary" onClick={onAgain}>
-        Slip in another
+        Add another
       </button>
     </div>
   );

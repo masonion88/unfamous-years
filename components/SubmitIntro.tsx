@@ -18,7 +18,7 @@ export function SubmitIntro({ as: Heading = "h1", prompt }: { as?: "h1" | "h2"; 
         <p className="submit-prompt">
           <span className="submit-prompt-label">This week&apos;s prompt</span>
           <q>{prompt}</q>
-          Optional. Answer it, or slip in anything else you tried.
+          Optional. Answer it, or add anything else you tried.
         </p>
       )}
       <MarkerNote>tiny counts. nothing happening counts.</MarkerNote>

@@ -91,7 +91,7 @@ export function SubmitFields({
   onWhatHappened: (value: string) => void;
   hasPrompt: boolean;
   answeringPrompt: boolean;
-  /** Focus the first field, e.g. after "Slip in another". */
+  /** Focus the first field, e.g. after "Add another". */
   autoFocus?: boolean;
 }) {
   return (

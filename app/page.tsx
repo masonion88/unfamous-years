@@ -31,7 +31,7 @@ const EMPTY: Record<PileFilter, { message: string; invite: boolean }> = {
   },
   long_view: {
     message:
-      "Nobody over 60 has slipped one in yet. If that's you, yours could be the first. Pick 60+ as your age range.",
+      "Nothing from anyone over 60 yet. If that's you, yours could be the first. Pick 60+ as your age range.",
     invite: true,
   },
   famous: { message: "No clippings yet.", invite: false },

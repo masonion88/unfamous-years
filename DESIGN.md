@@ -849,8 +849,8 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - Primary submit: "Add it to the pile."
   - Stamp button: "+ same here (12)", where the number is the count. It
     matches the SAME HERE mark a press shows. The "+" is `aria-hidden`.
-  - Prompt band button: "Slip yours in".
-  - After submitting: "Slip in another".
+  - Prompt band button: "Add yours".
+  - After submitting: "Add another".
 - **Standing copy from the concept:**
   - Intro slip: "Anonymous scraps about something new someone tried. Most
     went nowhere. Photocopy freely."
@@ -920,7 +920,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - a `prompt-label` box reading "This week's prompt";
   - the prompt in `prompt`, fluid;
   - the `prompt-note`, "Not required. Any attempt counts.";
-  - the `prompt-button` "Slip yours in", with a 3px paper-light border and
+  - the `prompt-button` "Add yours", with a 3px paper-light border and
     a 6px red offset shadow, linking to the submit page.
 - The label and the button keep their own width (`align-self: start`).
 
@@ -1038,7 +1038,7 @@ Strip variants:
   - a `received-stamp` reading RECEIVED: 6px double `red-bright` border,
     rotated -8°, `mix-blend-mode: multiply`;
   - the confirmation line from Voice, in `story` type;
-  - a `button-secondary` "Slip in another", which brings the empty form back.
+  - a `button-secondary` "Add another", which brings the empty form back.
 
 **About page.**
 - One huge `about-pull` line.
@@ -1058,7 +1058,7 @@ Strip variants:
 hover the underline thickens instead.
 
 **Secondary button** (`button-secondary`): paper-light fill, 3px ink border,
-ink `label` text, at least 44px tall. Used for "Slip in another".
+ink `label` text, at least 44px tall. Used for "Add another".
 
 **Focus.**
 - Every interactive element shows a 3px `red` outline with a 3px offset.

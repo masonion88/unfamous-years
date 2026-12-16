@@ -61,7 +61,7 @@ function SubmitForm({ siteKey, hasPrompt, answeringPrompt, again, onAgain }: Pro
 
 /**
  * The submit form box. After a scrap goes in, the RECEIVED panel takes the
- * form's place; "Slip in another" brings back a fresh, empty form.
+ * form's place; "Add another" brings back a fresh, empty form.
  */
 export function SubmitBox(props: Props) {
   const [round, setRound] = useState(0);
