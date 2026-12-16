@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
+import { DeleteStoryButton } from "@/components/DeleteStoryButton";
 import { PageHeader } from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/admin";
-import { catalogLabel, PAPER_LABELS, PAPERS, TAGS, type Prompt, type Story } from "@/lib/stories";
+import {
+  catalogLabel,
+  DELETABLE_TYPES,
+  isDeletable,
+  PAPER_LABELS,
+  PAPERS,
+  storyName,
+  TAGS,
+  type Prompt,
+  type Story,
+} from "@/lib/stories";
 import {
   createFamousStory,
   createLongViewStory,
   createPrompt,
+  deleteStory,
   setActivePrompt,
   signOut,
   updateStory,
@@ -73,22 +85,35 @@ function WentNowhereCheckbox({ checked = false }: { checked?: boolean }) {
   );
 }
 
+function StoryMeta({ story }: { story: Story }) {
+  const community = story.type === "community";
+  return (
+    <div className="admin-meta">
+      <span className="admin-pill">{story.type}</span>
+      {community && (
+        <span>{story.catalog_no !== null ? catalogLabel(story.catalog_no) : "No number until approved"}</span>
+      )}
+      {community && <span>· {story.paper ? PAPER_LABELS[story.paper] : "Plain"} paper</span>}
+      {story.type === "famous" && story.went_nowhere && <span>· went nowhere</span>}
+      {story.age_range && <span>· {story.age_range}</span>}
+      <span>{new Date(story.created_at).toLocaleString("en-US")}</span>
+      {story.status !== "pending" && <span>· {story.tried_too_count} tried too</span>}
+    </div>
+  );
+}
+
+/** Community and long view only: famous clippings can only be unpublished. */
+function DeleteControl({ story }: { story: Story }) {
+  if (!isDeletable(story.type)) return null;
+  return <DeleteStoryButton id={story.id} name={storyName(story)} action={deleteStory} />;
+}
+
 function StoryEditor({ story }: { story: Story }) {
   const isPending = story.status === "pending";
   const community = story.type === "community";
   return (
     <li className="admin-card">
-      <div className="admin-meta">
-        <span className="admin-pill">{story.type}</span>
-        {community && (
-          <span>{story.catalog_no !== null ? catalogLabel(story.catalog_no) : "No number until approved"}</span>
-        )}
-        {community && <span>· {story.paper ? PAPER_LABELS[story.paper] : "Plain"} paper</span>}
-        {story.type === "famous" && story.went_nowhere && <span>· went nowhere</span>}
-        {story.age_range && <span>· {story.age_range}</span>}
-        <span>{new Date(story.created_at).toLocaleString("en-US")}</span>
-        {!isPending && <span>· {story.tried_too_count} tried too</span>}
-      </div>
+      <StoryMeta story={story} />
       <ActionForm action={updateStory}>
         <input type="hidden" name="id" value={story.id} />
         <input type="hidden" name="type" value={story.type} />
@@ -198,6 +223,19 @@ function StoryEditor({ story }: { story: Story }) {
           )}
         </div>
       </ActionForm>
+      <DeleteControl story={story} />
+    </li>
+  );
+}
+
+/** A rejected or unpublished story: hidden from the site, kept until deleted. */
+function RejectedCard({ story }: { story: Story }) {
+  return (
+    <li className="admin-card">
+      <StoryMeta story={story} />
+      <p className="admin-text">{story.what_tried}</p>
+      {story.what_happened && <p className="admin-text muted">{story.what_happened}</p>}
+      <DeleteControl story={story} />
     </li>
   );
 }
@@ -205,7 +243,7 @@ function StoryEditor({ story }: { story: Story }) {
 export default async function AdminPage() {
   const supabase = await requireAdmin();
 
-  const [pendingRes, approvedRes, promptsRes] = await Promise.all([
+  const [pendingRes, approvedRes, rejectedRes, promptsRes] = await Promise.all([
     supabase
       .from("stories")
       .select("*")
@@ -217,6 +255,14 @@ export default async function AdminPage() {
       .eq("status", "approved")
       .order("approved_at", { ascending: false })
       .limit(30),
+    // Famous clippings can't be deleted, so only the types that can are listed.
+    supabase
+      .from("stories")
+      .select("*", { count: "exact" })
+      .eq("status", "rejected")
+      .in("type", [...DELETABLE_TYPES])
+      .order("created_at", { ascending: false })
+      .limit(30),
     supabase
       .from("prompts")
       .select("*")
@@ -224,11 +270,13 @@ export default async function AdminPage() {
       .limit(20),
   ]);
 
-  const error = pendingRes.error ?? approvedRes.error ?? promptsRes.error;
+  const error = pendingRes.error ?? approvedRes.error ?? rejectedRes.error ?? promptsRes.error;
   if (error) throw error;
 
   const pending = (pendingRes.data ?? []) as Story[];
   const approved = (approvedRes.data ?? []) as Story[];
+  const rejected = (rejectedRes.data ?? []) as Story[];
+  const rejectedCount = rejectedRes.count ?? rejected.length;
   const prompts = (promptsRes.data ?? []) as Prompt[];
 
   return (
@@ -457,6 +505,24 @@ export default async function AdminPage() {
             <ul className="admin-list admin-grid">
               {approved.map((s) => (
                 <StoryEditor key={s.id} story={s} />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="admin-section">
+          <h2 className="section-head">Rejected ({rejectedCount})</h2>
+          <p className="muted small">
+            Rejected and unpublished community and long view posts. They stay in
+            the database, hidden from the site, until you delete them.
+            {rejectedCount > rejected.length && ` Showing the newest ${rejected.length}.`}
+          </p>
+          {rejected.length === 0 ? (
+            <p className="muted">None.</p>
+          ) : (
+            <ul className="admin-list admin-grid">
+              {rejected.map((s) => (
+                <RejectedCard key={s.id} story={s} />
               ))}
             </ul>
           )}

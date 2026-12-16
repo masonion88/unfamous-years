@@ -1376,6 +1376,34 @@ textarea.input {
   flex: 1;
 }
 
+/* A rejected story's text, read-only. */
+.admin-text {
+  margin: 0;
+  font: var(--type-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Delete permanently: set apart below the card's other buttons, and in two
+   steps (the question, then Delete or Cancel). */
+.admin-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  padding-top: var(--space-md);
+  border-top: var(--space-border-light) dashed var(--color-ink-muted);
+}
+
+.admin-delete-question {
+  margin: 0;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  color: var(--color-red);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Phones (below breakpoint.phone) ---------- */
 
 @media (max-width: 479.98px) {

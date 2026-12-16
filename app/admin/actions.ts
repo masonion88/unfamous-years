@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { AGE_RANGES, PAPERS, TAGS } from "@/lib/stories";
+import { AGE_RANGES, DELETABLE_TYPES, PAPERS, TAGS } from "@/lib/stories";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState = { ok?: string; error?: string };
@@ -123,6 +123,40 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
   return {
     ok: intent === "approve" ? "Approved." : intent === "reject" ? "Rejected." : "Saved.",
   };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Deletes a community or long view story for good, in any status. Checked the
+ * same way as approve and reject: requireAdmin() here, then RLS in the
+ * database ("Admin can delete stories"), so a forged request from anyone else
+ * deletes nothing.
+ * - Famous clippings can only be unpublished: the delete is limited to the
+ *   other two types here, whatever the form sends.
+ * - The story's stamps (tried_too rows) go with it: on delete cascade.
+ * - Its catalog number came from a sequence, so it is never handed out again.
+ */
+export async function deleteStory(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await requireAdmin();
+  const id = text(formData, "id");
+  if (!UUID.test(id)) return { error: "That story wasn't found." };
+
+  const { data, error } = await supabase
+    .from("stories")
+    .delete()
+    .eq("id", id)
+    .in("type", [...DELETABLE_TYPES])
+    .select("id");
+  if (error) return { error: error.message };
+  if (!data || data.length === 0) {
+    return {
+      error: "Nothing was deleted. It's already gone, or it's a famous clipping, which can only be unpublished.",
+    };
+  }
+
+  refresh();
+  return { ok: "Deleted." };
 }
 
 export async function createFamousStory(_prev: ActionState, formData: FormData): Promise<ActionState> {

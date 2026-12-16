@@ -49,25 +49,53 @@ development-only: production builds answer it with the 404 page.
 npm test
 ```
 
-Runs the `tests/*.local.test.ts` files against the real migrations in an
-in-process Postgres (PGlite), with Supabase's roles and default grants stubbed
-in. It needs no Docker and no Supabase project. It proves that anon:
+Runs every test except `tests/*.supabase.test.ts`. The database tests run the
+real migrations in an in-process Postgres (PGlite), with Supabase's roles and
+default grants stubbed in. It needs no Docker and no Supabase project, and it
+never reaches one, even with keys in `.env.local`. It proves that anon:
 
 - cannot read pending or rejected rows
 - cannot insert an approved or famous row, or set `tried_too_count`, `approved_at`, `person`, `sources`, `catalog_no` or `went_nowhere`
 - cannot update or delete any row
 - cannot call the server-only RPCs
 
-It also checks the admin and non-admin signed-in cases, the tap cap, the 3-a-day
-limit and the feed mix.
+It also checks the admin and non-admin signed-in cases, the admin's delete (only
+the admin, never a famous clipping, stamps go too, catalog numbers never reused),
+the tap cap, the 3-a-day limit and the feed mix.
 
 ```bash
 npm run test:supabase
 ```
 
-Runs the same anon checks over the real Data API against whatever project is in
-`.env.local`. It is skipped if the keys are missing. It creates and then deletes
-rows tagged `rls-test-…`, so point it at a test project.
+The only command that runs `tests/*.supabase.test.ts`: the same anon checks over
+the real Data API, against whatever project is in `.env.local`. It is skipped if
+the keys are missing. It creates and then deletes rows tagged `rls-test-…`, and
+the approved one takes a catalog number that is never given back. Point it at a
+test project, never the live one.
+
+## Admin
+
+`/admin` (sign in as the admin user from Setup) has the pending queue, the
+weekly prompt, forms for famous and long view stories, the newest 30 approved
+stories and the newest 30 rejected ones.
+
+- **Approve** publishes a pending story. A community story gets the next catalog
+  number on its first approval and keeps it.
+- **Save edits** overwrites the text. No history is kept.
+- **Reject** (pending) and **Unpublish** (approved) both set the status to
+  `rejected`. The story leaves the site but stays in the database, listed under
+  Rejected.
+- **Delete permanently** removes a community or long view story for good, in any
+  status. It takes two presses on the page, with no browser dialog: the first
+  asks "Really delete No. 0012? This can't be undone." (or quotes the first few
+  words if there's no number), and only Delete sends it. The story's stamps go
+  with it (`on delete cascade`). Its catalog number leaves a gap and is never
+  handed out again.
+- Famous clippings can't be deleted, only unpublished.
+
+Every admin action checks the signed-in user on the server with
+`requireAdmin()` (`lib/admin.ts`), and RLS checks again in the database
+(`private.admins`), so a request from anyone else changes nothing.
 
 ## How it fits together
 
@@ -92,3 +120,5 @@ are no analytics and no cookies outside `/admin`.
 - Long-view interviews reuse `person`/`period` for "first name, decade". The spec
   lists those columns as famous-only.
 - The feed shows the newest 100 stories, with no pagination yet.
+- The admin lists only the newest 30 approved and 30 rejected stories. Older
+  ones need the Supabase dashboard.

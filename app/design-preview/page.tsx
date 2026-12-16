@@ -10,6 +10,7 @@ import type { PileStory } from "@/components/StoryStrip";
 import { SubmitIntro } from "@/components/SubmitIntro";
 import { getActivePrompt, getFeed } from "@/lib/feed";
 import { issueNumber, mixFeed, mixPile, weekOf } from "@/lib/stories";
+import { DemoDelete } from "./DemoDelete";
 import { DemoSubmitForm } from "./DemoSubmitForm";
 import { PressSamples } from "./PressSamples";
 import { paperSamples, sampleStories } from "./samples";
@@ -106,6 +107,17 @@ export default async function DesignPreviewPage() {
           <SubmitIntro as="h2" prompt={promptText} />
           <DemoSubmitForm />
         </div>
+
+        <section className="admin-section" aria-labelledby="admin-delete-head">
+          <h2 id="admin-delete-head" className="section-head">
+            Admin: delete permanently
+          </h2>
+          <p className="muted small">
+            Preview: the first press asks, with the catalog number or the first few words. Delete
+            here sends nothing.
+          </p>
+          <DemoDelete />
+        </section>
 
         <StoryPile id="pile-clippings" title="Every clipping" note="">
           <PileNote>Preview: all {famous.length} seeded famous stories.</PileNote>

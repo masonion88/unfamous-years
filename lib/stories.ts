@@ -43,6 +43,28 @@ export function catalogLabel(catalogNo: number): string {
   return `No. ${String(catalogNo).padStart(4, "0")}`;
 }
 
+/**
+ * The types the admin can delete for good. Famous clippings aren't here: they
+ * can only be unpublished.
+ */
+export const DELETABLE_TYPES = ["community", "long_view"] as const satisfies readonly StoryType[];
+
+export function isDeletable(type: StoryType): boolean {
+  return (DELETABLE_TYPES as readonly StoryType[]).includes(type);
+}
+
+/**
+ * What the admin's delete question calls a story: its catalog number if it
+ * has one (`No. 0012`), otherwise its first few words in quotes.
+ */
+export function storyName(story: Pick<Story, "catalog_no" | "what_tried">, words = 5): string {
+  if (story.catalog_no !== null) return catalogLabel(story.catalog_no);
+  const all = story.what_tried.trim().split(/\s+/).filter(Boolean);
+  if (all.length <= words) return `“${all.join(" ")}”`;
+  // Cut mid-sentence: drop trailing punctuation before the ellipsis.
+  return `“${all.slice(0, words).join(" ").replace(/[\s,;:.!?…–—-]+$/u, "")}…”`;
+}
+
 export type Prompt = {
   id: string;
   text: string;
