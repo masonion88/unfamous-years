@@ -104,6 +104,20 @@ export function storyName(story: Pick<Story, "catalog_no" | "what_tried">, words
   return `“${all.slice(0, words).join(" ").replace(/[\s,;:.!?…–—-]+$/u, "")}…”`;
 }
 
+/**
+ * A letter's last line, from its permission date: "Shared with permission,
+ * December 2026". Only the month and year show, read in UTC so a date never
+ * slips into the month before.
+ */
+export function permissionLine(date: string): string {
+  const month = new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return `Shared with permission, ${month}`;
+}
+
 export type Prompt = {
   id: string;
   text: string;

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { FeedStory } from "@/lib/feed";
-import { catalogLabel, charCount, longViewLabel } from "@/lib/stories";
+import { catalogLabel, charCount, longViewLabel, permissionLine } from "@/lib/stories";
 import { TriedTooButton } from "./TriedTooButton";
 
 /** Community stories longer than this get a wide strip (DESIGN.md, Broken grid). */
@@ -75,12 +75,71 @@ function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
 }
 
 /**
+ * A letter (DESIGN.md, Components > Story strip > Letter): the question, their
+ * answer exactly as sent, then who wrote it and when they said it could be
+ * shared. Two columns wide from 760px, like the long view.
+ */
+function Letter({ story, tape }: { story: PileStory; tape?: boolean }) {
+  const site = story.sources?.[0];
+  return (
+    <article className="strip strip-letter">
+      <Decoration tape={tape} />
+      <p className="strip-top">
+        <span className="letter-chip">Letter</span>
+      </p>
+      <p className="letter-question">
+        <span className="letter-q">Q:</span> <Unbroken text={story.what_tried} />
+      </p>
+      {/* Their words as sent, never edited: line breaks and blank lines kept. */}
+      <p className="strip-story letter-answer">
+        <Unbroken text={story.what_happened ?? ""} />
+      </p>
+      <p className="letter-signature">
+        {/* The dash stays with the name. */}
+        {"\u2014\u00a0"}
+        <strong>
+          {site ? (
+            <a href={site} target="_blank" rel="noopener noreferrer" title={hostname(site)}>
+              {story.person}
+            </a>
+          ) : (
+            story.person
+          )}
+        </strong>
+        {story.description && <>, {story.description}</>}
+      </p>
+      {story.permission_date && <p className="letter-permission">{permissionLine(story.permission_date)}</p>}
+      <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
+    </article>
+  );
+}
+
+/**
+ * Text that never breaks inside a word: a hyphenated word ("non-fiction")
+ * and a word with a spaced dash after it ("it -") each stay on one line, so
+ * no line starts with a dash. The characters are exactly the text's.
+ */
+function Unbroken({ text }: { text: string }) {
+  return text.split(/(\S+-\S+|\S+ -(?= ))/).map((piece, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="nowrap">
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
+  );
+}
+
+/**
  * One story in the pile (DESIGN.md, Components > Story strip). The variant
- * follows the story: clippings for famous stories, wide for long-view stories
- * and community stories over 140 characters, inverse when the caller says so.
+ * follows the story: clippings for famous stories, letters for letters, wide
+ * for long-view stories and community stories over 140 characters, inverse
+ * when the caller says so.
  */
 export function StoryStrip({ story, inverse, tape }: { story: PileStory } & StripOptions) {
   if (story.type === "famous") return <Clipping story={story} tape={tape} />;
+  if (story.type === "letter") return <Letter story={story} tape={tape} />;
 
   const longView = story.type === "long_view";
   // Paper is for community stories only (the database enforces it too).

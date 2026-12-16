@@ -362,6 +362,26 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.none}"
     height: "{spacing.tap}"
+  strip-letter:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.story}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.strip-padding}"
+  letter-chip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.sm}"
+  letter-question:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
+  letter-permission:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label}"
   clipping-chip:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-light}"
@@ -975,6 +995,20 @@ Strip variants:
     s ("THE 1970s").
   - The story is in Courier Prime **italic**, `story-long` (fluid 22–28px),
     at most 680px wide.
+- **Letter** (`strip-letter`): an answer from someone emailed one question,
+  under their own name, with their written permission. A typed letter on
+  plain `paper-light`, two columns wide from 760px like the long view.
+  - A `letter-chip` reading "Letter".
+  - "Q:" and the question in `letter-question` (label type, capitals), over
+    a 2px ink rule.
+  - Their answer in `story` (Courier Prime, upright), at most 680px wide,
+    **exactly as sent**: never edited, line breaks and blank lines kept.
+  - "— Name, description", the name in bold and linked to their site if
+    they have one, then the `letter-permission` line: "Shared with
+    permission, December 2026".
+  - No catalog number. The stamp button as on every strip.
+  - No line breaks inside a word: a hyphenated word ("non-fiction") and a
+    word with a spaced dash after it stay on one line.
 - **Tape** (`tape`): on about 1 in 4 strips, purely decorative (see Shapes).
 
 **Papers** (`strip-paper-*`). The poster can pick the paper their scrap is on.

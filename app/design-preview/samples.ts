@@ -1,5 +1,6 @@
 import type { PileStory } from "@/components/StoryStrip";
 import { PAPERS, type Paper } from "@/lib/stories";
+import { LETTERS } from "@/scripts/letters.mjs";
 
 /**
  * Sample community and long-view stories for /design-preview. Made up, never
@@ -147,3 +148,12 @@ export const PRESSED_IDS = [
   "preview-paper-receipt",
   "preview-paper-sticky",
 ];
+
+/** The seeded letters (scripts/letters.mjs) as strips, the way the pile will show them. */
+export function seededLetters(): PileStory[] {
+  return LETTERS.map((letter, i) => ({
+    ...sample(0, { ...letter, type: "letter", tried_too_count: [3, 0, 12][i] ?? 0 }),
+    id: `preview-letter-${i}`,
+    catalog_no: null,
+  }));
+}

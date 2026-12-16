@@ -337,7 +337,8 @@
 
 @media (min-width: 760px) {
   /* breakpoint.wide */
-  .strip-wide {
+  .strip-wide,
+  .strip-letter {
     grid-column: span 2;
   }
 }
@@ -419,7 +420,8 @@
   background-color: var(--color-newsprint);
 }
 
-.clipping-chip {
+.clipping-chip,
+.letter-chip {
   display: inline-block;
   padding: var(--space-xs) var(--space-sm);
   font: var(--type-label);
@@ -497,6 +499,46 @@
   justify-content: center;
   min-width: var(--space-tap);
   min-height: var(--space-tap);
+}
+
+/* Letter: a typed letter on plain paper. The question sits above a rule like
+   a memo's subject line; the answer is the strip's own Courier Prime, at most
+   680px wide, with its line breaks kept (.strip-story). */
+.letter-question {
+  max-width: var(--space-measure-wide);
+  margin: 0 0 var(--space-md);
+  padding-bottom: var(--space-sm);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border-bottom: var(--space-border-light) solid var(--color-ink);
+}
+
+.letter-q {
+  color: var(--color-ink);
+}
+
+.letter-answer {
+  max-width: var(--space-measure-wide);
+}
+
+.letter-signature {
+  max-width: var(--space-measure-wide);
+  margin: 0 0 var(--space-sm);
+}
+
+.letter-permission {
+  margin: 0 0 calc(var(--space-sm) + var(--space-md));
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* A hyphenated word, or a word and the spaced dash after it, on one line. */
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Tape straddles the top edge, off-centre, and always left of the SAME HERE

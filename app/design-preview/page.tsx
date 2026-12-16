@@ -14,7 +14,7 @@ import { FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 import { DemoDelete } from "./DemoDelete";
 import { DemoSubmitForm } from "./DemoSubmitForm";
 import { PressSamples } from "./PressSamples";
-import { paperSamples, sampleStories } from "./samples";
+import { paperSamples, sampleStories, seededLetters } from "./samples";
 
 // Every component and state on one page, including ones the live site rarely
 // shows (pressed, inverse, empty, RECEIVED), without writing anything. Not
@@ -125,6 +125,14 @@ export default async function DesignPreviewPage() {
           </p>
           <DemoDelete />
         </section>
+
+        <StoryPile id="pile-letters" title="Every letter" note="">
+          <PileNote>
+            Preview: the {seededLetters().length} seeded letters (scripts/letters.mjs), not yet on the
+            live site. Each answer is exactly as sent.
+          </PileNote>
+          <StoryGrid stories={seededLetters()} />
+        </StoryPile>
 
         <StoryPile id="pile-clippings" title="Every clipping" note="">
           <PileNote>
