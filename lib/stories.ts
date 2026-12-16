@@ -65,7 +65,7 @@ export function catalogLabel(catalogNo: number): string {
  * The types the admin can delete for good. Famous clippings aren't here: they
  * can only be unpublished.
  */
-export const DELETABLE_TYPES = ["community", "long_view"] as const satisfies readonly StoryType[];
+export const DELETABLE_TYPES = ["community", "long_view", "letter"] as const satisfies readonly StoryType[];
 
 export function isDeletable(type: StoryType): boolean {
   return (DELETABLE_TYPES as readonly StoryType[]).includes(type);
@@ -73,7 +73,8 @@ export function isDeletable(type: StoryType): boolean {
 
 /**
  * What the admin's delete question calls a story: its catalog number if it
- * has one (`No. 0012`), otherwise its first few words in quotes.
+ * has one (`No. 0012`), a letter's writer ("the letter from Ryan North"),
+ * otherwise its first few words in quotes.
  */
 const NBSP = "\u00a0";
 
@@ -96,8 +97,12 @@ export function longViewLabel(story: Pick<Story, "person" | "period" | "age_rang
   return ["The long view", who, when].filter((part): part is string => Boolean(part));
 }
 
-export function storyName(story: Pick<Story, "catalog_no" | "what_tried">, words = 5): string {
+export function storyName(
+  story: Pick<Story, "catalog_no" | "what_tried"> & Partial<Pick<Story, "type" | "person">>,
+  words = 5,
+): string {
   if (story.catalog_no !== null) return catalogLabel(story.catalog_no);
+  if (story.type === "letter" && story.person) return `the letter from ${story.person}`;
   const all = story.what_tried.trim().split(/\s+/).filter(Boolean);
   if (all.length <= words) return `“${all.join(" ")}”`;
   // Cut mid-sentence: drop trailing punctuation before the ellipsis.

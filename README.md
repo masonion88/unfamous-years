@@ -100,7 +100,7 @@ The test never reads the live keys, and `npm test` never runs it.
 ## Admin
 
 `/admin` (sign in as the admin user from Setup) has the pending queue, the
-weekly prompt, forms for famous and long view stories, the newest 30 approved
+weekly prompt, forms for famous and long view stories and letters, the newest 30 approved
 stories and the newest 30 rejected ones.
 
 - **Approve** publishes a pending story. A community story gets the next catalog
@@ -109,8 +109,8 @@ stories and the newest 30 rejected ones.
 - **Reject** (pending) and **Unpublish** (approved) both set the status to
   `rejected`. The story leaves the site but stays in the database, listed under
   Rejected.
-- **Delete permanently** removes a community or long view story for good, in any
-  status. It takes two presses on the page, with no browser dialog: the first
+- **Delete permanently** removes a community or long view story, or a letter, for
+  good, in any status. It takes two presses on the page, with no browser dialog: the first
   asks "Really delete No. 0012? This can't be undone." (or quotes the first few
   words if there's no number), and only Delete sends it. The story's stamps go
   with it (`on delete cascade`). Its catalog number leaves a gap and is never
@@ -122,6 +122,13 @@ stories and the newest 30 rejected ones.
   goes to the pending queue like every story; approve it there. Bands above 60+
   need `0004_long_view_age_bands.sql`. Until that runs, the form says so and
   only 60+ saves.
+- **Letter** adds someone's answer to an emailed question: their name, one line
+  about them, the question, their answer, a link (optional) and the month they
+  gave permission. It needs the "I have their written permission to publish
+  this" box. **Publish now** puts it on the pile; otherwise it waits in the
+  pending queue. A letter can't be edited afterwards, only approved, unpublished
+  or deleted. To fix a wrong paste, delete it and add it again. Letters need
+  `0005_letters.sql`; until that runs, the form says so and saves nothing.
 
 Every admin action checks the signed-in user on the server with
 `requireAdmin()` (`lib/admin.ts`), and RLS checks again in the database

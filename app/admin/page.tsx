@@ -7,6 +7,7 @@ import {
   catalogLabel,
   DELETABLE_TYPES,
   isDeletable,
+  permissionLine,
   LONG_VIEW_BANDS,
   PAPER_LABELS,
   PAPERS,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/stories";
 import {
   createFamousStory,
+  createLetter,
   createLongViewStory,
   createPrompt,
   deleteStory,
@@ -103,13 +105,63 @@ function StoryMeta({ story }: { story: Story }) {
   );
 }
 
-/** Community and long view only: famous clippings can only be unpublished. */
+/** Not for famous clippings, which can only be unpublished. */
 function DeleteControl({ story }: { story: Story }) {
   if (!isDeletable(story.type)) return null;
   return <DeleteStoryButton id={story.id} name={storyName(story)} action={deleteStory} />;
 }
 
+/** A letter's contents, read-only: it's the writer's own words. */
+function LetterText({ story }: { story: Story }) {
+  const link = story.sources?.[0];
+  return (
+    <>
+      <p className="admin-text muted">Q: {story.what_tried}</p>
+      <p className="admin-text">{story.what_happened}</p>
+      <p className="admin-text">
+        {"\u2014\u00a0"}
+        {story.person}, {story.description}
+      </p>
+      {link && (
+        <p className="admin-text">
+          <a href={link} target="_blank" rel="noopener noreferrer">
+            {link}
+          </a>
+        </p>
+      )}
+      {story.permission_date && <p className="muted small">{permissionLine(story.permission_date)}</p>}
+    </>
+  );
+}
+
+/** A pending or approved letter: it can be published or not, never edited. */
+function LetterCard({ story }: { story: Story }) {
+  const isPending = story.status === "pending";
+  return (
+    <li className="admin-card">
+      <StoryMeta story={story} />
+      <LetterText story={story} />
+      <ActionForm action={updateStory}>
+        <input type="hidden" name="id" value={story.id} />
+        <input type="hidden" name="type" value={story.type} />
+        <div className="admin-actions">
+          {isPending && (
+            <button type="submit" name="intent" value="approve" className="button-primary">
+              Approve
+            </button>
+          )}
+          <button type="submit" name="intent" value="reject" className="button-danger">
+            {isPending ? "Reject" : "Unpublish"}
+          </button>
+        </div>
+      </ActionForm>
+      <DeleteControl story={story} />
+    </li>
+  );
+}
+
 function StoryEditor({ story }: { story: Story }) {
+  if (story.type === "letter") return <LetterCard story={story} />;
   const isPending = story.status === "pending";
   const community = story.type === "community";
   return (
@@ -234,8 +286,14 @@ function RejectedCard({ story }: { story: Story }) {
   return (
     <li className="admin-card">
       <StoryMeta story={story} />
-      <p className="admin-text">{story.what_tried}</p>
-      {story.what_happened && <p className="admin-text muted">{story.what_happened}</p>}
+      {story.type === "letter" ? (
+        <LetterText story={story} />
+      ) : (
+        <>
+          <p className="admin-text">{story.what_tried}</p>
+          {story.what_happened && <p className="admin-text muted">{story.what_happened}</p>}
+        </>
+      )}
       <DeleteControl story={story} />
     </li>
   );
@@ -502,6 +560,78 @@ export default async function AdminPage() {
                 </div>
               </ActionForm>
             </div>
+
+            <div className="admin-card">
+              <h3>Letter</h3>
+              <p className="muted small">
+                An answer from someone you emailed one question. Paste it
+                exactly as they wrote it: letters can&apos;t be edited after
+                this, only unpublished or deleted.
+              </p>
+              <ActionForm action={createLetter}>
+                <input
+                  className="input"
+                  type="text"
+                  name="person"
+                  placeholder="Their name"
+                  required
+                  aria-label="Their name"
+                />
+                <input
+                  className="input"
+                  type="text"
+                  name="description"
+                  placeholder="One line about them"
+                  required
+                  aria-label="One line about them"
+                />
+                <textarea
+                  className="input"
+                  name="what_tried"
+                  placeholder="Your question"
+                  required
+                  aria-label="Your question"
+                />
+                <textarea
+                  className="input input-tall"
+                  name="what_happened"
+                  placeholder="Their answer, exactly as sent"
+                  required
+                  aria-label="Their answer"
+                />
+                <input
+                  className="input"
+                  type="url"
+                  name="link"
+                  placeholder="Their website (optional)"
+                  aria-label="Their website"
+                />
+                <label className="form-field">
+                  <span className="field-label">Month they gave permission</span>
+                  <input
+                    className="input"
+                    type="month"
+                    name="permission_month"
+                    placeholder="2026-12"
+                    pattern="\d{4}-\d{2}"
+                    required
+                  />
+                </label>
+                <label className="consent">
+                  <input type="checkbox" name="permission" required />
+                  <span>I have their written permission to publish this</span>
+                </label>
+                <label className="consent">
+                  <input type="checkbox" name="publish" defaultChecked />
+                  <span>Publish now</span>
+                </label>
+                <div>
+                  <button type="submit" className="button-primary">
+                    Add letter
+                  </button>
+                </div>
+              </ActionForm>
+            </div>
           </div>
         </section>
 
@@ -521,8 +651,8 @@ export default async function AdminPage() {
         <section className="admin-section">
           <h2 className="section-head">Rejected ({rejectedCount})</h2>
           <p className="muted small">
-            Rejected and unpublished community and long view posts. They stay in
-            the database, hidden from the site, until you delete them.
+            Rejected and unpublished community and long view posts, and letters.
+            They stay in the database, hidden from the site, until you delete them.
             {rejectedCount > rejected.length && ` Showing the newest ${rejected.length}.`}
           </p>
           {rejected.length === 0 ? (

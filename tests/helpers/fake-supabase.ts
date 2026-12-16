@@ -9,7 +9,7 @@ export type FakeState = {
   db: PGlite | null;
   /** The signed-in user, or null when signed out. */
   userId: string | null;
-  /** Writes (insert, delete) that reached the database. */
+  /** Writes (insert, update, delete) that reached the database. */
   writes: number;
 };
 
@@ -42,6 +42,7 @@ export function fakeServerClient(state: FakeState) {
       if (table !== "stories") throw new Error(`unexpected table ${table}`);
       const where: string[] = [];
       const params: unknown[] = [];
+      let write = "delete from public.stories";
       const query = {
         insert: (row: Record<string, unknown>) => {
           state.writes++;
@@ -55,9 +56,22 @@ export function fakeServerClient(state: FakeState) {
           ).then(({ error }) => ({ data: null, error }));
         },
         delete: () => query,
+        update: (patch: Record<string, unknown>) => {
+          const set = Object.entries(patch).map(([column, value]) => {
+            params.push(value);
+            return `${column} = $${params.length}`;
+          });
+          write = `update public.stories set ${set.join(", ")}`;
+          return query;
+        },
         eq: (column: string, value: unknown) => {
           params.push(value);
           where.push(`${column} = $${params.length}`);
+          return query;
+        },
+        neq: (column: string, value: unknown) => {
+          params.push(value);
+          where.push(`${column} <> $${params.length}`);
           return query;
         },
         in: (column: string, values: unknown[]) => {
@@ -68,8 +82,7 @@ export function fakeServerClient(state: FakeState) {
         select: (columns: string) => {
           state.writes++;
           return attempt(async () =>
-            (await run(`delete from public.stories where ${where.join(" and ")} returning ${columns}`, params))
-              .rows,
+            (await run(`${write} where ${where.join(" and ")} returning ${columns}`, params)).rows,
           );
         },
       };

@@ -207,6 +207,11 @@ describe("the delete question's name for a story", () => {
     expect(storyName({ catalog_no: 7, what_tried: "Anything at all" })).toBe("No. 0007");
   });
 
+  it("is a letter's writer", () => {
+    const letter = { catalog_no: null, type: "letter", what_tried: "What did a day look like?" } as const;
+    expect(storyName({ ...letter, person: "Ryan North" })).toBe("the letter from Ryan North");
+  });
+
   it("is otherwise the first few words, in quotes", () => {
     expect(storyName({ catalog_no: null, what_tried: "Took a pottery class." })).toBe(
       "“Took a pottery class.”",

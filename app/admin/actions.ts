@@ -76,12 +76,8 @@ export async function signOut() {
 // Moderation
 // ---------------------------------------------------------------------------
 
-export async function updateStory(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const supabase = await requireAdmin();
-  const id = text(formData, "id");
-  const type = text(formData, "type");
-  const intent = text(formData, "intent");
-
+/** What the edit form changes about a story, by its type, or what's wrong with it. */
+function storyEdits(type: string, formData: FormData): { patch: Record<string, unknown> } | { error: string } {
   const whatTried = text(formData, "what_tried");
   if (!whatTried) return { error: "“What did you try” can't be empty." };
 
@@ -108,6 +104,25 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
     // Famous stories only (the database enforces it too). Unticked is empty.
     patch.went_nowhere = formData.get("went_nowhere") === "on" ? true : null;
   }
+  return { patch };
+}
+
+/**
+ * Approve, reject or save a story. A letter is the writer's own words, so it
+ * is never edited: only its status changes, whatever the form sends, and a
+ * form for any other type never touches a letter.
+ */
+export async function updateStory(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await requireAdmin();
+  const id = text(formData, "id");
+  const type = text(formData, "type");
+  const intent = text(formData, "intent");
+  const letter = type === "letter";
+
+  if (letter && intent !== "approve" && intent !== "reject") return { error: "A letter can't be edited." };
+  const edits = letter ? { patch: {} as Record<string, unknown> } : storyEdits(type, formData);
+  if ("error" in edits) return edits;
+  const { patch } = edits;
 
   if (intent === "approve") {
     patch.status = "approved";
@@ -116,8 +131,10 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
     patch.status = "rejected";
   }
 
-  const { error } = await supabase.from("stories").update(patch).eq("id", id);
+  const update = supabase.from("stories").update(patch).eq("id", id);
+  const { data, error } = await (letter ? update.eq("type", "letter") : update.neq("type", "letter")).select("id");
   if (error) return { error: error.message };
+  if (!data || data.length === 0) return { error: "Nothing was saved: that story wasn't found." };
 
   refresh();
   return {
@@ -128,12 +145,12 @@ export async function updateStory(_prev: ActionState, formData: FormData): Promi
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Deletes a community or long view story for good, in any status. Checked the
- * same way as approve and reject: requireAdmin() here, then RLS in the
- * database ("Admin can delete stories"), so a forged request from anyone else
- * deletes nothing.
+ * Deletes a community or long view story, or a letter, for good, in any
+ * status. Checked the same way as approve and reject: requireAdmin() here,
+ * then RLS in the database ("Admin can delete stories"), so a forged request
+ * from anyone else deletes nothing.
  * - Famous clippings can only be unpublished: the delete is limited to the
- *   other two types here, whatever the form sends.
+ *   other types here, whatever the form sends.
  * - The story's stamps (tried_too rows) go with it: on delete cascade.
  * - Its catalog number came from a sequence, so it is never handed out again.
  */
@@ -225,6 +242,57 @@ export async function createLongViewStory(_prev: ActionState, formData: FormData
 
   refresh();
   return { ok: "Saved to the pending queue. Approve it there to publish it." };
+}
+
+/** "2026-12", from <input type="month"> (or typed, where it's a plain box). */
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * A letter: someone's answer to one emailed question, under their own name.
+ * Only with their written permission (the box is required; the month they
+ * gave it is stored and shown). The answer is saved as pasted: only the
+ * browser's line endings are put back to plain ones, and blank space around
+ * the whole thing is dropped.
+ */
+export async function createLetter(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await requireAdmin();
+  const person = text(formData, "person");
+  const description = text(formData, "description");
+  const question = text(formData, "what_tried").replace(/\r\n?/g, "\n");
+  const answer = text(formData, "what_happened").replace(/\r\n?/g, "\n");
+  const sources = parseSources(text(formData, "link"));
+  const month = text(formData, "permission_month");
+  const publish = formData.get("publish") === "on";
+
+  if (formData.get("permission") !== "on") {
+    return { error: "Only add letters you have written permission to publish." };
+  }
+  if (!person || !description || !question || !answer) {
+    return { error: "Name, description, question and answer are required." };
+  }
+  if (!sources || sources.length > 1) return { error: "The link must be one http(s) address, or empty." };
+  if (!MONTH.test(month)) return { error: "Add the month they gave permission, like 2026-12." };
+
+  const { error } = await supabase.from("stories").insert({
+    type: "letter",
+    person,
+    description,
+    what_tried: question,
+    what_happened: answer,
+    sources: sources.length > 0 ? sources : null,
+    permission_date: `${month}-01`,
+    status: publish ? "approved" : "pending",
+    approved_at: publish ? new Date().toISOString() : null,
+  });
+  // Until 0005_letters.sql runs, the database has neither the columns
+  // (PGRST204 from the API, 42703 from Postgres) nor the type.
+  if (error && (error.code === "PGRST204" || error.code === "42703" || error.message.includes("stories_type_check"))) {
+    return { error: "The database doesn't take letters yet (migration 0005 hasn't run)." };
+  }
+  if (error) return { error: error.message };
+
+  refresh();
+  return { ok: publish ? "Published." : "Saved to the pending queue." };
 }
 
 // ---------------------------------------------------------------------------
