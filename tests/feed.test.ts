@@ -8,6 +8,7 @@ import {
   PILE_MIN_STRIPS,
   weeklyClippings,
 } from "@/lib/stories";
+import { FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 
 const others = (n: number) => Array.from({ length: n }, (_, i) => `o${i}`);
 const famous = (n: number) => Array.from({ length: n }, (_, i) => `F${i}`);
@@ -50,15 +51,24 @@ const at = (hoursAgo: number) => new Date(Date.UTC(2026, 11, 14, 12) - hoursAgo 
 const scraps = (n: number): Card[] =>
   Array.from({ length: n }, (_, i) => ({ id: `s${i}`, went_nowhere: null, approved_at: at(i), created_at: at(i + 1) }));
 
+const fid = (i: number) => `F${String(i).padStart(2, "0")}`;
+
+/** The seeded clippings that went nowhere: F00–F07 (batch 2), F08, F11, F17. */
+const SEEDED_WENT_NOWHERE = FAMOUS_STORIES.flatMap((s, i) => (s.went_nowhere === true ? [fid(i)] : []));
+
 /**
- * 15 clippings, like the live seed, newest first. Three went nowhere: F02,
- * F07 and F11 by default (pass others to move them).
+ * Clippings, newest first (F00 the newest). By default, the seed in
+ * scripts/famous-stories.mjs: 23, of which 11 went nowhere. Pass a count and
+ * the ids that went nowhere to try other piles.
  */
-const clippings = (n = 15, wentNowhere = ["F02", "F07", "F11"]): Card[] =>
+const clippings = (n = FAMOUS_STORIES.length, wentNowhere = SEEDED_WENT_NOWHERE): Card[] =>
   Array.from({ length: n }, (_, i) => {
-    const id = `F${String(i).padStart(2, "0")}`;
+    const id = fid(i);
     return { id, went_nowhere: wentNowhere.includes(id) ? true : null, approved_at: at(500 + i), created_at: at(500 + i) };
   });
+
+/** 23 clippings whose 11 oldest went nowhere, so newest-first never reaches them. */
+const OLDEST_11 = Array.from({ length: 11 }, (_, i) => fid(12 + i));
 
 const ids = (cards: Card[]) => cards.map((c) => c.id);
 const isClipping = (c: Card) => c.id.startsWith("F");
@@ -132,11 +142,10 @@ describe("mixPile (the All view)", () => {
   });
 
   it("10 or more: whenever clippings show, at least one went nowhere", () => {
-    // The went-nowhere stories are the oldest, so newest-first never reaches them.
-    const pool = clippings(15, ["F12", "F13", "F14"]);
-    for (let n = 10; n <= 80; n++) {
+    const pool = clippings(23, OLDEST_11);
+    for (let n = 10; n <= 100; n++) {
       const shown = mixPile(scraps(n), pool, WEEK).stories.filter(isClipping);
-      expect(shown).toHaveLength(Math.min(15, Math.floor(n / 4)));
+      expect(shown).toHaveLength(Math.min(23, Math.floor(n / 4)));
       expect(shown.some(wentNowhere)).toBe(true);
       expect(new Set(ids(shown)).size).toBe(shown.length);
     }
@@ -152,8 +161,8 @@ describe("mixPile (the All view)", () => {
     expect(ids(shown)).toEqual(["F00", "F01", "F09"]);
   });
 
-  it("10 or more: picks the swapped-in clipping by the week, so it rotates", () => {
-    const pool = clippings(15, ["F12", "F13", "F14"]);
+  it("10 or more: picks the swapped-in clipping by the week, so it rotates through all 11", () => {
+    const pool = clippings(23, OLDEST_11);
     const swappedIn = (week: number) => {
       const shown = mixPile(scraps(12), pool, week).stories.filter(isClipping);
       expect(ids(shown).slice(0, 2)).toEqual(["F00", "F01"]);
@@ -161,7 +170,7 @@ describe("mixPile (the All view)", () => {
     };
     expect(swappedIn(WEEK)).toBe(swappedIn(WEEK));
     const seen = new Set(WEEKS.map(swappedIn));
-    expect([...seen].sort()).toEqual(["F12", "F13", "F14"]);
+    expect([...seen].sort()).toEqual(OLDEST_11);
   });
 
   it("with no clippings at all, 0 stories is just the empty-state strip", () => {
@@ -172,6 +181,41 @@ describe("mixPile (the All view)", () => {
     const pile = mixPile(scraps(2), clippings(3), WEEK);
     expect(pile.stories).toHaveLength(5);
     expect(pile.moreFamous).toBe(false);
+  });
+});
+
+describe("the seeded clippings' weekly rotation", () => {
+  const YEAR = WEEKS.slice(0, 52);
+  // Live ids are random UUIDs, and the weekly shuffle starts from id order, so
+  // try the seed under other ids too.
+  const pools = [clippings(), ...[1, 2, 3, 4].map((k) => clippings().map((c, i) => ({ ...c, id: fid((i * 7 + k * 5) % 23) })))];
+  const shownWentNowhere = (stories: number, pool: Card[], weeks: number[]) =>
+    new Set(weeks.flatMap((week) => ids(mixPile(scraps(stories), pool, week).stories.filter((c) => isClipping(c) && wentNowhere(c)))));
+
+  it("has 11 went-nowhere clippings out of 23", () => {
+    for (const pool of pools) {
+      expect(pool).toHaveLength(23);
+      expect(new Set(ids(pool)).size).toBe(23);
+      expect(pool.filter(wentNowhere)).toHaveLength(11);
+    }
+  });
+
+  it("0 stories: the 8 fill-in clippings show all 11 that went nowhere within a year, whatever the ids", () => {
+    for (const pool of pools) {
+      expect([...shownWentNowhere(0, pool, YEAR)].sort()).toEqual(ids(pool.filter(wentNowhere)).sort());
+    }
+  });
+
+  it("9 stories: so do the 2 fill-in clippings, which both went nowhere", () => {
+    for (const pool of pools) {
+      for (const week of YEAR) expect(mixPile(scraps(9), pool, week).stories.slice(9).every(wentNowhere)).toBe(true);
+      expect([...shownWentNowhere(9, pool, YEAR)].sort()).toEqual(ids(pool.filter(wentNowhere)).sort());
+    }
+  });
+
+  it("10 or more: batch 2 is the newest, so the clippings shown first all went nowhere", () => {
+    const shown = mixPile(scraps(32), clippings(), WEEK).stories.filter(isClipping);
+    expect(ids(shown)).toEqual(SEEDED_WENT_NOWHERE.slice(0, 8));
   });
 });
 
