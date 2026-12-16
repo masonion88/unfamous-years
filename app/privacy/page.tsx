@@ -60,11 +60,9 @@ export default function PrivacyPage() {
           <p>
             When you stamp a story, your browser remembers it on your device (local storage). To
             prevent repeat stamps, we also store a keyed, one-way hash of your IP address with that
-            story, and keep it until the story is deleted. It&apos;s the same hash the submission
-            limit uses. So while a submission&apos;s hash is still kept (see above), someone with
-            access to our database could match your stamps to a scrap sent from the same
-            connection at about the same time. After that, nothing links your stamps to anything
-            you&apos;ve submitted.
+            story, and keep it until the story is deleted. It isn&apos;t the hash the submission
+            limit uses: the two are made differently, so even someone with access to our database
+            can&apos;t match your stamps to anything you&apos;ve submitted.
           </p>
 
           <h2>Cookies and tracking</h2>

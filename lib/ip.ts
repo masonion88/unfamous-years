@@ -17,9 +17,18 @@ export async function getClientIp(): Promise<string> {
   );
 }
 
-/** Keyed hash, so stored values can't be reversed by hashing every IPv4 address. Raw IPs are never stored. */
-export function hashIp(ip: string): string {
+/** What an IP hash is for: the submission limit, or stamps. */
+export type IpHashPurpose = "submit" | "stamp";
+
+/**
+ * HMAC-SHA256 of `purpose:ip`, keyed with IP_HASH_SECRET. The key means a
+ * stored hash can't be reversed by hashing every IPv4 address. The purpose
+ * means the same IP hashes differently for the submission limit ("submit:")
+ * and for stamps ("stamp:"), so a stamp can't be matched to a submission.
+ * Raw IPs are never stored.
+ */
+export function hashIp(purpose: IpHashPurpose, ip: string): string {
   const secret = process.env.IP_HASH_SECRET;
   if (!secret) throw new Error("IP_HASH_SECRET is not set");
-  return createHmac("sha256", secret).update(ip).digest("hex");
+  return createHmac("sha256", secret).update(`${purpose}:${ip}`).digest("hex");
 }

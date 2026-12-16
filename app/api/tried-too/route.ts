@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "bad request" }, { status: 400 });
   }
 
-  const ipHash = hashIp(await getClientIp());
+  const ipHash = hashIp("stamp", await getClientIp());
   const { data, error } = await createServiceClient().rpc("record_tried_too", {
     p_story_id: storyId,
     p_ip_hash: ipHash,

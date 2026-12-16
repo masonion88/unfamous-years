@@ -2,6 +2,7 @@
 // Only the edges are swapped: the request IP (next/headers) and the Supabase
 // client, which runs the RPC in PGlite as service_role, exactly as the secret
 // key would in production.
+import { createHmac } from "node:crypto";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { asRole, createTestDb, seedStory } from "./helpers/db";
@@ -131,4 +132,33 @@ describe("POST /api/tried-too", () => {
       expect(ip_hash).not.toMatch(/203\.0\.113|198\.51\.100|192\.0\.2/);
     }
   });
+
+  it("stores the stamp hash of the IP, which the submission limit never uses", async () => {
+    const story = await seedStory(state.db!, "approved");
+    await tap(story, "203.0.113.80");
+    const { rows } = await state.db!.query<{ ip_hash: string }>(
+      `select ip_hash from public.tried_too where story_id = $1`,
+      [story],
+    );
+    expect(rows).toEqual([{ ip_hash: hmac("stamp:203.0.113.80") }]);
+    expect(rows[0].ip_hash).not.toBe(hmac("submit:203.0.113.80"));
+  });
+
+  it("lets someone who stamped before the change stamp once more, then caps them again", async () => {
+    // A stamp stored before this change: the hash of the bare IP.
+    const story = await seedStory(state.db!, "approved");
+    await state.db!.query(`insert into public.tried_too (story_id, ip_hash) values ($1, $2)`, [
+      story,
+      hmac("203.0.113.90"),
+    ]);
+    await state.db!.query(`update public.stories set tried_too_count = 1 where id = $1`, [story]);
+
+    expect((await tap(story, "203.0.113.90")).body.count).toBe(2);
+    expect((await tap(story, "203.0.113.90")).body.count).toBe(2);
+    expect(await storedCount(story)).toEqual({ tried_too_count: 2, taps: 2 });
+  });
 });
+
+function hmac(message: string): string {
+  return createHmac("sha256", "test-secret").update(message).digest("hex");
+}

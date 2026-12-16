@@ -52,7 +52,7 @@ export async function submitStory(_prev: SubmitState, formData: FormData): Promi
   try {
     const { data: gotSlot, error: slotError } = await createServiceClient().rpc(
       "take_submission_slot",
-      { p_ip_hash: hashIp(ip) },
+      { p_ip_hash: hashIp("submit", ip) },
     );
     if (slotError) throw slotError;
     if (!gotSlot) {

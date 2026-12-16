@@ -137,8 +137,10 @@ Every admin action checks the signed-in user on the server with
 | I tried something too | `components/TriedTooButton.tsx`, `app/api/tried-too/route.ts` | localStorage plus a server cap through the `record_tried_too` RPC. |
 | Admin | `app/admin/*`, `proxy.ts` | Supabase password auth. The proxy only runs on `/admin`. |
 
-IP addresses are HMAC-hashed with `IP_HASH_SECRET` and never stored raw. There
-are no analytics and no cookies outside `/admin`.
+IP addresses are HMAC-hashed with `IP_HASH_SECRET` and never stored raw
+(`lib/ip.ts`). The submission limit hashes `"submit:" + ip` and stamps hash
+`"stamp:" + ip`, so the two can't be matched to each other. There are no
+analytics and no cookies outside `/admin`.
 
 ## Known trade-offs
 
