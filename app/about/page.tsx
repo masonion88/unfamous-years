@@ -5,7 +5,7 @@ import { MASON_URL, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata(
   "About · Unfamous Years",
-  "Why Unfamous Years exists, the three kinds of stories on the pile, and how a real person moderates it.",
+  "Why Unfamous Years exists, the four kinds of stories on the pile, and how a real person moderates it.",
   "/about",
 );
 
@@ -42,7 +42,7 @@ export default function AboutPage() {
           </p>
           <p>So read a few. Then close the tab and go try something.</p>
 
-          <p>There are three kinds of stories in the pile.</p>
+          <p>There are four kinds of stories in the pile.</p>
           <p>
             <strong className="about-label">Scraps.</strong> Anonymous attempts from anyone. Tiny
             counts. Nothing happening counts.
@@ -57,6 +57,11 @@ export default function AboutPage() {
             <strong className="about-label">Clippings.</strong> Famous people, told through the
             years nobody saw. Sometimes the attempt went nowhere even after they were famous.
             They&apos;re here for context, not proof.
+          </p>
+          <p>
+            <strong className="about-label">Letters.</strong> I email people I admire one question
+            about the years before anything worked out. Some write back, and some let me share what
+            they said.
           </p>
           <p>
             And no, this isn&apos;t a wall of success stories in disguise. Some of the clippings
