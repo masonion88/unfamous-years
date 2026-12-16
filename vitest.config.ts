@@ -1,19 +1,17 @@
 import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 
-// `npm test` never reaches a hosted project. The *.supabase.test.ts files
-// write rows through the Data API of whatever project .env.local names, so
-// they only run through `npm run test:supabase`, never in the default run.
-const HOSTED = "tests/**/*.supabase.test.ts";
-const hosted = process.env.npm_lifecycle_event === "test:supabase";
-
+// `npm test` never reaches a hosted project: the *.supabase.test.ts files
+// write rows through the Data API, so they're always excluded here. They run
+// only through `npm run test:supabase` (vitest.supabase.config.ts), which
+// refuses to start unless it's pointed at a separate test project.
 export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
   },
   test: {
-    include: hosted ? [HOSTED] : ["tests/**/*.test.ts"],
-    exclude: hosted ? configDefaults.exclude : [...configDefaults.exclude, HOSTED],
+    include: ["tests/**/*.test.ts"],
+    exclude: [...configDefaults.exclude, "tests/**/*.supabase.test.ts"],
     testTimeout: 30_000,
   },
 });

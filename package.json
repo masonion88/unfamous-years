@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:supabase": "vitest run tests/rls.supabase.test.ts",
+    "test:supabase": "vitest run --config vitest.supabase.config.ts",
     "typecheck": "tsc --noEmit",
     "design:lint": "designmd lint DESIGN.md",
     "design:tokens": "node scripts/design-tokens.mjs"

@@ -1,29 +1,31 @@
 // The same guarantees as rls.local.test.ts, checked against a real Supabase
 // project through the Data API, exactly as a stranger's browser would hit it.
-// Point it at a test project (not production) and run: `npm run test:supabase`.
-// Needs NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and
-// SUPABASE_SECRET_KEY in .env.local. Rows it creates are deleted afterwards.
+// Runs only through `npm run test:supabase`, and only against a separate test
+// project: SUPABASE_TEST_URL, SUPABASE_TEST_PUBLISHABLE_KEY and
+// SUPABASE_TEST_SECRET_KEY (README, Tests). It never uses the site's own
+// NEXT_PUBLIC_SUPABASE_URL or keys, and refuses to load if the test URL is the
+// site's. Rows it creates are deleted afterwards.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { hostedTestTarget } from "./helpers/hosted-target";
 
 config({ path: ".env.local", quiet: true });
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const secret = process.env.SUPABASE_SECRET_KEY;
+// Throws (failing the run, not skipping it) unless the target is a test project.
+const { url, publishable, secret } = hostedTestTarget(process.env);
 const MARKER = `rls-test-${Date.now()}`;
 
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 
-describe.skipIf(!url || !publishable || !secret)("RLS on the hosted Supabase project", () => {
+describe("RLS on the hosted Supabase test project", () => {
   let anon: SupabaseClient;
   let admin: SupabaseClient; // secret key: bypasses RLS, used only to seed and clean up
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
-    anon = createClient(url!, publishable!, opts);
-    admin = createClient(url!, secret!, opts);
+    anon = createClient(url, publishable, opts);
+    admin = createClient(url, secret, opts);
     const { data, error } = await admin
       .from("stories")
       .insert([

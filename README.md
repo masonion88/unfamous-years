@@ -8,7 +8,7 @@ Next.js 16 (App Router) · Supabase (Postgres, RLS, Auth) · Cloudflare Turnstil
 
 ### 1. Supabase
 
-1. Create a project (use a second, throwaway project for `npm run test:supabase`).
+1. Create a project. (`npm run test:supabase` needs a second, separate project: see Tests.)
 2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order (`0001_init.sql`, `0002_catalog_no_and_paper.sql`, `0003_went_nowhere.sql`, then `0004_long_view_age_bands.sql`).
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create your admin user with email and password.
@@ -71,10 +71,31 @@ npm run test:supabase
 ```
 
 The only command that runs `tests/*.supabase.test.ts`: the same anon checks over
-the real Data API, against whatever project is in `.env.local`. It is skipped if
-the keys are missing. It creates and then deletes rows tagged `rls-test-…`, and
-the approved one takes a catalog number that is never given back. Point it at a
-test project, never the live one.
+the real Data API. It creates and then deletes rows tagged `rls-test-…`, and the
+approved one takes a catalog number that is never given back, so it runs only
+against a **separate** Supabase project, never the one the site uses. It refuses
+to start, and says why, unless `SUPABASE_TEST_URL` is set and is a different
+project from `NEXT_PUBLIC_SUPABASE_URL`, with that project's own keys
+(`vitest.supabase.config.ts`, checked again in the test file;
+`tests/hosted-guard.test.ts` proves it).
+
+To set up the test project:
+
+1. In the Supabase dashboard, create a **new** project (the free plan is fine).
+   Give it a name you won't mistake for the live one, e.g. `unfamous-years-test`.
+2. **SQL Editor** → run every file in `supabase/migrations/`, in order, exactly
+   as for the live project (Setup, step 2). It needs no admin user and no data.
+3. **Project Settings → API Keys**: copy that project's URL, publishable key and
+   a secret key into `.env.local`:
+   ```bash
+   SUPABASE_TEST_URL=https://<test-project-ref>.supabase.co
+   SUPABASE_TEST_PUBLISHABLE_KEY=sb_publishable_...
+   SUPABASE_TEST_SECRET_KEY=sb_secret_...
+   ```
+4. Run `npm run test:supabase`. Free projects are paused after a while without
+   use; if it can't connect, restore the project from the dashboard first.
+
+The test never reads the live keys, and `npm test` never runs it.
 
 ## Admin
 
