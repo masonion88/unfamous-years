@@ -17,7 +17,7 @@ export function ReadTheRest({
 }: {
   /** Who the clipping is about, for the button's accessible name. */
   name: string;
-  story: string;
+  story: React.ReactNode;
   later?: React.ReactNode;
   children?: React.ReactNode;
 }) {

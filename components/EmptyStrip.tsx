@@ -6,6 +6,8 @@ type EmptyProps = {
   message?: string;
   /** Show the "Add yours" button. */
   invite?: boolean;
+  /** Grid spans, from the pile (StoryGrid). */
+  className?: string;
 };
 
 /**
@@ -16,9 +18,10 @@ export function EmptyCard({
   week,
   message = "Nothing on the pile this week yet. Yours could be the first small thing.",
   invite = true,
+  className,
 }: EmptyProps) {
   return (
-    <article className="strip strip-empty">
+    <article className={className ? `strip strip-empty ${className}` : "strip strip-empty"}>
       <p className="strip-top strip-meta">Week of {week}</p>
       <p className="strip-story">{message}</p>
       {invite && (
@@ -34,7 +37,7 @@ export function EmptyCard({
 export function EmptyStrip(props: EmptyProps) {
   return (
     <div className="pile-grid">
-      <EmptyCard {...props} />
+      <EmptyCard {...props} className="span-t-6 span-d-6" />
     </div>
   );
 }

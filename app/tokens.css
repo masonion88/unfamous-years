@@ -97,6 +97,8 @@
   --space-column-min: 300px;
   --space-grid-row-gap: 44px;
   --space-grid-column-gap: 32px;
+  --space-grid-columns-tablet: 8;
+  --space-grid-columns-desktop: 12;
   --space-section-gap: 56px;
   --space-pile-head-gap: 28px;
   --space-tap: 44px;
@@ -120,6 +122,7 @@
   --space-tape-width: 88px;
   --space-breakpoint-phone: 480px;
   --space-breakpoint-wide: 760px;
+  --space-breakpoint-desktop: 1100px;
   --space-shadow-strip: 7px;
   --space-shadow-form: 10px;
   --space-shadow-button: 6px;

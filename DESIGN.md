@@ -153,6 +153,9 @@ spacing:
   column-min: 300px
   grid-row-gap: 44px
   grid-column-gap: 32px
+  # The pile's grid columns (see Layout > Broken grid, lib/pile-layout.ts).
+  grid-columns-tablet: 8
+  grid-columns-desktop: 12
   section-gap: 56px
   pile-head-gap: 28px
   tap: 44px
@@ -178,6 +181,7 @@ spacing:
   breakpoint:
     phone: 480px
     wide: 760px
+    desktop: 1100px
   shadow:
     strip: 7px
     form: 10px
@@ -725,10 +729,10 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 3. The intro row: one hand note, "most went nowhere. they all count."
 
 **Story grid (the pile).**
-- **Columns fill automatically:** `repeat(auto-fill, minmax(min(100%, 300px),
-  1fr))`, so a column is never narrower than 300px.
-- At the 1160px maximum that gives **three columns**. Two appear from about
-  672px of viewport, and one below that.
+- **One column below 760px** (`breakpoint.wide`), **8 columns from 760px**
+  (`grid-columns-tablet`) and **12 from 1100px** (`breakpoint.desktop`,
+  `grid-columns-desktop`). Strips span several columns each (see Broken
+  grid).
 - **Gaps:** 44px between rows, 32px between columns.
 - **`align-items: start`:** each strip keeps its own height, so bottoms don't
   line up. That unevenness is part of the pile.
@@ -736,14 +740,36 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
   "The pile", plus one hand note beside it. It wraps, with gaps of 8px down
   and 20px across.
 
-**Broken grid.**
-- Wide strips span two columns from 760px. Below 760px they take one column,
-  even where the grid has two.
-- Wide strips are long-view stories, letters and community stories over 140
-  characters.
-- Stories stay in order. A wide strip that doesn't fit at the end of a row
-  starts the next one, and the gap it leaves is part of the broken grid.
-  Don't reorder stories to fill gaps.
+**Broken grid.** The pile must never look like rows of identical boxes.
+- **Varied spans.** `lib/pile-layout.ts` picks each strip's place on the
+  server, by kind, and the strip gets classes for it (`span-t-N`,
+  `start-t-N` from 760px, `span-d-N`, `start-d-N` from 1100px):
+
+  | Kind | 8 columns | 12 columns |
+  |---|---|---|
+  | Scrap | 5–6, never two in a row | 4–7 |
+  | Wide scrap, long view | 7–8 | 6–9 |
+  | Letter | 7–8 | 6–9 |
+  | Clipping | 3–5 | 3–5 |
+
+- **Rows.** Strips join a row in order while they fit (at most 2 a row on 8
+  columns, 3 on 12). Each row takes the spans that fill it best, close to
+  each kind's preferred widths, which shift every row. **Strips side by side
+  are never all the same width**, and a row avoids repeating either of the
+  two rows above.
+- **Short rows** (a lone scrap on 8 columns, the last row) sit left and right
+  by turns, so a single column of scraps zigzags.
+- **Heights** come from the strips themselves (`align-items: start`), and
+  inserts sit a little lower than their neighbours by turns (24px, 0, 12px
+  for clippings, 24px for the letter), so tops don't line up across a row.
+- **Plus the variants:** tape on about 1 in 4, inverse on every 5th community
+  story, rotation on 1 in 3 (and every clipping a little), wide strips.
+- **Order.** Strips stay in the pile's order: no `order`, no dense packing,
+  nothing back-fills a gap. A short row is placed so the next strip can't
+  move up beside it, so **keyboard order is visual order**. Gaps left over
+  are part of the broken grid.
+- **One column (below 760px):** every strip takes the full width, except
+  clippings, which are at most 420px wide, left and right by turns.
 
 **Prompt band.**
 - It runs the full width of the content area. Its wrapper sets
@@ -1011,8 +1037,8 @@ Almost nothing moves, which is what keeps a loud layout calm.
 
 Strip variants:
 - **Wide** (`strip-wide`): long-view stories and community stories over 140
-  characters. Spans two columns from 760px. The story is set in `story-wide`,
-  fluid.
+  characters. Wider than a scrap (see Broken grid). The story is set in
+  `story-wide`, fluid.
 - **Inverse** (`strip-inverse`): every 5th community story, counted in render
   order, not by CSS. Ink background, paper-light text, red-bright shadow.
   Metadata here is paper-light, never `ink-muted`.
@@ -1044,7 +1070,7 @@ Strip variants:
     between numbers, never inside one.
   - Open, the stamp as a small text button (`stamp-link`), not the big red
     stamp button. No SAME HERE corner mark on clippings.
-- **Long view** (`strip-long-view`): spans two columns like a wide strip.
+- **Long view** (`strip-long-view`): as wide as a wide strip.
   - A `long-view-label` reads "The long view / age 70+", with the poster's
     actual age band. A story from an interview with a first name or decade
     saved adds them: "The long view / Ruth, age 80+ / the 1970s". Lines break
@@ -1054,7 +1080,7 @@ Strip variants:
     at most 680px wide.
 - **Letter** (`strip-letter`): an answer from someone emailed one question,
   under their own name, with their written permission. A typed letter on
-  plain `paper-light`, two columns wide from 760px like the long view.
+  plain `paper-light`, as wide as the long view (see Broken grid).
   - A `letter-chip` reading "Letter".
   - "Q:" and the question in `letter-question` (label type, capitals), over
     a 2px ink rule.

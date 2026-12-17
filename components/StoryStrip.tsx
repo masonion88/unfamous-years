@@ -18,7 +18,11 @@ export type StripOptions = {
   inverse?: boolean;
   /** About 1 strip in 4 carries decorative tape. */
   tape?: boolean;
+  /** Grid spans, from the pile (StoryGrid). */
+  className?: string;
 };
+
+const withClass = (base: string, extra?: string) => (extra ? `${base} ${extra}` : base);
 
 export function isWide(story: FeedStory): boolean {
   return story.type === "long_view" || (story.type === "community" && charCount(story.what_tried) > WIDE_OVER);
@@ -63,9 +67,9 @@ function Decoration({ tape }: { tape?: boolean }) {
  * sources and the stamp as a small text button. No SAME HERE corner: the
  * pressed stamp says it.
  */
-function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
+function Clipping({ story, tape, className }: { story: PileStory } & StripOptions) {
   return (
-    <article className="strip strip-clipping">
+    <article className={withClass("strip strip-clipping", className)}>
       {/* The torn newsprint, drawn behind the text (components.css). */}
       <span className="clipping-paper" aria-hidden="true" />
       {tape && <span className="tape" aria-hidden="true" />}
@@ -78,9 +82,15 @@ function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
       )}
       <ReadTheRest
         name={story.person ?? "this"}
-        story={story.what_tried}
+        story={<Unbroken text={story.what_tried} />}
         // The payoff stays a quiet aside, never the punchline.
-        later={story.what_happened && <p className="strip-later">Later: {story.what_happened}</p>}
+        later={
+          story.what_happened && (
+            <p className="strip-later">
+              Later: <Unbroken text={story.what_happened} />
+            </p>
+          )
+        }
       >
         {story.sources && story.sources.length > 0 && <Sources urls={story.sources} />}
         <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} small />
@@ -94,10 +104,10 @@ function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
  * answer exactly as sent, then who wrote it and when they said it could be
  * shared. Two columns wide from 760px, like the long view.
  */
-function Letter({ story, tape }: { story: PileStory; tape?: boolean }) {
+function Letter({ story, tape, className }: { story: PileStory } & StripOptions) {
   const site = story.sources?.[0];
   return (
-    <article className="strip strip-letter">
+    <article className={withClass("strip strip-letter", className)}>
       <Decoration tape={tape} />
       <p className="strip-top">
         <span className="letter-chip">Letter</span>
@@ -152,9 +162,9 @@ function Unbroken({ text }: { text: string }) {
  * for long-view stories and community stories over 140 characters, inverse
  * when the caller says so.
  */
-export function StoryStrip({ story, inverse, tape }: { story: PileStory } & StripOptions) {
-  if (story.type === "famous") return <Clipping story={story} tape={tape} />;
-  if (story.type === "letter") return <Letter story={story} tape={tape} />;
+export function StoryStrip({ story, inverse, tape, className }: { story: PileStory } & StripOptions) {
+  if (story.type === "famous") return <Clipping story={story} tape={tape} className={className} />;
+  if (story.type === "letter") return <Letter story={story} tape={tape} className={className} />;
 
   const longView = story.type === "long_view";
   // Paper is for community stories only (the database enforces it too).
@@ -165,6 +175,7 @@ export function StoryStrip({ story, inverse, tape }: { story: PileStory } & Stri
     longView && "strip-long-view",
     paper && `strip-paper strip-paper-${paper}`,
     inverse && !longView && !paper && "strip-inverse",
+    className,
   ].filter(Boolean);
 
   return (

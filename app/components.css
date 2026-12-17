@@ -293,11 +293,178 @@
   margin: 0;
 }
 
+/* The broken grid (DESIGN.md, Layout > Broken grid). One column below
+   breakpoint.wide, 8 columns from there and 12 from breakpoint.desktop. Each
+   strip spans the columns lib/pile-layout.ts picked for it (span-t-N,
+   span-d-N), in order: nothing is reordered and nothing back-fills, so
+   keyboard order is visual order. Each strip keeps its own height. */
 .pile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--space-column-min)), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-grid-row-gap) var(--space-grid-column-gap);
   align-items: start;
+}
+
+/* One column: clippings are narrower than scraps, left and right by turns. */
+@media (max-width: 759.98px) {
+  .pile-grid > .strip-clipping {
+    width: min(100%, var(--space-measure-side));
+  }
+
+  .pile-grid > .strip-clipping:nth-child(even of .strip-clipping) {
+    justify-self: end;
+  }
+}
+
+@media (min-width: 760px) {
+  /* breakpoint.wide */
+  .pile-grid {
+    grid-template-columns: repeat(var(--space-grid-columns-tablet), minmax(0, 1fr));
+  }
+
+  .span-t-3 {
+    grid-column-end: span 3;
+  }
+
+  .span-t-4 {
+    grid-column-end: span 4;
+  }
+
+  .span-t-5 {
+    grid-column-end: span 5;
+  }
+
+  .span-t-6 {
+    grid-column-end: span 6;
+  }
+
+  .span-t-7 {
+    grid-column-end: span 7;
+  }
+
+  .span-t-8 {
+    grid-column-end: span 8;
+  }
+
+  /* A row that isn't full starts further right on some rows. */
+  .pile-grid > .start-t-2 {
+    grid-column-start: 2;
+  }
+
+  .pile-grid > .start-t-3 {
+    grid-column-start: 3;
+  }
+
+  .pile-grid > .start-t-4 {
+    grid-column-start: 4;
+  }
+
+  .pile-grid > .start-t-5 {
+    grid-column-start: 5;
+  }
+
+  .pile-grid > .start-t-6 {
+    grid-column-start: 6;
+  }
+
+  /* Inserts sit a little lower than their neighbours, by turns, so the tops
+     in a row don't line up. */
+  .pile-grid > .strip-clipping:nth-child(3n + 1 of .strip-clipping),
+  .pile-grid > .strip-letter {
+    margin-top: var(--space-xl);
+  }
+
+  .pile-grid > .strip-clipping:nth-child(3n of .strip-clipping) {
+    margin-top: var(--space-md);
+  }
+}
+
+@media (min-width: 1100px) {
+  /* breakpoint.desktop */
+  .pile-grid {
+    grid-template-columns: repeat(var(--space-grid-columns-desktop), minmax(0, 1fr));
+  }
+
+  .span-d-3 {
+    grid-column-end: span 3;
+  }
+
+  .span-d-4 {
+    grid-column-end: span 4;
+  }
+
+  .span-d-5 {
+    grid-column-end: span 5;
+  }
+
+  .span-d-6 {
+    grid-column-end: span 6;
+  }
+
+  .span-d-7 {
+    grid-column-end: span 7;
+  }
+
+  .span-d-8 {
+    grid-column-end: span 8;
+  }
+
+  .span-d-9 {
+    grid-column-end: span 9;
+  }
+
+  .span-d-10 {
+    grid-column-end: span 10;
+  }
+
+  .span-d-11 {
+    grid-column-end: span 11;
+  }
+
+  .span-d-12 {
+    grid-column-end: span 12;
+  }
+
+  /* The tablet's starts don't carry over. */
+  .pile-grid > [class*="start-t-"] {
+    grid-column-start: auto;
+  }
+
+  .pile-grid > .start-d-2 {
+    grid-column-start: 2;
+  }
+
+  .pile-grid > .start-d-3 {
+    grid-column-start: 3;
+  }
+
+  .pile-grid > .start-d-4 {
+    grid-column-start: 4;
+  }
+
+  .pile-grid > .start-d-5 {
+    grid-column-start: 5;
+  }
+
+  .pile-grid > .start-d-6 {
+    grid-column-start: 6;
+  }
+
+  .pile-grid > .start-d-7 {
+    grid-column-start: 7;
+  }
+
+  .pile-grid > .start-d-8 {
+    grid-column-start: 8;
+  }
+
+  .pile-grid > .start-d-9 {
+    grid-column-start: 9;
+  }
+
+  .pile-grid > .start-d-10 {
+    grid-column-start: 10;
+  }
 }
 
 /* One strip in three rotates. */
@@ -332,14 +499,6 @@
   background-color: var(--color-paper-light);
   border: var(--space-border-heavy) solid var(--color-ink);
   box-shadow: var(--shadow) var(--shadow) 0 var(--color-ink);
-}
-
-@media (min-width: 760px) {
-  /* breakpoint.wide */
-  .strip-wide,
-  .strip-letter {
-    grid-column: span 2;
-  }
 }
 
 /* The top line stops short of the SAME HERE corner (spacing.mark-slot,
