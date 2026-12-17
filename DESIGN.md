@@ -55,6 +55,11 @@ typography:
     fontWeight: 400
     lineHeight: 1
     letterSpacing: 0.04em
+  clipping-name:
+    fontFamily: Archivo Black
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 1.15
   story-long:
     fontFamily: Courier Prime
     fontSize: 28px
@@ -193,6 +198,7 @@ spacing:
     band: -0.6
     max: 1.2
     phone-max: 0.6
+    clipping: 0.6
     masthead-max: 3
     stamp: -12
   fluid:
@@ -312,9 +318,24 @@ components:
   strip-clipping:
     backgroundColor: "{colors.newsprint}"
     textColor: "{colors.ink}"
-    typography: "{typography.story}"
+    typography: "{typography.body}"
     rounded: "{rounded.none}"
-    padding: "{spacing.strip-padding}"
+    padding: "{spacing.lg}"
+  clipping-toggle:
+    backgroundColor: "{colors.newsprint}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    height: "{spacing.tap}"
+  stamp-link:
+    backgroundColor: "{colors.newsprint}"
+    textColor: "{colors.red}"
+    typography: "{typography.label}"
+    height: "{spacing.tap}"
+  stamp-link-pressed:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.paper-light}"
+    typography: "{typography.label}"
+    padding: "{spacing.sm}"
   strip-paper-receipt:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink}"
@@ -374,16 +395,10 @@ components:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.label}"
-  clipping-chip:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper-light}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.sm}"
   clipping-name:
     backgroundColor: "{colors.newsprint}"
     textColor: "{colors.ink}"
-    typography: "{typography.title}"
+    typography: "{typography.clipping-name}"
   clipping-meta:
     backgroundColor: "{colors.newsprint}"
     textColor: "{colors.ink-muted}"
@@ -663,8 +678,9 @@ The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
 | `display` | Archivo Black | 56 / 1.05 | Page and section heads, About pull line |
 | `story-wide` | Archivo Black | 36 / 1.2 | Wide-strip story |
 | `stamp-lg` / `stamp` | Archivo Black | 36 / 16 | RECEIVED and SAME HERE marks |
+| `clipping-name` | Archivo Black | 18 / 1.15 | Name in a clipping |
 | `story-long` | Courier Prime | 28 / 1.35 | Long-view story, italic |
-| `title` | Courier Prime 700 | 22 / 1.3 | Name in a clipping |
+| `title` | Courier Prime 700 | 22 / 1.3 | Privacy section heads, the prompt on the submit page |
 | `reading` | Courier Prime | 19 / 1.5 | About text |
 | `story` | Courier Prime | 18 / 1.5 | Story text in strips |
 | `button-lg` | Courier Prime 700 | 18 / 1.2, 0.06em | Prompt button, primary submit |
@@ -760,6 +776,8 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 
 - About 1 in 3 strips rotates: `:nth-child(6n+2)` at -0.8° and
   `:nth-child(6n+5)` at +1°. Never more than ±1.2°.
+- Every clipping tilts a little: ±0.6° (`tilt.clipping`), alternating left
+  and right in render order. This replaces the 1-in-3 rule for clippings.
 - The prompt band rotates -0.6°. Masthead letters tilt up to ±3°. The SAME
   HERE mark is set at -12° and the RECEIVED stamp at -8°.
 - Nothing else rotates: not section heads, hand notes, the form box, the red box behind "in." or tape.
@@ -781,7 +799,8 @@ millimetres above the page. Never blur, never spread, never a soft shadow.
 
 | Thing | Shadow |
 |---|---|
-| Story strip, clipping | `7px 7px 0 ink` |
+| Story strip | `7px 7px 0 ink` |
+| Clipping | `5px 5px 0 ink`, following its torn top edge |
 | Form box | `10px 10px 0 ink` |
 | Primary button, prompt button | `6px 6px 0 red-bright` |
 | Inverse strip | `6px 6px 0 red-bright` |
@@ -792,13 +811,12 @@ filter and never a CSS gradient:
 
 - **Grain** on the page background at 14% opacity (the brief allows 12–15%).
   It sits under the strips, so text contrast is never reduced.
-- **Halftone dots** on the prompt band and on clippings at 10% opacity.
+- **Halftone dots** on the prompt band at 10% opacity.
 - **Paper lines and the receipt's torn edge** come from tiny mask shapes in
   `public/shapes` (a one-pixel rule, a 12×8 tooth, a fill), tinted with
   colour tokens. Never a gradient.
-- **Halftone never sits under text.** Text blocks on a halftone surface get a
-  solid background in that surface's color (ink on the band, newsprint on
-  clippings), so the dots stop at the words, as in the concept.
+- **Halftone never sits under text.** Text blocks on the band get a solid
+  ink background, so the dots stop at the words, as in the concept.
 
 Texture, tape and stamp marks are decorative: `aria-hidden`, with
 `pointer-events: none`.
@@ -982,15 +1000,32 @@ Strip variants:
 - **Inverse** (`strip-inverse`): every 5th community story, counted in render
   order, not by CSS. Ink background, paper-light text, red-bright shadow.
   Metadata here is paper-light, never `ink-muted`.
-- **Clipping** (`strip-clipping`): famous stories.
-  - Newsprint with halftone.
-  - A `clipping-chip` reading "Clipping / sourced".
-  - Name in `clipping-name` and years in `clipping-meta`.
-  - The story, then **every** source on one line: "Sources: 1 · 2 · 3" (or
-    "Source: 1"), in the order the clipping lists them. Each number is a
+- **Clipping** (`strip-clipping`): famous stories, as small newsprint
+  inserts. Scraps are the pile; clippings sit between them.
+  - Newsprint with an uneven torn top edge, cut with `clip-path` (two tear
+    shapes, alternating). No gradient. The 3px ink outline and the 5px hard
+    shadow follow the tear. Paper, outline and shadow are layers behind the
+    text, so the cut never clips text, tape or a focus ring.
+  - A slight tilt (see Rotation rule), and tape on some, as on any strip.
+  - Smaller than a scrap: 16px padding (plus the tear), the name in
+    `clipping-name` (Archivo Black 18px), the years in `clipping-meta`
+    ("Years in this story: 1960s–1975", a decade keeping its lowercase s),
+    and the story in `body` (16px).
+  - Closed, it shows the name, the years and the **first 3 lines** of the
+    story, then "Read the rest" (`clipping-toggle`): a real `<button>` with
+    `aria-expanded`, set as small underlined label text, 44px tall. Its
+    accessible name adds whose clipping it is.
+  - "Read the rest" opens the clipping in place: the whole story and "Later:
+    …" above the button (now "Show less"); the sources and the stamp below
+    it, so the next Tab reaches them. Screen readers hear the whole story
+    either way; the cut is visual only.
+  - Open, **every** source on one line: "Sources: 1 · 2 · 3" (or "Source:
+    1"), in the order the clipping lists them. Each number is a
     `source-link`, underlined, a 44px square tap target, whose accessible
     name and tooltip give the site ("Source 2: nybooks.com"). The line wraps
     between numbers, never inside one.
+  - Open, the stamp as a small text button (`stamp-link`), not the big red
+    stamp button. No SAME HERE corner mark on clippings.
 - **Long view** (`strip-long-view`): spans two columns like a wide strip.
   - A `long-view-label` reads "The long view / age 70+", with the poster's
     actual age band. A story from an interview with a first name or decade
@@ -1057,6 +1092,10 @@ Strip variants:
     newsprint, the sticky note and the blue rules.
   - On inverse strips use `stamp-mark-inverse` (paper-light, no blend mode),
     because multiply makes red vanish on black.
+- On clippings the stamp is `stamp-link`: "+ same here (12)" in `red` label
+  type, underlined, no box, in a 44px-tall button. Pressed
+  (`stamp-link-pressed`), the words sit on a red box in paper-light, which is
+  how a clipping shows it was stamped (it has no SAME HERE mark).
 
 **Submit page** ("Add yours").
 - Left column:

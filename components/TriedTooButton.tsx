@@ -12,7 +12,19 @@ function readTapped(id: string): boolean {
   }
 }
 
-export function TriedTooButton({ storyId, initialCount }: { storyId: string; initialCount: number }) {
+/**
+ * "+ same here (12)". The big red stamp button on scraps and letters; `small`
+ * makes it a small text button (clippings).
+ */
+export function TriedTooButton({
+  storyId,
+  initialCount,
+  small = false,
+}: {
+  storyId: string;
+  initialCount: number;
+  small?: boolean;
+}) {
   const [count, setCount] = useState(initialCount);
   const [tapped, setTapped] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,18 +66,8 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
     }
   }
 
-  // The stamp button from DESIGN.md: "+ same here (12)", matching the strip's SAME
-  // HERE mark, which pressing it shows (CSS, via :has on aria-pressed).
-  return (
-    <button
-      type="button"
-      className="stamp-button"
-      aria-pressed={tapped}
-      onClick={tap}
-      // Not `disabled`: disabling the focused button would drop keyboard
-      // focus to the top of the page. tap() ignores presses while busy.
-      aria-disabled={busy || undefined}
-    >
+  const label = (
+    <>
       <span aria-hidden="true">+ </span>same here
       {/* A zero reads as "nobody cared", so the count only shows once it's real. */}
       {count > 0 && (
@@ -75,6 +77,23 @@ export function TriedTooButton({ storyId, initialCount }: { storyId: string; ini
           <span className="visually-hidden">{count === 1 ? " person" : " people"}</span>)
         </span>
       )}
+    </>
+  );
+
+  // The stamp button from DESIGN.md: "+ same here (12)", matching the strip's SAME
+  // HERE mark, which pressing it shows (CSS, via :has on aria-pressed). The
+  // small one marks itself pressed instead.
+  return (
+    <button
+      type="button"
+      className={small ? "stamp-link" : "stamp-button"}
+      aria-pressed={tapped}
+      onClick={tap}
+      // Not `disabled`: disabling the focused button would drop keyboard
+      // focus to the top of the page. tap() ignores presses while busy.
+      aria-disabled={busy || undefined}
+    >
+      {small ? <span className="stamp-link-text">{label}</span> : label}
     </button>
   );
 }

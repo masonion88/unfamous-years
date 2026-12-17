@@ -309,6 +309,15 @@
   rotate: calc(var(--space-tilt-strip-b) * 1deg);
 }
 
+/* Every clipping tilts a little, alternating left and right. */
+.pile-grid > .strip-clipping:nth-child(odd of .strip-clipping) {
+  rotate: calc(var(--space-tilt-clipping) * -1deg);
+}
+
+.pile-grid > .strip-clipping:nth-child(even of .strip-clipping) {
+  rotate: calc(var(--space-tilt-clipping) * 1deg);
+}
+
 /* ---------- Story strip ---------- */
 
 .strip {
@@ -404,13 +413,99 @@
   color: var(--color-paper-light);
 }
 
-/* Clipping: newsprint with halftone; text blocks are solid so the dots stop
-   at the words. */
+/* Clipping: a small newsprint insert (DESIGN.md, Clipping). The paper, its
+   ink outline and its hard shadow are layers behind the text, each cut to the
+   same torn top edge with clip-path, so the cut never reaches the text, the
+   tape or a focus ring. Smaller type than a scrap, and a smaller shadow. */
 .strip-clipping {
-  background-color: var(--color-newsprint);
+  --shadow-base: var(--space-shadow-phone);
+  --tear: var(--space-paper-tear-depth);
+  --clipping-inset: calc(var(--space-lg) + var(--space-border-heavy));
+  --tear-edge: polygon(
+    0 calc(var(--tear) * 0.5),
+    6% calc(var(--tear) * 0.1),
+    11% calc(var(--tear) * 0.7),
+    17% calc(var(--tear) * 0.25),
+    24% var(--tear),
+    30% calc(var(--tear) * 0.35),
+    37% calc(var(--tear) * 0.8),
+    44% 0,
+    52% calc(var(--tear) * 0.6),
+    58% calc(var(--tear) * 0.2),
+    66% calc(var(--tear) * 0.9),
+    73% calc(var(--tear) * 0.3),
+    81% calc(var(--tear) * 0.75),
+    88% calc(var(--tear) * 0.1),
+    94% calc(var(--tear) * 0.55),
+    100% calc(var(--tear) * 0.2),
+    100% 100%,
+    0 100%
+  );
+  isolation: isolate;
+  padding: calc(var(--clipping-inset) + var(--tear)) var(--clipping-inset) var(--clipping-inset);
+  font: var(--type-body);
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
-.clipping-chip,
+/* Every other clipping tears differently. */
+.pile-grid > .strip-clipping:nth-child(even of .strip-clipping) {
+  --tear-edge: polygon(
+    0 calc(var(--tear) * 0.15),
+    5% calc(var(--tear) * 0.65),
+    12% calc(var(--tear) * 0.2),
+    18% calc(var(--tear) * 0.85),
+    26% calc(var(--tear) * 0.4),
+    33% 0,
+    39% calc(var(--tear) * 0.7),
+    47% calc(var(--tear) * 0.3),
+    55% var(--tear),
+    61% calc(var(--tear) * 0.45),
+    69% calc(var(--tear) * 0.05),
+    76% calc(var(--tear) * 0.6),
+    84% calc(var(--tear) * 0.2),
+    91% calc(var(--tear) * 0.8),
+    100% calc(var(--tear) * 0.35),
+    100% 100%,
+    0 100%
+  );
+}
+
+.strip-clipping::before,
+.strip-clipping::after {
+  content: "";
+}
+
+.strip-clipping::before,
+.strip-clipping::after,
+.clipping-paper {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--tear-edge);
+  pointer-events: none;
+}
+
+/* The hard shadow: an ink copy of the clipping, offset down and right. */
+.strip-clipping::before {
+  z-index: -3;
+  background: var(--color-ink);
+  translate: var(--shadow) var(--shadow);
+}
+
+/* The 3px ink outline, following the tear along the top. */
+.strip-clipping::after {
+  z-index: -2;
+  background: var(--color-ink);
+}
+
+/* The newsprint itself, inside the outline. */
+.clipping-paper {
+  inset: var(--space-border-heavy);
+  z-index: -1;
+  background: var(--color-newsprint);
+}
+
 .letter-chip {
   display: inline-block;
   padding: var(--space-xs) var(--space-sm);
@@ -423,22 +518,47 @@
 
 .clipping-name {
   margin: 0 0 var(--space-xs);
-  font: var(--type-title);
-  background: var(--color-newsprint);
+  font: var(--type-clipping-name);
 }
 
 .clipping-meta {
-  margin: 0 0 var(--space-md);
+  margin: 0 0 var(--space-sm);
   font: var(--type-label);
   letter-spacing: var(--type-label-tracking);
   text-transform: uppercase;
   color: var(--color-ink-muted);
-  background: var(--color-newsprint);
 }
 
 .strip-clipping .strip-story,
 .strip-clipping .strip-later {
-  background: var(--color-newsprint);
+  margin: 0 0 var(--space-xs);
+}
+
+/* Closed, the story shows its first 3 lines. */
+.clipping-story-cut {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* "Read the rest": a real button, set as a small underlined link, 44px tall. */
+.clipping-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-none);
+  cursor: pointer;
 }
 
 /* The italic is its own next/font family (see app/layout.tsx), so it can load
@@ -448,20 +568,15 @@
   font-style: italic;
 }
 
-/* "Sources: 1 · 2 · 3": one line of label type that wraps between numbers.
-   Each piece sits on newsprint so the halftone never runs behind the text. */
+/* "Sources: 1 · 2 · 3": one line of label type that wraps between numbers. */
 .clipping-sources {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin: 0 0 var(--space-md);
+  margin: 0;
   font: var(--type-label);
   letter-spacing: var(--type-label-tracking);
   text-transform: uppercase;
-}
-
-.clipping-sources > * {
-  background: var(--color-newsprint);
 }
 
 .clipping-sources-label {
@@ -758,6 +873,40 @@
   rotate: calc(var(--space-tilt-stamp) * 1deg);
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* The stamp on a clipping: small red text, underlined, in a 44px-tall
+   button. Pressed, the words fill red (paper-light on red, 6.38:1). */
+.stamp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-tap);
+  padding: 0;
+  font: var(--type-label);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-red);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+.stamp-link-text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.stamp-link[aria-pressed="true"] {
+  cursor: default;
+}
+
+.stamp-link[aria-pressed="true"] .stamp-link-text {
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-paper-light);
+  background: var(--color-red);
+  text-decoration: none;
 }
 
 .strip:has(.stamp-button[aria-pressed="true"]) .stamp-mark {

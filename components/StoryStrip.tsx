@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { FeedStory } from "@/lib/feed";
 import { catalogLabel, charCount, longViewLabel, permissionLine } from "@/lib/stories";
+import { ReadTheRest } from "./ReadTheRest";
 import { TriedTooButton } from "./TriedTooButton";
 
 /** Community stories longer than this get a wide strip (DESIGN.md, Broken grid). */
@@ -55,21 +56,35 @@ function Decoration({ tape }: { tape?: boolean }) {
   );
 }
 
+/**
+ * A clipping (DESIGN.md, Components > Story strip > Clipping): a small
+ * newsprint insert with a torn top edge. The name, the years and the first 3
+ * lines of the story; "Read the rest" opens the story in place, with the
+ * sources and the stamp as a small text button. No SAME HERE corner: the
+ * pressed stamp says it.
+ */
 function Clipping({ story, tape }: { story: PileStory; tape?: boolean }) {
   return (
-    <article className="strip strip-clipping halftone">
-      <Decoration tape={tape} />
-      <p className="strip-top">
-        <span className="clipping-chip">Clipping / sourced</span>
-      </p>
+    <article className="strip strip-clipping">
+      {/* The torn newsprint, drawn behind the text (components.css). */}
+      <span className="clipping-paper" aria-hidden="true" />
+      {tape && <span className="tape" aria-hidden="true" />}
       <h3 className="clipping-name">{story.person}</h3>
       {/* Labelled so a span like "1918–1938" isn't read as a lifespan. */}
-      {story.period && <p className="clipping-meta">Years in this story: {story.period}</p>}
-      <p className="strip-story">{story.what_tried}</p>
-      {/* The payoff stays a quiet aside, never the punchline. */}
-      {story.what_happened && <p className="strip-later">Later: {story.what_happened}</p>}
-      {story.sources && story.sources.length > 0 && <Sources urls={story.sources} />}
-      <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} />
+      {story.period && (
+        <p className="clipping-meta">
+          Years in this story: <Decades text={story.period} />
+        </p>
+      )}
+      <ReadTheRest
+        name={story.person ?? "this"}
+        story={story.what_tried}
+        // The payoff stays a quiet aside, never the punchline.
+        later={story.what_happened && <p className="strip-later">Later: {story.what_happened}</p>}
+      >
+        {story.sources && story.sources.length > 0 && <Sources urls={story.sources} />}
+        <TriedTooButton storyId={story.id} initialCount={story.tried_too_count} small />
+      </ReadTheRest>
     </article>
   );
 }
