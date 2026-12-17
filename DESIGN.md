@@ -899,11 +899,19 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - The 988 crisis line stays visible on the submit page on every screen
     size.
 - **Empty states:**
+  - **Scraps lead.** In the All view the community and long-view stories
+    (the scraps) come first, newest first, and the clippings and the week's
+    letter sit between them as inserts (`withInserts` in lib/stories.ts):
+    the first after the 2nd scrap, the rest spread across the scraps (never
+    more than 4 scraps apart while inserts are left, never two in a row
+    while scraps are left), and any left over after the last scrap. A
+    clipping or a letter is never the first card.
   - The All view never looks empty. With no community or long-view stories it
     shows the empty-state strip first ("Nothing on the pile this week yet. Yours
     could be the first small thing." plus the button), then 8 clippings.
-    With 1 to 9 it shows those, newest first, then clippings up to 8 strips,
-    and always at least 2. The fill-in clippings change each issue week.
+    With 1 to 9 it holds clippings up to 8 strips, and always at least 2;
+    from 10, one clipping for every 4 scraps. The fill-in clippings change
+    each issue week.
   - The pile never suggests every story ends in success. At least 2 fill-in
     clippings are stories that went nowhere (marked `went_nowhere` in the
     admin), one of them within the first 3. From 10 stories up, the
@@ -915,9 +923,10 @@ Almost nothing moves, which is what keeps a loud layout calm.
     shuffle shows, and the other waits. The Clippings filter still lists
     both.
   - The All view holds at most one letter, on top of the counts above: the
-    first of the letters' weekly shuffle, so the same one all week. It goes
-    in third, near the top but never first. The Letters filter lists every
-    letter.
+    first of the letters' weekly shuffle, so the same one all week. It is the
+    first insert: third after two scraps, second after the only one, and
+    right after the empty-state strip when there are none. Near the top but
+    never first. The Letters filter lists every letter.
   - A filter with nothing in it (Community, Long view, Clippings, Letters)
     shows just the empty-state strip, with that filter's line.
   - Never a blank space, and never "No results."

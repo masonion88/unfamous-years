@@ -2,40 +2,60 @@ import { describe, expect, it } from "vitest";
 import {
   catalogLabel,
   FIRST_ISSUE_WEEK,
+  INSERT_GAP_MAX,
   issueNumber,
-  mixFeed,
   KEPT_APART,
-  LETTER_AT,
   mixPile,
   PILE_MIN_STRIPS,
   weeklyClippings,
+  withInserts,
 } from "@/lib/stories";
 import { BATCH_2, FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 
 const others = (n: number) => Array.from({ length: n }, (_, i) => `o${i}`);
 const famous = (n: number) => Array.from({ length: n }, (_, i) => `F${i}`);
 
-describe("mixFeed", () => {
-  it("never puts a famous story first", () => {
-    expect(mixFeed(others(10), famous(5))[0]).toBe("o0");
+/** A pile as letters: o for a scrap, F for an insert. */
+const shape = (cards: string[]) => cards.map((c) => c[0]).join("");
+
+describe("withInserts (scraps lead, inserts between)", () => {
+  it("puts the first insert after the 2nd scrap, then spreads the rest across the scraps", () => {
+    expect(shape(withInserts(others(9), famous(3)))).toBe("ooFoooFoooFo");
+    expect(shape(withInserts(others(10), famous(3)))).toBe("ooFooooFooooF");
+    expect(shape(withInserts(others(5), famous(4)))).toBe("ooFoFoFoF");
   });
 
-  it("puts one famous story after every four others", () => {
-    expect(mixFeed(others(8), famous(5))).toEqual([
-      "o0", "o1", "o2", "o3", "F0",
-      "o4", "o5", "o6", "o7", "F1",
-    ]);
+  it("after the only scrap when there's one, with the rest following it", () => {
+    expect(shape(withInserts(others(1), famous(3)))).toBe("oFFF");
   });
 
-  it("has at most one famous story in any five consecutive cards", () => {
-    const feed = mixFeed(others(37), famous(20));
-    for (let i = 0; i + 5 <= feed.length; i++) {
-      expect(feed.slice(i, i + 5).filter((s) => s.startsWith("F")).length).toBeLessThanOrEqual(1);
+  it("puts inserts left over after the last scrap", () => {
+    expect(shape(withInserts(others(3), famous(6)))).toBe("ooFoFFFFF");
+  });
+
+  it("keeps both lists in order and drops nothing", () => {
+    const pile = withInserts(others(13), famous(4));
+    expect(pile.filter((c) => c.startsWith("o"))).toEqual(others(13));
+    expect(pile.filter((c) => c.startsWith("F"))).toEqual(famous(4));
+  });
+
+  it("never puts an insert first, or two in a row while scraps are left, at any size", () => {
+    for (let n = 1; n <= 60; n++) {
+      for (let m = 0; m <= 20; m++) {
+        const pile = shape(withInserts(others(n), famous(m)));
+        expect(pile[0]).toBe("o");
+        const lastScrap = pile.lastIndexOf("o");
+        expect(pile.slice(0, lastScrap)).not.toContain("FF");
+        // While inserts are left, no more than INSERT_GAP_MAX scraps between them.
+        const lastInsert = pile.lastIndexOf("F");
+        if (lastInsert > 0) expect(pile.slice(0, lastInsert)).not.toContain("o".repeat(INSERT_GAP_MAX + 2));
+      }
     }
   });
 
-  it("drops famous stories rather than stacking them when others run out", () => {
-    expect(mixFeed(others(3), famous(5))).toEqual(["o0", "o1", "o2"]);
+  it("is just the inserts with no scraps, and just the scraps with no inserts", () => {
+    expect(withInserts([], famous(3))).toEqual(famous(3));
+    expect(withInserts(others(3), [])).toEqual(others(3));
   });
 });
 
@@ -91,6 +111,8 @@ const OLDEST_11 = Array.from({ length: 11 }, (_, i) => fid(12 + i));
 
 const ids = (cards: Card[]) => cards.map((c) => c.id);
 const isClipping = (c: Card) => c.id.startsWith("F");
+/** A pile as letters: s for a scrap, F for a clipping, L for a letter. */
+const shapeOf = (cards: Card[]) => cards.map((c) => c.id[0]).join("");
 const wentNowhere = (c: Card) => c.went_nowhere === true;
 const WEEK = 9;
 const WEEKS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -119,21 +141,27 @@ describe("mixPile (the All view)", () => {
     expect(pile.moreFamous).toBe(true);
   });
 
-  it("3 stories: those first, newest first, then 5 clippings to make 8", () => {
+  it("3 stories: those lead, newest first, with 5 clippings between and after them to make 8", () => {
     // Given oldest first, to prove the pile sorts them.
     const pile = mixPile(scraps(3).reverse(), clippings(), WEEK);
     expect(pile.empty).toBe(false);
-    expect(ids(pile.stories).slice(0, 3)).toEqual(["s0", "s1", "s2"]);
-    expect(pile.stories.slice(3)).toHaveLength(5);
-    expectFillGuarantee(pile.stories.slice(3));
+    expect(shapeOf(pile.stories)).toBe("ssFsFFFF");
+    expect(ids(pile.stories.filter((c) => !isClipping(c)))).toEqual(["s0", "s1", "s2"]);
+    expectFillGuarantee(pile.stories.filter(isClipping));
   });
 
-  it("9 stories: all of them, newest first, then at least 2 clippings", () => {
+  it("9 stories: all of them, newest first, with at least 2 clippings between them", () => {
     const pile = mixPile(scraps(9).reverse(), clippings(), WEEK);
     expect(pile.empty).toBe(false);
-    expect(ids(pile.stories).slice(0, 9)).toEqual(ids(scraps(9)));
-    expect(pile.stories.slice(9)).toHaveLength(2);
-    expectFillGuarantee(pile.stories.slice(9));
+    expect(shapeOf(pile.stories)).toBe("ssFssssFsss");
+    expect(ids(pile.stories.filter((c) => !isClipping(c)))).toEqual(ids(scraps(9)));
+    expectFillGuarantee(pile.stories.filter(isClipping));
+  });
+
+  it("1 or more stories: a scrap always comes first, every week", () => {
+    for (let n = 1; n <= 40; n++) {
+      for (const week of [1, 2, 3, WEEK]) expect(isClipping(mixPile(scraps(n), clippings(), week).stories[0])).toBe(false);
+    }
   });
 
   it("1 to 9 stories: clippings up to 8 strips, and never fewer than 2", () => {
@@ -144,20 +172,20 @@ describe("mixPile (the All view)", () => {
   it("0, 3 and 9 stories: the guarantee holds every week for 60 weeks", () => {
     for (const n of [0, 3, 9]) {
       for (const week of WEEKS) {
-        expectFillGuarantee(mixPile(scraps(n), clippings(), week).stories.slice(n));
+        expectFillGuarantee(mixPile(scraps(n), clippings(), week).stories.filter(isClipping));
       }
     }
   });
 
-  it("10 stories: the normal mix, one clipping after every 4 stories", () => {
+  it("10 stories: one clipping for every 4 stories, between them", () => {
     const pile = mixPile(scraps(10), clippings(), WEEK);
     expect(pile.empty).toBe(false);
-    expect(pile.stories.map((c) => (isClipping(c) ? "F" : "s")).join("")).toBe("ssssFssssFss");
+    expect(shapeOf(pile.stories)).toBe("ssFssssFssss");
     expect(ids(pile.stories.filter((c) => !isClipping(c)))).toEqual(ids(scraps(10)));
     expect(pile.moreFamous).toBe(true);
   });
 
-  it("25 stories: the normal mix, at most 1 clipping in any 5 cards, never first", () => {
+  it("25 stories: at most 1 clipping in any 5 cards, never first", () => {
     const pile = mixPile(scraps(25), clippings(), WEEK);
     expect(pile.stories).toHaveLength(25 + 6);
     expect(isClipping(pile.stories[0])).toBe(false);
@@ -254,7 +282,7 @@ describe("the seeded clippings' weekly rotation", () => {
 
   it("9 stories: so do the 2 fill-in clippings, which both went nowhere", () => {
     for (const pool of pools) {
-      for (const week of YEAR) expect(mixPile(scraps(9), pool, week).stories.slice(9).every(wentNowhere)).toBe(true);
+      for (const week of YEAR) expect(mixPile(scraps(9), pool, week).stories.filter(isClipping).every(wentNowhere)).toBe(true);
       expect([...shownWentNowhere(9, pool, YEAR)].sort()).toEqual(ids(pool.filter(wentNowhere)).sort());
     }
   });
@@ -347,23 +375,29 @@ describe("letters in the All view", () => {
   const SIZES = [0, 1, 3, 9, 10, 25, 100];
   const WEEKS = Array.from({ length: 60 }, (_, i) => i + 1);
 
-  it("shows exactly one when there are any, third, at every size, for 60 weeks", () => {
+  it("shows exactly one when there are any, as the first insert, at every size, for 60 weeks", () => {
+    // Third after 2 or more scraps, second after 1, and first in the stories
+    // (right after the empty-state strip) with none. Never the pile's first card.
+    const expected = (size: number) => Math.min(size, 2);
     for (const size of SIZES) {
       for (const n of [1, 3, 12]) {
         for (const week of WEEKS) {
           const pile = mixPile(scraps(size), clippings(), week, letters(n));
           expect(lettersIn(pile)).toHaveLength(1);
-          expect(pile.stories.findIndex((s) => s.id.startsWith("L"))).toBe(LETTER_AT);
+          expect(pile.stories.findIndex((s) => s.id.startsWith("L"))).toBe(expected(size));
         }
       }
     }
   });
 
-  it("changes nothing else: take the letter out and it's the pile without letters", () => {
+  it("changes nothing else: the same scraps and clippings, in the same order", () => {
     for (const size of SIZES) {
       const without = mixPile(scraps(size), clippings(), 7);
       const pile = mixPile(scraps(size), clippings(), 7, letters(3));
-      expect(pile.stories.filter((s) => !s.id.startsWith("L"))).toEqual(without.stories);
+      for (const kind of [isClipping, (c: Card) => c.id.startsWith("s")]) {
+        expect(pile.stories.filter(kind)).toEqual(without.stories.filter(kind));
+      }
+      expect(pile.stories).toHaveLength(without.stories.length + 1);
       expect(pile.empty).toBe(without.empty);
       expect(pile.moreFamous).toBe(without.moreFamous);
     }
@@ -381,7 +415,7 @@ describe("letters in the All view", () => {
     expect(new Set(WEEKS.slice(0, 20).map((week) => pick(week, letters(3)))).size).toBe(3);
   });
 
-  it("goes last in a pile too short to have a third place", () => {
+  it("follows the only scrap in a pile with one", () => {
     const pile = mixPile(scraps(1), [], 1, letters(2));
     expect(pile.stories).toHaveLength(2);
     expect(lettersIn(pile)).toEqual([pile.stories[1].id]);

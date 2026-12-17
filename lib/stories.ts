@@ -181,19 +181,31 @@ export function charCount(s: string): number {
   return [...s].length;
 }
 
+/** The first insert comes after this many scraps (after the only one, if just one). */
+export const INSERT_FIRST_AFTER = 2;
+/** After that, never more than this many scraps between inserts while inserts are left. */
+export const INSERT_GAP_MAX = 4;
+
 /**
- * The "All" feed: newest non-famous stories with famous ones interleaved, one
- * after every `every - 1` others. So any run of `every` cards holds at most
- * one famous story, and a famous story never comes first.
+ * Scraps lead; inserts (the week's letter, clippings) sit between them. The
+ * first insert goes after the 2nd scrap, then one every `gap` scraps, where
+ * `gap` spreads the inserts across the scraps (at least 1, at most
+ * `INSERT_GAP_MAX`). Inserts left when the scraps run out follow the last
+ * one. Each list keeps its own order, and an insert never comes first.
  */
-export function mixFeed<T>(others: T[], famous: T[], every = 5): T[] {
+export function withInserts<T>(scraps: T[], inserts: T[]): T[] {
+  if (scraps.length === 0) return [...inserts];
+  const first = Math.min(INSERT_FIRST_AFTER, scraps.length);
+  const spread = Math.floor((scraps.length - first) / Math.max(inserts.length - 1, 1));
+  const gap = Math.min(Math.max(spread, 1), INSERT_GAP_MAX);
   const out: T[] = [];
-  let f = 0;
-  others.forEach((story, i) => {
-    out.push(story);
-    if ((i + 1) % (every - 1) === 0 && f < famous.length) out.push(famous[f++]);
+  let next = 0;
+  scraps.forEach((scrap, i) => {
+    out.push(scrap);
+    const after = i + 1 - first;
+    if (next < inserts.length && after >= 0 && after % gap === 0) out.push(inserts[next++]);
   });
-  return out;
+  return [...out, ...inserts.slice(next)];
 }
 
 /** The All view always holds at least this many strips. */
@@ -206,12 +218,6 @@ export const PILE_FULL_AT = 10;
 export const WENT_NOWHERE_MIN = 2;
 /** …and one of them within the first this-many clippings. */
 export const WENT_NOWHERE_WITHIN = 3;
-
-/**
- * Where the week's letter goes in the All view: 3rd, after two other stories,
- * so it's near the top but never first. In a shorter pile it goes last.
- */
-export const LETTER_AT = 2;
 
 /** What the All view's mix needs to know about a story. */
 type Mixable = {
@@ -255,43 +261,38 @@ function newestFirst(a: Mixable, b: Mixable): number {
 
 /**
  * The "All" view, which must never look empty. `others` are the community
- * and long-view stories, `famous` the clippings (newest first), `week` the
- * issue number, `letters` every approved letter.
- * - None: the empty-state strip, then 8 clippings.
- * - 1 to 9: those stories, newest first, then clippings up to 8 strips, and
- *   always at least 2.
- * - 10 or more: the normal mix (`mixFeed`). Its clippings are this week's
- *   shuffle too, not the newest, with at least one went_nowhere story among
- *   those shown.
- * Fill-in clippings are this week's pick (`weeklyClippings`). Either way,
- * clippings kept apart (`KEPT_APART`) never share the pile, and at most one
- * letter joins it (`withLetter`), on top of the counts above.
+ * and long-view stories (the scraps), `famous` the clippings (newest first),
+ * `week` the issue number, `letters` every approved letter.
+ *
+ * Scraps lead, newest first, and the clippings and the letter sit between
+ * them as inserts (`withInserts`). How many clippings:
+ * - No scraps: the empty-state strip, then 8 clippings.
+ * - 1 to 9: clippings up to 8 strips, and always at least 2.
+ * - 10 or more: one for every 4 scraps.
+ * The clippings are this week's pick, the same all week (`weeklyClippings`,
+ * or from 10 the start of the week's shuffle with at least one went_nowhere
+ * story among them). Clippings kept apart (`KEPT_APART`) never share the
+ * pile. At most one letter joins it, on top of those counts: the first of
+ * the letters' weekly shuffle, as the first insert, so it's near the top but
+ * never first. The Letters filter lists them all.
  */
 export function mixPile<T extends Mixable>(others: T[], famous: T[], week: number, letters: T[] = []): Pile<T> {
   const sorted = [...others].sort(newestFirst);
+  const [letter] = weeklyShuffle(letters, week);
+  const lead = letter ? [letter] : [];
   if (sorted.length >= PILE_FULL_AT) {
     const pool = weeklyPool(famous, week);
     const shown = Math.min(pool.length, Math.floor(sorted.length / 4));
-    const stories = mixFeed(sorted, withWentNowhere(pool, shown));
-    return { empty: false, stories: withLetter(stories, letters, week), moreFamous: famous.length > shown };
+    const picked = withWentNowhere(pool, shown).slice(0, shown);
+    return { empty: false, stories: withInserts(sorted, [...lead, ...picked]), moreFamous: famous.length > shown };
   }
   const count = Math.max(PILE_MIN_STRIPS - sorted.length, PILE_MIN_FILL);
   const fill = weeklyClippings(famous, count, week);
   return {
     empty: sorted.length === 0,
-    stories: withLetter([...sorted, ...fill], letters, week),
+    stories: withInserts(sorted, [...lead, ...fill]),
     moreFamous: famous.length > fill.length,
   };
-}
-
-/**
- * `stories` with this week's letter added: the first of the letters' weekly
- * shuffle, so the same one all week. Never more than one, however many there
- * are; the Letters filter lists them all.
- */
-function withLetter<T extends Mixable>(stories: T[], letters: T[], week: number): T[] {
-  const [letter] = weeklyShuffle(letters, week);
-  return letter ? [...stories.slice(0, LETTER_AT), letter, ...stories.slice(LETTER_AT)] : stories;
 }
 
 /**

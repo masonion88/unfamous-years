@@ -10,7 +10,7 @@ import { PileNote, StoryGrid, StoryPile } from "@/components/StoryPile";
 import type { PileStory } from "@/components/StoryStrip";
 import { SubmitIntro } from "@/components/SubmitIntro";
 import { getActivePrompt, getFeed } from "@/lib/feed";
-import { issueNumber, mixFeed, mixPile, weekOf } from "@/lib/stories";
+import { issueNumber, mixPile, weekOf, withInserts } from "@/lib/stories";
 import { FAMOUS_STORIES } from "@/scripts/famous-stories.mjs";
 import { DemoDelete } from "./DemoDelete";
 import { DemoSubmitForm } from "./DemoSubmitForm";
@@ -39,7 +39,7 @@ export default async function DesignPreviewPage() {
   // Preview ids aren't UUIDs, so a tap here never reaches a real story.
   const clippings = (prefix: string): PileStory[] =>
     famous.map((story, i) => ({ ...story, id: `preview-${prefix}-${i}` }));
-  const pile = mixFeed(sampleStories(promptText), clippings("famous").slice(0, 3));
+  const pile = withInserts(sampleStories(promptText), clippings("famous").slice(0, 3));
 
   // The All view with few or no community stories, mixed by the live rule
   // with this week's pick of the real clippings (re-ided after the pick, so
@@ -95,18 +95,18 @@ export default async function DesignPreviewPage() {
 
         <StoryPile id="pile-at-zero" title="The pile at 0" note={null}>
           <PileNote>
-            Preview: the All view with no community stories. The empty-state strip, then this
-            week&apos;s 8 clippings: at least 2 went nowhere, one of them within the first 3.
-            One letter goes in third.
+            Preview: the All view with no community stories. The empty-state strip, then the
+            week&apos;s letter, then this week&apos;s 8 clippings: at least 2 went nowhere, one
+            of them within the first 3.
           </PileNote>
           <StoryGrid stories={preview("zero", atZero.stories)} lead={<EmptyCard week={week} />} />
         </StoryPile>
 
         <StoryPile id="pile-at-three" title="The pile at 3" note={null}>
           <PileNote>
-            Preview: the All view with 3 community stories, newest first, then 5 of this
-            week&apos;s clippings to make 8 strips, at least 2 of which went nowhere. One letter
-            goes in third.
+            Preview: the All view with 3 community stories. The scraps lead, newest first, and
+            the week&apos;s letter and 5 of this week&apos;s clippings (to make 8 strips, at
+            least 2 of which went nowhere) sit between them as inserts, the rest after them.
           </PileNote>
           <StoryGrid stories={preview("three", atThree.stories)} />
         </StoryPile>
