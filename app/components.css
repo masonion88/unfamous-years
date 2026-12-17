@@ -121,25 +121,15 @@
 .masthead-word:last-child > :nth-child(4) { rotate: -1deg; }
 .masthead-word:last-child > :nth-child(5) { rotate: 1.5deg; }
 
-/* ---------- Intro row and marker notes ---------- */
+/* ---------- Intro row and hand notes ---------- */
 
 .intro-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-md) calc(var(--space-xl) + var(--space-md));
 }
 
-.intro-slip {
-  max-width: var(--space-measure-intro);
-  margin: 0;
-  padding: var(--space-sm) var(--space-md);
-  font: var(--type-story);
-  background: var(--color-paper-light);
-  border: var(--space-border-light) solid var(--color-ink);
-}
-
-.marker-note {
+/* HandNote: the only handwritten text. A later step swaps the font for
+   photos of the real handwriting. */
+.hand-note {
   margin: 0;
   font: var(--type-marker);
   color: var(--color-ink);
@@ -1258,7 +1248,12 @@ textarea.input {
   margin: 0;
 }
 
+/* "Why this exists:" (to About), then the pull line as a hand note. */
 .site-footer-why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
   max-width: var(--space-measure-footer);
 }
 

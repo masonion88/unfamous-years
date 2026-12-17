@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { StoryType } from "@/lib/stories";
-import { MarkerNote } from "./MarkerNote";
+import { HandNote, type HandNoteName } from "./HandNote";
 import { type PileStory, StoryStrip } from "./StoryStrip";
 
 /**
@@ -61,18 +61,19 @@ export function PileNote({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * A section of the pile: the boxed section head and one marker note, then the
- * caller's contents (filters, notes, the grid), 28px apart.
+ * A section of the pile: the boxed section head and one hand note, then the
+ * caller's contents (filters, notes, the grid), 28px apart. `note={null}`
+ * leaves the hand note out.
  */
 export function StoryPile({
   id = "pile",
   title = "The pile",
-  note = "unedited. real people.",
+  note = "pile",
   children,
 }: {
   id?: string;
   title?: string;
-  note?: string;
+  note?: HandNoteName | null;
   children: React.ReactNode;
 }) {
   return (
@@ -81,7 +82,7 @@ export function StoryPile({
         <h2 id={`${id}-heading`} className="section-head">
           {title}
         </h2>
-        {note && <MarkerNote>{note}</MarkerNote>}
+        {note && <HandNote note={note} />}
       </div>
       {children}
     </section>

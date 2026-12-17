@@ -160,7 +160,6 @@ spacing:
   measure:
     band: 820px
     wide: 680px
-    intro: 560px
     footer: 520px
     side: 420px
   band-padding: 60px
@@ -251,13 +250,6 @@ components:
     textColor: "{colors.paper-light}"
     rounded: "{rounded.none}"
     padding: "{spacing.masthead-letter-padding}"
-  intro-slip:
-    backgroundColor: "{colors.paper-light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.story}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.md}"
-    width: "{spacing.measure.intro}"
   prompt-band:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper-light}"
@@ -451,7 +443,7 @@ components:
     textColor: "{colors.paper-light}"
     typography: "{typography.display}"
     padding: "{spacing.xs}"
-  marker-note:
+  hand-note:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.marker}"
@@ -619,7 +611,7 @@ on the prompt button, the primary button and inverse strips; the prompt label;
 the focus ring on paper; the `red` margin line on notebook paper and the
 `red` line under an index card's top row; and **one** accent per screen (the masthead's red
 letter on the feed, the box behind "in." on the submit page). Nowhere else:
-marker notes are ink, and links stay ink on hover.
+hand notes are ink, and links stay ink on hover.
 
 **Contrast** (WCAG 2.2, checked for every pair this file uses):
 
@@ -650,8 +642,9 @@ framework's font loader, no external stylesheet):
   stamp marks. Fallback `"Arial Black", sans-serif`.
 - **Courier Prime** (400, 700 and italic 400): story text, forms, nav,
   buttons, metadata. Fallback `"Courier New", monospace`.
-- **Permanent Marker:** handwritten notes only, at most one per section, and
-  never for information someone needs to act on. Fallback `cursive`.
+- **Permanent Marker:** the hand notes only (see Components), never for
+  information someone needs to act on. Fallback `cursive`. A later step
+  swaps it for photos of the real handwriting.
 
 Only Archivo Black and upright Courier Prime are preloaded, because every page
 sets them on its first screen. Courier Prime italic is its own `next/font`
@@ -673,12 +666,12 @@ The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
 | `story-long` | Courier Prime | 28 / 1.35 | Long-view story, italic |
 | `title` | Courier Prime 700 | 22 / 1.3 | Name in a clipping |
 | `reading` | Courier Prime | 19 / 1.5 | About text |
-| `story` | Courier Prime | 18 / 1.5 | Story text in strips, the intro slip |
+| `story` | Courier Prime | 18 / 1.5 | Story text in strips |
 | `button-lg` | Courier Prime 700 | 18 / 1.2, 0.06em | Prompt button, primary submit |
 | `body` | Courier Prime | 16 / 1.5 | Forms, inputs, notes |
 | `label` | Courier Prime 700 | 14 / 1.3, 0.1em | Metadata, nav, labels, buttons |
 | `small` | Courier Prime | 14 / 1.45 | Counters, consent line, footer |
-| `marker` | Permanent Marker | 22 / 1.25 | One annotation per section |
+| `marker` | Permanent Marker | 22 / 1.25 | Hand notes |
 
 **Fluid sizes.** Display sizes use `clamp(floor, Nvw, max)`. The maximum is
 the top-level token, the floor is the matching `typography.sm` token, and the
@@ -696,7 +689,7 @@ middle term is `spacing.fluid` in `vw`:
 
 **Case and style.** Write labels, metadata, nav and buttons in sentence case in
 the source and set `text-transform: uppercase` in CSS, so screen readers read
-words, not letters. Long-view stories are Courier Prime italic. Marker notes
+words, not letters. Long-view stories are Courier Prime italic. Hand notes
 are lowercase. Inputs are 16px so phones don't zoom on focus.
 
 ## Layout
@@ -711,9 +704,7 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 **Header** (top to bottom, 16px apart):
 1. The issue bar.
 2. The masthead.
-3. The intro row: the intro slip, at most 560px wide, then one marker note
-   beside it. It wraps under the slip on phones, with gaps of 12px down and
-   36px across.
+3. The intro row: one hand note, "most went nowhere. they all count."
 
 **Story grid (the pile).**
 - **Columns fill automatically:** `repeat(auto-fill, minmax(min(100%, 300px),
@@ -724,7 +715,7 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 - **`align-items: start`:** each strip keeps its own height, so bottoms don't
   line up. That unevenness is part of the pile.
 - **The pile's heading row** sits 28px above the grid: the boxed section head
-  "The pile", plus one marker note beside it. It wraps, with gaps of 8px down
+  "The pile", plus one hand note beside it. It wraps, with gaps of 8px down
   and 20px across.
 
 **Broken grid.**
@@ -771,8 +762,7 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
   `:nth-child(6n+5)` at +1°. Never more than ±1.2°.
 - The prompt band rotates -0.6°. Masthead letters tilt up to ±3°. The SAME
   HERE mark is set at -12° and the RECEIVED stamp at -8°.
-- Nothing else rotates: not the intro slip, section heads, marker notes, the
-  form box, the red box behind "in." or tape.
+- Nothing else rotates: not section heads, hand notes, the form box, the red box behind "in." or tape.
 - Below 480px, strip and band rotation caps at ±0.6°.
 
 **Phone (375px).**
@@ -833,7 +823,6 @@ Texture, tape and stamp marks are decorative: `aria-hidden`, with
     two words.
 - **Boxed section heads:** "The pile" and other section heads sit in a
   paper-light box with a 3px ink border and 12px padding.
-- **The intro slip** is a paper-light box with a 2px ink border.
 
 ## Motion & Micro-interaction
 
@@ -858,7 +847,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
   No "please", "successfully", "empower", "journey" or "unlock", and no
   exclamation marks.
 - **Capitalization:** sentence case in headings and copy. Labels, metadata,
-  nav and buttons display in capitals through CSS only. Marker notes are all
+  nav and buttons display in capitals through CSS only. Hand notes are all
   lowercase.
 - **Terminology:**
   - The feed is **the pile**. Sharing is **add yours**.
@@ -872,11 +861,13 @@ Almost nothing moves, which is what keeps a loud layout calm.
     matches the SAME HERE mark a press shows. The "+" is `aria-hidden`.
   - Prompt band button: "Add yours".
   - After submitting: "Add another".
-- **Standing copy from the concept:**
-  - Intro slip: "Anonymous scraps about something new someone tried. Most
-    went nowhere. Photocopy freely."
-  - Marker notes: "nothing has to come of it" (intro), "unedited. real
-    people." (the pile), "tiny counts. nothing happening counts." (submit).
+- **Hand notes, word for word** (`HAND_NOTES` in components/HandNote.tsx):
+  - "most went nowhere. they all count." (under the masthead);
+  - "loving the ordinary." (beside "The pile");
+  - "ok. that's the pile for now. close the tab. go try something." (after
+    the pile's last item);
+  - "tiny counts. nothing happening counts." (submit page);
+  - "there's no score." (footer).
 - **Fixed copy, word for word:**
   - The consent line: "This will be public and anonymous. Don't name other
     people."
@@ -937,11 +928,17 @@ Almost nothing moves, which is what keeps a loud layout calm.
   tall.
 
 **Intro row** (feed only, under the masthead).
-- An `intro-slip` with the intro line, in `story` type, at most 560px wide.
-  It doesn't rotate.
-- One `marker-note` beside it: "nothing has to come of it".
-- Together they are the first screen's one line saying that posts are
-  anonymous and that any small attempt counts.
+- One hand note: "most went nowhere. they all count." It is the first
+  screen's one line saying that any small attempt counts.
+
+**Hand notes** (`hand-note`, the `HandNote` component).
+- Every handwritten line on the site, and the only way to render one. Each
+  note has a name in `HAND_NOTES`; a later step swaps the marker font for a
+  photo of the real handwriting per name, with the text as its alt text.
+- `marker` type (Permanent Marker 22px) in ink, lowercase, never rotated,
+  never red, never a link and never something a reader needs to act on.
+- Five notes, each in its own place (see Voice): under the masthead, beside
+  "The pile", after the pile's last item, on the submit page, in the footer.
 
 **Prompt band.**
 - Full-width `prompt-band`, rotated -0.6°, with the halftone. Padding
@@ -957,8 +954,11 @@ Almost nothing moves, which is what keeps a loud layout calm.
 **The pile's heading row.**
 - A `section-head` reading "The pile": Archivo Black `display` (fluid), in a
   paper-light box with a 3px ink border. It doesn't rotate.
-- One `marker-note` beside it: "unedited. real people."
+- One hand note beside it: "loving the ordinary."
 - The grid starts 28px below.
+- After the pile's last item (and the link to more clippings), 28px below,
+  the hand note "ok. that's the pile for now. close the tab. go try
+  something."
 
 **Story strip** (`strip`).
 - 3px ink border, 7px ink shadow, 24px padding.
@@ -1063,7 +1063,7 @@ Strip variants:
   - `submit-heading` "Add yours.", with "yours." on a `submit-heading-box`.
   - The line "Anonymous. No account. A real person reads every scrap before
     it goes on the pile."
-  - One `marker-note`: "tiny counts. nothing happening counts."
+  - One hand note: "tiny counts. nothing happening counts."
   - The 988 line in a `crisis-box`, always visible.
 - Right column: the `form-box`, with a 3px border, a 10px shadow and 28px
   padding. It doesn't rotate. Inside, top to bottom, 20px apart:
@@ -1103,8 +1103,8 @@ Strip variants:
   words, with the 988 line.
 
 **Site footer** (`site-footer`, every page).
-- Left: "Why this exists:" and the About page's pull line, "There's no
-  score.", linking to About.
+- Left: "Why this exists:", linking to About, then the About page's pull
+  line as a hand note, "there's no score."
 - Right: "Famous stories are sourced. Corrections: [email].", then, 8px
   below, "Privacy · Made by Mason Lai" (to /privacy and masonlai.com).
 - Uses `small` type, above a 3px ink rule.
@@ -1159,4 +1159,4 @@ ink `label` text, at least 44px tall. Used for "Add another".
 - Don't add confetti, streaks or points.
 - Don't make dark mode the default.
 - Don't write generic hero copy. Every line should sound like the pile.
-- Don't use a marker note for anything someone needs to act on.
+- Don't use a hand note for anything someone needs to act on.

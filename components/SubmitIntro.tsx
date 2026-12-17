@@ -1,9 +1,9 @@
 import { CrisisBox } from "./CrisisBox";
-import { MarkerNote } from "./MarkerNote";
+import { HandNote } from "./HandNote";
 
 /**
  * The submit page's left column: "Add yours." with "yours." on the page's one
- * red box, the promise, one marker note and the 988 line.
+ * red box, the promise, one hand note and the 988 line.
  */
 export function SubmitIntro({ as: Heading = "h1", prompt }: { as?: "h1" | "h2"; prompt?: string }) {
   return (
@@ -21,7 +21,7 @@ export function SubmitIntro({ as: Heading = "h1", prompt }: { as?: "h1" | "h2"; 
           Optional. Answer it, or add anything else you tried.
         </p>
       )}
-      <MarkerNote>tiny counts. nothing happening counts.</MarkerNote>
+      <HandNote note="submit" />
       <CrisisBox />
     </div>
   );

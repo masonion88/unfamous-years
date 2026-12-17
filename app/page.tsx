@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
+import { HandNote } from "@/components/HandNote";
 import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
 import { PageHeader } from "@/components/PageHeader";
@@ -128,6 +129,7 @@ export default async function FeedPage({ searchParams }: PageProps<"/">) {
               </Link>
             </p>
           )}
+          <HandNote note="end" />
         </StoryPile>
       </main>
     </>

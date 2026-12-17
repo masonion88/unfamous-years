@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EmptyCard, EmptyStrip } from "@/components/EmptyStrip";
+import { HandNote } from "@/components/HandNote";
 import { IntroRow } from "@/components/IntroRow";
 import { Masthead } from "@/components/Masthead";
 import { PageHeader } from "@/components/PageHeader";
@@ -81,9 +82,10 @@ export default async function DesignPreviewPage() {
             paper. The 10th community scrap would be inverse, but its sticky note wins.
           </PileNote>
           <StoryGrid stories={pile} />
+          <HandNote note="end" />
         </StoryPile>
 
-        <StoryPile id="pile-papers" title="Every paper" note="">
+        <StoryPile id="pile-papers" title="Every paper" note={null}>
           <PileNote>
             Preview: one scrap on plain paper, then on a receipt, notebook, index card and sticky
             note. Receipt and sticky note are shown pressed.
@@ -91,7 +93,7 @@ export default async function DesignPreviewPage() {
           <StoryGrid stories={paperSamples()} />
         </StoryPile>
 
-        <StoryPile id="pile-at-zero" title="The pile at 0" note="">
+        <StoryPile id="pile-at-zero" title="The pile at 0" note={null}>
           <PileNote>
             Preview: the All view with no community stories. The empty-state strip, then this
             week&apos;s 8 clippings: at least 2 went nowhere, one of them within the first 3.
@@ -100,7 +102,7 @@ export default async function DesignPreviewPage() {
           <StoryGrid stories={preview("zero", atZero.stories)} lead={<EmptyCard week={week} />} />
         </StoryPile>
 
-        <StoryPile id="pile-at-three" title="The pile at 3" note="">
+        <StoryPile id="pile-at-three" title="The pile at 3" note={null}>
           <PileNote>
             Preview: the All view with 3 community stories, newest first, then 5 of this
             week&apos;s clippings to make 8 strips, at least 2 of which went nowhere. One letter
@@ -109,7 +111,7 @@ export default async function DesignPreviewPage() {
           <StoryGrid stories={preview("three", atThree.stories)} />
         </StoryPile>
 
-        <StoryPile id="pile-empty" note="">
+        <StoryPile id="pile-empty" note={null}>
           <PileNote>Preview: the Community or Long view filter with nothing in it.</PileNote>
           <EmptyStrip week={week} />
         </StoryPile>
@@ -130,7 +132,7 @@ export default async function DesignPreviewPage() {
           <DemoDelete />
         </section>
 
-        <StoryPile id="pile-letters" title="Every letter" note="">
+        <StoryPile id="pile-letters" title="Every letter" note={null}>
           <PileNote>
             Preview: the {seededLetters().length} seeded letters (scripts/letters.mjs), not yet on the
             live site. Each answer is exactly as sent.
@@ -138,7 +140,7 @@ export default async function DesignPreviewPage() {
           <StoryGrid stories={seededLetters()} />
         </StoryPile>
 
-        <StoryPile id="pile-clippings" title="Every clipping" note="">
+        <StoryPile id="pile-clippings" title="Every clipping" note={null}>
           <PileNote>
             Preview: all {famous.length} seeded famous stories, with every source the seed lists.
           </PileNote>

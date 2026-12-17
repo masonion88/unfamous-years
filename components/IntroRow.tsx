@@ -1,13 +1,10 @@
-import { MarkerNote } from "./MarkerNote";
+import { HandNote } from "./HandNote";
 
-/** Under the masthead: what the site is, in one slip, plus one marker note. */
+/** Under the masthead: one handwritten note saying what the pile is for. */
 export function IntroRow() {
   return (
     <div className="intro-row">
-      <p className="intro-slip">
-        Anonymous scraps about something new someone tried. Most went nowhere. Photocopy freely.
-      </p>
-      <MarkerNote>nothing has to come of it</MarkerNote>
+      <HandNote note="intro" />
     </div>
   );
 }
