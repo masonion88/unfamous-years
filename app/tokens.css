@@ -147,6 +147,7 @@
   --space-fluid-band-padding: 5;
   --space-texture-grain: 0.14;
   --space-texture-halftone: 0.1;
+  --space-texture-halftone-edge: 0.22;
   --space-texture-tape: 0.9;
   --space-paper-tear-width: 12px;
   --space-paper-tear-depth: 8px;

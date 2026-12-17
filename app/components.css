@@ -506,6 +506,26 @@
   background: var(--color-newsprint);
 }
 
+/* Halftone only in an 8px band round the edge, starting under the tear:
+   the dots are masked by the whole paper minus the inner rectangle the text
+   sits in, so they never run behind text. No mask support, no dots. */
+@supports (mask-composite: exclude) {
+  .clipping-paper::before {
+    --band: var(--space-sm);
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/textures/halftone.png");
+    opacity: var(--space-texture-halftone-edge);
+    mask:
+      url("/shapes/fill.svg") left top / 100% 100% no-repeat,
+      url("/shapes/fill.svg") left var(--band) top calc(var(--tear) + var(--band)) /
+        calc(100% - 2 * var(--band)) calc(100% - 2 * var(--band) - var(--tear)) no-repeat;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
 .letter-chip {
   display: inline-block;
   padding: var(--space-xs) var(--space-sm);

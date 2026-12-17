@@ -211,6 +211,7 @@ spacing:
   texture:
     grain: 0.14
     halftone: 0.1
+    halftone-edge: 0.22
     tape: 0.9
   paper:
     tear-width: 12px
@@ -606,7 +607,8 @@ Warm photocopy paper, black toner, and one red for stamping things.
   layer only.
 - **Paper light (`#FBFAF6`):** strips, the form box, letter boxes, the stamp
   button and inputs. Anything that holds reading text sits on it or on ink.
-- **Newsprint (`#F1EEE6`):** famous-story clippings, with a light halftone.
+- **Newsprint (`#F1EEE6`):** famous-story clippings, with halftone dots round
+  the edge.
 - **Ink (`#111111`):** text, borders, shadows, the prompt band, inverse strips
   and the primary button. It is also `primary`, the spec's key color.
 - **Ink muted (`#4A4A4A`):** metadata such as `No. 0412 / CREATIVE`. Only on
@@ -811,12 +813,17 @@ filter and never a CSS gradient:
 
 - **Grain** on the page background at 14% opacity (the brief allows 12–15%).
   It sits under the strips, so text contrast is never reduced.
-- **Halftone dots** on the prompt band at 10% opacity.
+- **Halftone dots** on the prompt band at 10% opacity, and in an 8px band
+  round the edge of each clipping at 22% (`texture.halftone-edge`),
+  starting under the torn edge.
 - **Paper lines and the receipt's torn edge** come from tiny mask shapes in
   `public/shapes` (a one-pixel rule, a 12×8 tooth, a fill), tinted with
   colour tokens. Never a gradient.
 - **Halftone never sits under text.** Text blocks on the band get a solid
-  ink background, so the dots stop at the words, as in the concept.
+  ink background, so the dots stop at the words, as in the concept. On
+  clippings the dots are masked to the edge band (the whole paper minus the
+  rectangle the text sits in, with `mask-composite: exclude`), so no text
+  sits on them, closed or open. Without mask support there are no dots.
 
 Texture, tape and stamp marks are decorative: `aria-hidden`, with
 `pointer-events: none`.
@@ -1006,6 +1013,8 @@ Strip variants:
     shapes, alternating). No gradient. The 3px ink outline and the 5px hard
     shadow follow the tear. Paper, outline and shadow are layers behind the
     text, so the cut never clips text, tape or a focus ring.
+  - Halftone dots only in an 8px band round the edge (see Texture), never
+    behind text.
   - A slight tilt (see Rotation rule), and tape on some, as on any strip.
   - Smaller than a scrap: 16px padding (plus the tear), the name in
     `clipping-name` (Archivo Black 18px), the years in `clipping-meta`
