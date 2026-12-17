@@ -778,7 +778,8 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 - It runs the full width of the content area. Its wrapper sets
   `overflow-x: clip`, so the rotated corners never cause sideways scrolling.
 - Inside, one column at most 820px wide, 20px apart: label, prompt, note,
-  button. The label and the button keep their own width.
+  button, and a second note under the button. The label and the button keep
+  their own width.
 - Padding is `clamp(20px, 5vw, 60px)`. On phones the column's gaps drop
   from 20px to 12px.
 
@@ -1017,7 +1018,11 @@ Almost nothing moves, which is what keeps a loud layout calm.
   - the prompt in `prompt`, fluid;
   - the `prompt-note`, "Not required. Any attempt counts.";
   - the `prompt-button` "Add yours", with a 3px paper-light border and
-    a 6px red offset shadow, linking to the submit page.
+    a 6px red offset shadow, linking to the submit page;
+  - a second `prompt-note` under the button, "Anonymous. No account. A
+    real person reads every scrap.", so "anonymous" is above the fold on
+    phones. It takes the band's usual gap and nothing more: two lines at
+    375px (three at 320px), one line from 768px.
 - The label and the button keep their own width (`align-self: start`).
 
 **The pile's heading row.**
