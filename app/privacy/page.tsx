@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             <a href="https://www.cloudflare.com/turnstile-privacy-policy/">
               Cloudflare&apos;s Turnstile privacy terms
             </a>
-            . To limit submissions to 3 a day, we store a keyed, one-way hash of your IP address,
+            . To limit submissions to 3 a day, we store a keyed, <span className="nowrap">one-way</span> hash of your IP address,
             never the address itself. Each of those hashes is deleted once it&apos;s more than two
             days old, the next time anyone submits a scrap.
           </p>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <h2>The &ldquo;same here&rdquo; stamp</h2>
           <p>
             When you stamp a story, your browser remembers it on your device (local storage). To
-            prevent repeat stamps, we also store a keyed, one-way hash of your IP address with that
+            prevent repeat stamps, we also store a keyed, <span className="nowrap">one-way</span> hash of your IP address with that
             story, and keep it until the story is deleted. It isn&apos;t the hash the submission
             limit uses: the two are made differently, so even someone with access to our database
             can&apos;t match your stamps to anything you&apos;ve submitted.
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
 
           <h2>Cookies and tracking</h2>
           <p>
-            The public site sets no cookies for visitors, runs no ads, and uses no third-party
+            The public site sets no cookies for visitors, runs no ads, and uses no <span className="nowrap">third-party</span>{" "}
             analytics. Fonts are served from this site, not from Google.
           </p>
 
@@ -82,7 +82,7 @@ export default function PrivacyPage() {
 
           <h2>The long view</h2>
           <p>
-            Long-view stories from interviews are published only with the person&apos;s consent,
+            <span className="nowrap">Long-view</span> stories from interviews are published only with the person&apos;s consent,
             using at most a first name and decade.
           </p>
 
