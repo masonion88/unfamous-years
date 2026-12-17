@@ -16,6 +16,9 @@
   --type-masthead: 400 120px/1 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-masthead-size: 120px;
   --type-masthead-line: 1;
+  --type-masthead-row: 400 76px/1 var(--font-archivo-black), "Arial Black", sans-serif;
+  --type-masthead-row-size: 76px;
+  --type-masthead-row-line: 1;
   --type-prompt: 400 72px/1.05 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-prompt-size: 72px;
   --type-prompt-line: 1.05;
@@ -68,6 +71,9 @@
   --type-sm-masthead: 400 28px/1 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-sm-masthead-size: 28px;
   --type-sm-masthead-line: 1;
+  --type-sm-masthead-row: 400 28px/1 var(--font-archivo-black), "Arial Black", sans-serif;
+  --type-sm-masthead-row-size: 28px;
+  --type-sm-masthead-row-line: 1;
   --type-sm-prompt: 400 28px/1.05 var(--font-archivo-black), "Arial Black", sans-serif;
   --type-sm-prompt-size: 28px;
   --type-sm-prompt-line: 1.05;
@@ -145,6 +151,7 @@
   --space-tilt-masthead-max: 3;
   --space-tilt-stamp: -12;
   --space-fluid-masthead: 8.75;
+  --space-fluid-masthead-row: 6.1;
   --space-fluid-prompt: 6;
   --space-fluid-display: 6;
   --space-fluid-story-wide: 3;
@@ -158,6 +165,7 @@
   --space-paper-tear-depth: 8px;
   --space-paper-rule-drop: 0.8;
   --type-masthead-fluid: clamp(28px, 8.75vw, 120px);
+  --type-masthead-row-fluid: clamp(28px, 6.1vw, 76px);
   --type-prompt-fluid: clamp(28px, 6vw, 72px);
   --type-display-fluid: clamp(36px, 6vw, 56px);
   --type-story-wide-fluid: clamp(24px, 3vw, 36px);

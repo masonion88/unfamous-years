@@ -75,6 +75,14 @@
   text-transform: uppercase;
 }
 
+/* breakpoint.desktop: one row, so the prompt band's button and notes sit
+   above an 800px fold. */
+@media (min-width: 1100px) {
+  .masthead {
+    font-size: var(--type-masthead-row-fluid);
+  }
+}
+
 /* Words wrap as whole units; letters inside a word never do. */
 .masthead-words {
   display: flex;

@@ -28,6 +28,12 @@ typography:
     fontSize: 120px
     fontWeight: 400
     lineHeight: 1
+  # The masthead on one row, from breakpoint.desktop (see Masthead).
+  masthead-row:
+    fontFamily: Archivo Black
+    fontSize: 76px
+    fontWeight: 400
+    lineHeight: 1
   prompt:
     fontFamily: Archivo Black
     fontSize: 72px
@@ -110,6 +116,11 @@ typography:
   # Phone floors for the fluid display sizes (see Typography).
   sm:
     masthead:
+      fontFamily: Archivo Black
+      fontSize: 28px
+      fontWeight: 400
+      lineHeight: 1
+    masthead-row:
       fontFamily: Archivo Black
       fontSize: 28px
       fontWeight: 400
@@ -210,6 +221,7 @@ spacing:
     stamp: -12
   fluid:
     masthead: 8.75
+    masthead-row: 6.1
     prompt: 6
     display: 6
     story-wide: 3
@@ -678,11 +690,13 @@ use, so neither holds up the first paint (preloading all six files cost about
 never loaded.
 
 The scale has a 1.25 ratio: **14 / 16 / 18 / 22 / 28 / 36 / 44 / 56**, plus
-72 for the prompt, 120 for the masthead and 19 for long-form About text.
+72 for the prompt, 120 for the masthead (76 on one row on desktop) and 19 for
+long-form About text.
 
 | Token | Family | Size / line | Use |
 |---|---|---|---|
-| `masthead` | Archivo Black | 120 / 1.0 | Cut-out masthead |
+| `masthead` | Archivo Black | 120 / 1.0 | Cut-out masthead, two rows |
+| `masthead-row` | Archivo Black | 76 / 1.0 | Cut-out masthead on one row, from 1100px |
 | `prompt` | Archivo Black | 72 / 1.05 | This week's prompt |
 | `display` | Archivo Black | 56 / 1.05 | Page and section heads, About pull line |
 | `story-wide` | Archivo Black | 36 / 1.2 | Wide-strip story |
@@ -705,6 +719,10 @@ middle term is `spacing.fluid` in `vw`:
 - Masthead: `clamp(28px, 8.75vw, 120px)`. Boxed, "UNFAMOUS" is about 8.8em
   plus 32px of borders wide, so this keeps it inside the content width on
   phones: about 322px of 335px at 375px, and 279px of 280px at 320px.
+- Masthead on one row, from 1100px (`breakpoint.desktop`):
+  `clamp(28px, 6.1vw, 76px)`. On one row "UNFAMOUS YEARS" is about 14.4em
+  plus 52px of borders wide, so it fits the content width with room to spare:
+  1019px of 1043px at 1100px, 1148px of 1160px from about 1250px.
 - Prompt: `clamp(28px, 6vw, 72px)`.
 - Wide-strip story: `clamp(24px, 3vw, 36px)`.
 - Long-view story: `clamp(22px, 2.6vw, 28px)`.
@@ -986,6 +1004,11 @@ Almost nothing moves, which is what keeps a loud layout calm.
   -2.5, 2. YEARS: 1.5, -2, 2.5, -1, 1.5.
 - **Each word is its own `white-space: nowrap` inline-block**, so a line can
   only break between "Unfamous" and "Years", never inside a word.
+- **Two rows below 1100px, one row from 1100px.** On desktop the masthead
+  switches to `masthead-row` (76px at most) and runs across the content
+  width as a nameplate, so the header is about 85px of masthead instead of
+  250–267px, and the prompt band's button and both its notes sit above an
+  800px-tall window (the second note ends about 766px down).
 - The `h1` holds the real text in a visually hidden span. The letter boxes
   are `aria-hidden`.
 
