@@ -116,7 +116,7 @@ typography:
       lineHeight: 1
     prompt:
       fontFamily: Archivo Black
-      fontSize: 36px
+      fontSize: 28px
       fontWeight: 400
       lineHeight: 1.05
     display:
@@ -158,6 +158,9 @@ spacing:
   grid-columns-desktop: 12
   section-gap: 56px
   pile-head-gap: 28px
+  # Tighter on phones (below breakpoint.phone), so the pile starts sooner.
+  section-gap-phone: 32px
+  pile-head-gap-phone: 16px
   tap: 44px
   tap-lg: 56px
   reading-measure: 62
@@ -171,7 +174,7 @@ spacing:
     footer: 520px
     side: 420px
   band-padding: 60px
-  band-padding-min: 28px
+  band-padding-min: 20px
   form-padding: 28px
   form-min: 460px
   submit-gap: 40px
@@ -702,12 +705,12 @@ middle term is `spacing.fluid` in `vw`:
 - Masthead: `clamp(28px, 8.75vw, 120px)`. Boxed, "UNFAMOUS" is about 8.8em
   plus 32px of borders wide, so this keeps it inside the content width on
   phones: about 322px of 335px at 375px, and 279px of 280px at 320px.
-- Prompt: `clamp(36px, 6vw, 72px)`.
+- Prompt: `clamp(28px, 6vw, 72px)`.
 - Wide-strip story: `clamp(24px, 3vw, 36px)`.
 - Long-view story: `clamp(22px, 2.6vw, 28px)`.
 - `display` uses `clamp(36px, 6vw, 56px)`.
 - The prompt band's padding uses the same pattern:
-  `clamp(28px, 5vw, 60px)`.
+  `clamp(20px, 5vw, 60px)`.
 
 **Case and style.** Write labels, metadata, nav and buttons in sentence case in
 the source and set `text-transform: uppercase` in CSS, so screen readers read
@@ -776,7 +779,8 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
   `overflow-x: clip`, so the rotated corners never cause sideways scrolling.
 - Inside, one column at most 820px wide, 20px apart: label, prompt, note,
   button. The label and the button keep their own width.
-- Padding is `clamp(28px, 5vw, 60px)`.
+- Padding is `clamp(20px, 5vw, 60px)`. On phones the column's gaps drop
+  from 20px to 12px.
 
 **Submit page.**
 - Two columns that wrap: words (at least 300px) and the form box (at least
@@ -813,6 +817,11 @@ are lowercase. Inputs are 16px so phones don't zoom on focus.
 
 **Phone (375px).**
 - One column, and masthead words stay whole.
+- The pile starts sooner: sections 32px apart instead of 56px
+  (`section-gap-phone`), the pile's head, filters and grid 16px apart
+  instead of 28px (`pile-head-gap-phone`), and a smaller prompt band (the
+  prompt at 28px, 20px padding, 12px gaps). At 375 × 812 the first scrap
+  starts on the first two screens, with room to spare.
 - Wide strips become normal width, and their story drops to `story-wide`'s
   24px floor.
 - Shadows shrink to 5px.
@@ -1002,7 +1011,7 @@ Almost nothing moves, which is what keeps a loud layout calm.
 
 **Prompt band.**
 - Full-width `prompt-band`, rotated -0.6°, with the halftone. Padding
-  `clamp(28px, 5vw, 60px)`.
+  `clamp(20px, 5vw, 60px)`.
 - Inside, a column at most 820px wide, 20px apart:
   - a `prompt-label` box reading "This week's prompt";
   - the prompt in `prompt`, fluid;

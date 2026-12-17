@@ -1855,6 +1855,20 @@ textarea.input {
     rotate: calc(var(--space-tilt-phone-max) * -1deg);
   }
 
+  /* The pile starts sooner: tighter sections, a smaller band. */
+  .page-frame,
+  .page-main {
+    gap: var(--space-section-gap-phone);
+  }
+
+  .pile {
+    gap: var(--space-pile-head-gap-phone);
+  }
+
+  .prompt-band-column {
+    gap: var(--space-md);
+  }
+
   /* Admin: Person and Period one per row. Side by side, Period is too narrow
      for "1993–1999" at 375px. */
   .admin-split {
